@@ -27,3 +27,13 @@ body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); col
   padding: 10px 12px; border-radius: var(--radius);
   background: #fdecea; color: var(--danger);
 }
+
+
+a.btn { display: inline-block; text-decoration: none; }
+.btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+.btn-small { padding: 6px 10px; font-size: 0.875rem; }
+.success-banner {
+  margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius);
+  background: #e8f6ee; color: #1e7e4a;
+}
+.error-banner { margin-bottom: 12px; } /* spacing when used above a table */

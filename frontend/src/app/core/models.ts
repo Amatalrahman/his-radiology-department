@@ -35,3 +35,13 @@ export interface PagedResult<T> {
   totalCount: number;
   totalPages: number;
 }
+
+export interface PatientInput {
+  fullName: string;
+  dateOfBirth: string;        // yyyy-MM-dd
+  phone: string;
+  email: string | null;
+  address: string | null;
+  photo: File | null;         // new photo, if any
+  removePhoto?: boolean;      // edit only
+}

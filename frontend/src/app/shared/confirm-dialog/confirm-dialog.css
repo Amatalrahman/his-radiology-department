@@ -1,0 +1,12 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(15, 25, 35, 0.5);
+}
+.dialog {
+  width: 100%; max-width: 420px; padding: 24px;
+  background: #fff; border-radius: var(--radius);
+}
+h3 { margin: 0 0 8px; }
+p { margin: 0 0 20px; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; }

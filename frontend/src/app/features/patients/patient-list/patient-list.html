@@ -1,2 +1,67 @@
-<h2>Patients</h2>
-<p>Patient table comes next.</p>
+<div class="page-head">
+  <h2>Patients</h2>
+  <a routerLink="/patients/new" class="btn">Register patient</a>
+</div>
+
+<input type="search" class="search" placeholder="Search by name, patient no. or phone"
+       [formControl]="searchCtrl" />
+
+@if (notice()) { <div class="success-banner">{{ notice() }}</div> }
+@if (error()) { <div class="error-banner">{{ error() }}</div> }
+
+<div class="table-wrap" [class.loading]="loading()">
+  <table>
+    <thead>
+      <tr>
+        <th class="photo-col"></th>
+        <th>Patient no.</th>
+        <th>Name</th>
+        <th>Date of birth</th>
+        <th>Phone</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of result()?.items ?? []; track p.id) {
+        <tr>
+          <td><app-patient-avatar [name]="p.fullName" [photoUrl]="p.photoUrl" /></td>
+          <td>{{ p.patientNumber }}</td>
+          <td>{{ p.fullName }}</td>
+          <td>{{ p.dateOfBirth | date: 'mediumDate' }}</td>
+          <td>{{ p.phone }}</td>
+          <td class="actions">
+            <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
+            <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr><td colspan="6" class="empty">No patients found.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (result(); as r) {
+  <div class="pager">
+    <span>{{ r.totalCount }} patients</span>
+    <div class="pager-controls">
+      <button type="button" class="btn btn-light btn-small" [disabled]="r.page <= 1"
+              (click)="goToPage(r.page - 1)">Previous</button>
+      <span>Page {{ r.page }} of {{ r.totalPages || 1 }}</span>
+      <button type="button" class="btn btn-light btn-small" [disabled]="r.page >= r.totalPages"
+              (click)="goToPage(r.page + 1)">Next</button>
+    </div>
+  </div>
+}
+
+@if (toDelete(); as p) {
+  <app-confirm-dialog
+    title="Delete patient"
+    [message]="'Delete ' + p.fullName + '? This cannot be undone.'"
+    confirmText="Delete"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()" />
+}
