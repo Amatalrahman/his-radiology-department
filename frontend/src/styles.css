@@ -37,3 +37,12 @@ a.btn { display: inline-block; text-decoration: none; }
   background: #e8f6ee; color: #1e7e4a;
 }
 .error-banner { margin-bottom: 12px; } /* spacing when used above a table */
+
+
+
+
+.page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.page-head h2 { margin: 0; }
+.field > span { font-size: 0.875rem; font-weight: 600; }
+.field input.ng-touched.ng-invalid { border-color: var(--danger); }
+.muted { color: #6b7a89; }

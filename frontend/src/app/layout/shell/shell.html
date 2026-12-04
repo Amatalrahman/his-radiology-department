@@ -8,3 +8,7 @@
 <main class="content">
   <router-outlet />
 </main>
+
+@if (notices.message(); as msg) {
+  <div class="toast" role="status">{{ msg }}</div>
+}

@@ -1,0 +1,10 @@
+<div class="page-head"><h2>Register patient</h2></div>
+
+@if (error()) { <div class="error-banner">{{ error() }}</div> }
+
+<app-patient-form
+  submitLabel="Register patient"
+  [saving]="saving()"
+  [serverErrors]="serverErrors()"
+  (submitted)="save($event)"
+  (cancelled)="cancel()" />
