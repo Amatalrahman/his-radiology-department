@@ -1,0 +1,10 @@
+<header class="topbar">
+  <strong>Radiology HIS</strong>
+  <div class="user">
+    <span>{{ auth.user()?.fullName }}</span>
+    <button type="button" class="btn btn-outline" (click)="logout()">Logout</button>
+  </div>
+</header>
+<main class="content">
+  <router-outlet />
+</main>

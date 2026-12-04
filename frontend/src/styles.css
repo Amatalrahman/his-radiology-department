@@ -1,1 +1,29 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary: #0b6e99;
+  --bg: #f4f7fa;
+  --text: #1c2733;
+  --border: #d5dde5;
+  --danger: #c0392b;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+.btn {
+  padding: 10px 16px; border: 0; border-radius: var(--radius);
+  background: var(--primary); color: #fff; font: inherit; cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-outline { background: transparent; border: 1px solid #fff; }
+.btn-danger { background: var(--danger); }
+
+.field { display: grid; gap: 6px; }
+.field input {
+  padding: 10px 12px; font: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.error { color: var(--danger); }
+.error-banner {
+  padding: 10px 12px; border-radius: var(--radius);
+  background: #fdecea; color: var(--danger);
+}
