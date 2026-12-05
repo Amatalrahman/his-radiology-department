@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AppCore/AppCore.csproj" />
+  <Project Path="Domain/Domain.csproj" />
+  <Project Path="HISRadiologyDepartmentAPI/HISRadiologyDepartmentAPI.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+</Solution>
