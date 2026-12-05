@@ -1,17 +1,18 @@
 
+using Infrastructure.Extensions;
+using Infrastructure.Identity.Seeders;
+
 namespace HISRadiologyDepartmentAPI
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddInfrastructure(builder.Configuration);
 
             var app = builder.Build();
 
@@ -20,6 +21,8 @@ namespace HISRadiologyDepartmentAPI
             {
                 app.MapOpenApi();
             }
+
+            await app.Services.SeedRolesAsync();
 
             app.UseHttpsRedirection();
 

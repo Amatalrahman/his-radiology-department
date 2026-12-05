@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
   <Project Path="AppCore/AppCore.csproj" />
   <Project Path="Domain/Domain.csproj" />
   <Project Path="HISRadiologyDepartmentAPI/HISRadiologyDepartmentAPI.csproj" />

@@ -4,3 +4,6 @@
 /Backend/HISRadiologyDepartment/HISRadiologyDepartmentAPI/bin
 /Backend/HISRadiologyDepartment/Domain/obj
 /Backend/HISRadiologyDepartment/AppCore/obj
+/Backend/HISRadiologyDepartment/Domain/bin
+/Backend/HISRadiologyDepartment/Infrastructure/bin
+/Backend/HISRadiologyDepartment/AppCore/bin
