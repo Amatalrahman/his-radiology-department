@@ -1,6 +1,7 @@
 
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
+using Infrastructure.Auth;
 
 namespace HISRadiologyDepartmentAPI
 {
@@ -13,7 +14,7 @@ namespace HISRadiologyDepartmentAPI
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddInfrastructure(builder.Configuration);
-
+            builder.Services.AddJwtAuthentication(builder.Configuration);
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -25,7 +26,9 @@ namespace HISRadiologyDepartmentAPI
             await app.Services.SeedRolesAsync();
 
             app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 
