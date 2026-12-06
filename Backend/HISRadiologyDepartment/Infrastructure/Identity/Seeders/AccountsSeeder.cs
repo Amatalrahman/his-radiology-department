@@ -53,8 +53,7 @@ public static class AccountsSeeder
                 {
                     throw new InvalidOperationException(
                         $"Failed to assign role {role}: " +
-                        string.Join(", ",
-                            result.Errors.Select(e => e.Description)));
+                        string.Join(", ",result.Errors.Select(e => e.Description)));
                 }
             }
         }

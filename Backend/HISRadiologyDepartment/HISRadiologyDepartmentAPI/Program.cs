@@ -15,6 +15,7 @@ namespace HISRadiologyDepartmentAPI
             builder.Services.AddInfrastructure(builder.Configuration);
 
             var app = builder.Build();
+            await app.Services.SeedRolesAsync();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -23,7 +24,6 @@ namespace HISRadiologyDepartmentAPI
                 await app.Services.SeedAccountsAsync(app.Configuration);
             }
 
-            await app.Services.SeedRolesAsync();
 
             app.UseHttpsRedirection();
 
