@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PatientInput } from '../../../core/models';
 import { NoticeService } from '../../../core/notice.service';
-import { PatientService } from '../../../core/patient.service';
+import { PatientsService } from '../../../core/patients/patients.service';
 import { PatientForm } from '../patient-form/patient-form';
 
 @Component({
@@ -11,7 +11,7 @@ import { PatientForm } from '../patient-form/patient-form';
   templateUrl: './patient-register.html',
 })
 export class PatientRegister {
-  private readonly api = inject(PatientService);
+  private readonly api = inject(PatientsService);
   private readonly router = inject(Router);
   private readonly notices = inject(NoticeService);
 
@@ -26,13 +26,16 @@ export class PatientRegister {
 
     this.api.create(input).subscribe({
       next: p => {
-        this.notices.show(`Registered ${p.fullName} (${p.patientNumber}).`);
+        this.notices.show(`Registered ${p.fullName}.`);
         this.router.navigate(['/patients']);
       },
       error: err => {
         this.saving.set(false);
         if (err?.status === 400 && err.error?.errors) this.serverErrors.set(err.error.errors);
-        else this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+        else if (err?.status !== 401 && err?.status !== 403) {
+          // 401 / 403 are already handled globally (sign-out / toast)
+          this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+        }
       },
     });
   }

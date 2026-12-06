@@ -4,8 +4,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs';
-import { PagedResult, Patient } from '../../../core/models';
-import { PatientQuery, PatientService } from '../../../core/patient.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { PagedResult, Patient, PatientQuery } from '../../../core/models';
+import { NoticeService } from '../../../core/notice.service';
+import { PatientsService } from '../../../core/patients/patients.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
 
@@ -16,14 +18,15 @@ import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
   styleUrl: './patient-list.css',
 })
 export class PatientList {
-  private readonly api = inject(PatientService);
+  private readonly api = inject(PatientsService);
+  protected readonly auth = inject(AuthService);
+  private readonly notices = inject(NoticeService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   protected readonly result = signal<PagedResult<Patient> | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly notice = signal<string | null>(null);
   protected readonly toDelete = signal<Patient | null>(null);
   protected readonly deleting = signal(false);
 
@@ -41,8 +44,11 @@ export class PatientList {
         }),
         switchMap(q =>
           this.api.list(q).pipe(
-            catchError(() => {
-              this.error.set('Could not load patients. Try again.');
+            catchError((err) => {
+              // 401 / 403 are already handled globally (sign-out / toast)
+              this.error.set(
+                err?.status === 403 ? 'You do not have access to patient records.' : 'Could not load patients. Try again.',
+              );
               this.loading.set(false);
               return EMPTY;
             }),
@@ -86,6 +92,7 @@ export class PatientList {
   }
 
   protected askDelete(p: Patient) {
+    if (!this.auth.canManagePatients()) return;
     this.toDelete.set(p);
   }
 
@@ -102,7 +109,7 @@ export class PatientList {
       next: () => {
         this.deleting.set(false);
         this.toDelete.set(null);
-        this.showNotice(`${p.fullName} was deleted.`);
+        this.notices.show(`${p.fullName} was deleted.`);
 
         const q = this.query();
         const wasLastRowOnPage = this.result()?.items.length === 1 && q.page > 1;
@@ -112,13 +119,11 @@ export class PatientList {
       error: err => {
         this.deleting.set(false);
         this.toDelete.set(null);
-        this.error.set(err?.error?.title ?? 'Could not delete the patient.');
+        // 401 / 403 are already handled globally (sign-out / toast)
+        if (err?.status !== 401 && err?.status !== 403) {
+          this.error.set(err?.error?.title ?? 'Could not delete the patient.');
+        }
       },
     });
-  }
-
-  private showNotice(msg: string) {
-    this.notice.set(msg);
-    setTimeout(() => this.notice.set(null), 3000);
   }
 }

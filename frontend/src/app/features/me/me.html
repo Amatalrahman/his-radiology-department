@@ -1,0 +1,46 @@
+@if (user(); as u) {
+  <div class="page-head">
+    <h1>My profile</h1>
+    <span class="badge">{{ u.role }}</span>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Account</h2>
+      <dl class="dl">
+        <dt>Name</dt><dd>{{ u.fullName }}</dd>
+        <dt>Username</dt><dd>{{ u.username }}</dd>
+        <dt>Role</dt><dd>{{ u.role }}</dd>
+      </dl>
+    </section>
+
+    @if (isPatient()) {
+      <section class="card">
+        <h2>Patient record</h2>
+        @if (record(); as p) {
+          <dl class="dl">
+            <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'mediumDate' }}</dd>
+            <dt>Gender</dt><dd>{{ p.gender }}</dd>
+            <dt>Phone</dt><dd>{{ p.phone }}</dd>
+            <dt>Email</dt><dd>{{ p.email || '—' }}</dd>
+            <dt>Address</dt><dd>{{ p.address || '—' }}</dd>
+          </dl>
+        } @else if (recordError()) {
+          <div class="error-banner">{{ recordError() }}</div>
+        } @else if (u.patientId) {
+          <p class="muted">Loading…</p>
+        } @else {
+          <p class="muted">Your account is not linked to a patient record yet.</p>
+        }
+      </section>
+    }
+
+    <section class="card">
+      <h2>Coming soon</h2>
+      <p class="muted">Appointments and imaging reports will appear here in a later phase.</p>
+      @if (auth.canViewPatients()) {
+        <a routerLink="/patients" class="btn btn-light">Go to patients</a>
+      }
+    </section>
+  </div>
+}

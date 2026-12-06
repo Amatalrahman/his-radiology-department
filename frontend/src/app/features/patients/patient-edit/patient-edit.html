@@ -1,12 +1,11 @@
-<div class="page-head"><h2>Edit patient</h2></div>
+<div class="page-head"><h1>Edit patient</h1></div>
 
 @if (loadError()) {
   <div class="error-banner">{{ loadError() }}</div>
 } @else if (loading()) {
   <p class="muted">Loading…</p>
 } @else if (patient(); as p) {
-  <p class="muted">Patient no. {{ p.patientNumber }}</p>
-  @if (error()) { <div class="error-banner">{{ error() }}</div> }
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
 
   <app-patient-form
     submitLabel="Save changes"

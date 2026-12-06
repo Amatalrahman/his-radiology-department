@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/auth.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
+import { homeFor } from '../../../core/roles';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
-  styleUrl: './login.css',
 })
 export class Login {
   private readonly fb = inject(FormBuilder);
@@ -31,12 +31,15 @@ export class Login {
     this.loading.set(true);
     this.error.set(null);
 
-    this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => {
+    const raw = this.form.getRawValue();
+    this.auth.login({ username: raw.username.trim(), password: raw.password }).subscribe({
+      next: (res) => {
+        // returnUrl wins if it is a safe in-app path; otherwise go to the role's home
         const url = this.route.snapshot.queryParamMap.get('returnUrl');
-        this.router.navigateByUrl(url && url.startsWith('/') ? url : '/patients');
+        const safe = url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login');
+        this.router.navigateByUrl(safe ? url : homeFor(res.user.role));
       },
-      error: err => {
+      error: (err) => {
         this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
         this.loading.set(false);
       },

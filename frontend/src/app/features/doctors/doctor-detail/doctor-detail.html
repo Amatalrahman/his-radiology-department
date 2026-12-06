@@ -1,0 +1,31 @@
+<p><a routerLink="/doctors">← All doctors</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (notFound()) {
+  <div class="card">
+    <h1>Doctor not found</h1>
+    <p class="muted">This profile does not exist or is no longer available.</p>
+    <a routerLink="/doctors" class="btn">Back to doctors</a>
+  </div>
+} @else if (error()) {
+  <div class="error-banner">{{ error() }}</div>
+} @else if (doctor(); as d) {
+  <article class="card profile">
+    <app-patient-avatar [name]="d.fullName" [photoUrl]="d.photoUrl" [size]="120" />
+    <div class="stack">
+      <div>
+        <h1>{{ d.fullName }}</h1>
+        <span class="badge">{{ d.specialty }}</span>
+      </div>
+      <p>{{ d.bio }}</p>
+      <dl class="dl">
+        <dt>Experience</dt><dd>{{ d.yearsOfExperience }} years</dd>
+        @if (d.email) { <dt>Email</dt><dd>{{ d.email }}</dd> }
+      </dl>
+      <div>
+        <a routerLink="/contact" [queryParams]="{ doctor: d.fullName }" class="btn">Contact about {{ d.fullName }}</a>
+      </div>
+    </div>
+  </article>
+}

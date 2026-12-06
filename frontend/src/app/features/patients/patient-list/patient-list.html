@@ -1,21 +1,24 @@
 <div class="page-head">
-  <h2>Patients</h2>
-  <a routerLink="/patients/new" class="btn">Register patient</a>
+  <h1>Patients</h1>
+  @if (auth.canManagePatients()) {
+    <a routerLink="/patients/new" class="btn">Register patient</a>
+  } @else {
+    <span class="badge badge-readonly">Read-only access</span>
+  }
 </div>
 
-<input type="search" class="search" placeholder="Search by name, patient no. or phone"
+<input type="search" class="search" placeholder="Search by name or phone" aria-label="Search patients"
        [formControl]="searchCtrl" />
 
-@if (notice()) { <div class="success-banner">{{ notice() }}</div> }
-@if (error()) { <div class="error-banner">{{ error() }}</div> }
+@if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
 
 <div class="table-wrap" [class.loading]="loading()">
   <table>
     <thead>
       <tr>
         <th class="photo-col"></th>
-        <th>Patient no.</th>
         <th>Name</th>
+        <th>Gender</th>
         <th>Date of birth</th>
         <th>Phone</th>
         <th class="actions">Actions</th>
@@ -25,13 +28,16 @@
       @for (p of result()?.items ?? []; track p.id) {
         <tr>
           <td><app-patient-avatar [name]="p.fullName" [photoUrl]="p.photoUrl" /></td>
-          <td>{{ p.patientNumber }}</td>
-          <td>{{ p.fullName }}</td>
+          <td><a [routerLink]="['/patients', p.id]">{{ p.fullName }}</a></td>
+          <td>{{ p.gender }}</td>
           <td>{{ p.dateOfBirth | date: 'mediumDate' }}</td>
           <td>{{ p.phone }}</td>
           <td class="actions">
-            <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
-            <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button>
+            <a [routerLink]="['/patients', p.id]" class="btn btn-light btn-small">View</a>
+            @if (auth.canManagePatients()) {
+              <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
+              <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button>
+            }
           </td>
         </tr>
       } @empty {

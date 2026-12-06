@@ -1,0 +1,9 @@
+.filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.filters input, .filters select {
+  padding: 10px 12px; font: inherit; background: #fff;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.filters input { flex: 1; min-width: 200px; max-width: 340px; }
+.doctor { display: grid; justify-items: start; gap: 8px; }
+.doctor h3 { margin: 4px 0 0; }
+.doctor p { margin: 0; }

@@ -22,3 +22,32 @@ export function dobValidator(c: AbstractControl): ValidationErrors | null {
   if (v < '1900-01-01') return { tooOld: true };
   return null;
 }
+
+/** Password policy from the API contract: 8+ chars with upper, lower, digit and a symbol. */
+export function passwordValidator(c: AbstractControl): ValidationErrors | null {
+  const v = String(c.value ?? '');
+  if (!v) return null; // `required` handles empty
+  const errors: ValidationErrors = {};
+  if (v.length < 8) errors['minlength'] = true;
+  if (!/[a-z]/.test(v)) errors['lower'] = true;
+  if (!/[A-Z]/.test(v)) errors['upper'] = true;
+  if (!/\d/.test(v)) errors['digit'] = true;
+  if (!/[^A-Za-z0-9]/.test(v)) errors['symbol'] = true;
+  return Object.keys(errors).length ? errors : null;
+}
+
+/** Group validator: `confirmPassword` must equal `password`. Error is set on the group. */
+export function passwordsMatch(g: AbstractControl): ValidationErrors | null {
+  const a = g.get('password')?.value;
+  const b = g.get('confirmPassword')?.value;
+  return a && b && a !== b ? { mismatch: true } : null;
+}
+
+/** Turn the first error on a control into a message, using a per-field message map. */
+export function firstMessage(
+  control: AbstractControl,
+  messages: Record<string, string>,
+): string | null {
+  const key = control.errors ? Object.keys(control.errors)[0] : undefined;
+  return key ? (messages[key] ?? 'Invalid value.') : null;
+}

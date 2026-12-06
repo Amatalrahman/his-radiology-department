@@ -1,16 +1,4 @@
-.card {
-  max-width: 720px; padding: 24px; display: grid; gap: 20px;
-  background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-}
 .photo-block { display: flex; align-items: center; gap: 16px; }
 .photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .photo-actions label { cursor: pointer; }
-.hint { flex-basis: 100%; color: #6b7a89; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.span-2 { grid-column: span 2; }
-.footer { display: flex; justify-content: flex-end; gap: 8px; }
-
-@media (max-width: 600px) {
-  .grid { grid-template-columns: 1fr; }
-  .span-2 { grid-column: auto; }
-}
+.photo-actions .hint { flex-basis: 100%; }

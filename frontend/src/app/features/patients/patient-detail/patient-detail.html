@@ -1,0 +1,35 @@
+<p><a routerLink="/patients">← All patients</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (notFound()) {
+  <div class="card">
+    <h1>Patient not found</h1>
+    <a routerLink="/patients" class="btn">Back to patients</a>
+  </div>
+} @else if (error()) {
+  <div class="error-banner">{{ error() }}</div>
+} @else if (patient(); as p) {
+  <article class="card profile">
+    <app-patient-avatar [name]="p.fullName" [photoUrl]="p.photoUrl" [size]="120" />
+    <div class="stack">
+      <div class="head">
+        <h1>{{ p.fullName }}</h1>
+        @if (auth.canManagePatients()) {
+          <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
+        } @else {
+          <span class="badge badge-readonly">Read-only</span>
+        }
+      </div>
+      <dl class="dl">
+        <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'mediumDate' }}</dd>
+        <dt>Gender</dt><dd>{{ p.gender }}</dd>
+        <dt>Phone</dt><dd>{{ p.phone }}</dd>
+        <dt>Email</dt><dd>{{ p.email || '—' }}</dd>
+        <dt>Address</dt><dd>{{ p.address || '—' }}</dd>
+        <dt>Registered</dt><dd>{{ p.createdAt | date: 'medium' }}</dd>
+        @if (p.updatedAt) { <dt>Last updated</dt><dd>{{ p.updatedAt | date: 'medium' }}</dd> }
+      </dl>
+    </div>
+  </article>
+}

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient, PatientInput } from '../../../core/models';
 import { NoticeService } from '../../../core/notice.service';
-import { PatientService } from '../../../core/patient.service';
+import { PatientsService } from '../../../core/patients/patients.service';
 import { PatientForm } from '../patient-form/patient-form';
 
 @Component({
@@ -11,12 +11,12 @@ import { PatientForm } from '../patient-form/patient-form';
   templateUrl: './patient-edit.html',
 })
 export class PatientEdit {
-  private readonly api = inject(PatientService);
+  private readonly api = inject(PatientsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notices = inject(NoticeService);
 
-  private readonly id = Number(this.route.snapshot.paramMap.get('id'));
+  private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
 
   protected readonly patient = signal<Patient | null>(null);
   protected readonly loading = signal(true);
@@ -38,7 +38,7 @@ export class PatientEdit {
           this.router.navigate(['/patients']);
         } else {
           this.loading.set(false);
-          this.loadError.set('Could not load the patient. Try again.');
+          if (err?.status !== 401 && err?.status !== 403) this.loadError.set('Could not load the patient. Try again.');
         }
       },
     });
@@ -60,7 +60,9 @@ export class PatientEdit {
         else if (err?.status === 404) {
           this.notices.show('Patient not found.');
           this.router.navigate(['/patients']);
-        } else this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+        } else if (err?.status !== 401 && err?.status !== 403) {
+          this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+        }
       },
     });
   }

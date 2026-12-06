@@ -1,0 +1,4 @@
+.profile { display: flex; gap: 24px; align-items: flex-start; }
+h1 { margin: 0 0 8px; }
+p { margin: 0; }
+@media (max-width: 600px) { .profile { flex-direction: column; } }

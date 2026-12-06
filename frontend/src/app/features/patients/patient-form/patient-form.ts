@@ -1,17 +1,18 @@
 import { Component, OnDestroy, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Patient, PatientInput } from '../../../core/models';
+import { GENDERS, Gender, Patient, PatientInput } from '../../../core/models';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
 import { dobValidator, phoneValidator, todayIso } from '../../../shared/validators';
 
-type FieldName = 'fullName' | 'dateOfBirth' | 'phone' | 'email' | 'address';
+type FieldName = 'fullName' | 'dateOfBirth' | 'gender' | 'phone' | 'email' | 'address';
 
 const MESSAGES: Record<FieldName, Record<string, string>> = {
   fullName: {
     required: 'Full name is required.',
     minlength: 'Full name must be at least 2 characters.',
-    maxlength: 'Full name must be 100 characters or fewer.',
+    maxlength: 'Full name must be 200 characters or fewer.',
   },
+  gender: { required: 'Gender is required.' },
   dateOfBirth: {
     required: 'Date of birth is required.',
     future: 'Date of birth cannot be in the future.',
@@ -23,9 +24,9 @@ const MESSAGES: Record<FieldName, Record<string, string>> = {
   },
   email: {
     email: 'Enter a valid email address.',
-    maxlength: 'Email must be 100 characters or fewer.',
+    maxlength: 'Email must be 256 characters or fewer.',
   },
-  address: { maxlength: 'Address must be 200 characters or fewer.' },
+  address: { maxlength: 'Address must be 500 characters or fewer.' },
 };
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -49,13 +50,15 @@ export class PatientForm implements OnInit, OnDestroy {
 
   private readonly fb = inject(FormBuilder);
   protected readonly today = todayIso();
+  protected readonly genders = GENDERS;
 
   protected readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
+    gender: ['', [Validators.required]],
     dateOfBirth: ['', [Validators.required, dobValidator]],
     phone: ['', [Validators.required, phoneValidator]],
-    email: ['', [Validators.email, Validators.maxLength(100)]],
-    address: ['', [Validators.maxLength(200)]],
+    email: ['', [Validators.email, Validators.maxLength(256)]],
+    address: ['', [Validators.maxLength(500)]],
   });
 
   // photo state
@@ -77,6 +80,7 @@ export class PatientForm implements OnInit, OnDestroy {
       this.form.patchValue({
         fullName: p.fullName,
         dateOfBirth: p.dateOfBirth,
+        gender: p.gender,
         phone: p.phone,
         email: p.email ?? '',
         address: p.address ?? '',
@@ -138,6 +142,7 @@ export class PatientForm implements OnInit, OnDestroy {
     this.submitted.emit({
       fullName: v.fullName.trim(),
       dateOfBirth: v.dateOfBirth,
+      gender: v.gender as Gender,
       phone: v.phone.trim(),
       email: v.email.trim() || null,
       address: v.address.trim() || null,
