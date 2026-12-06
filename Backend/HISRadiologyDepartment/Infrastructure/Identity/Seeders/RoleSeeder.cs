@@ -28,7 +28,7 @@ public static class RoleSeeder
             {
                 throw new InvalidOperationException(
                     $"Failed to seed role {role}: " +
-                    string.Join(", ", result.Errors.ToString()));
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
             }
         }
     }

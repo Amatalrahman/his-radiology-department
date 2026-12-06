@@ -20,6 +20,7 @@ namespace HISRadiologyDepartmentAPI
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                await app.Services.SeedAccountsAsync(app.Configuration);
             }
 
             await app.Services.SeedRolesAsync();
