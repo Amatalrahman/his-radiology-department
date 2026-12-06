@@ -1,4 +1,9 @@
-<div class="page-head"><h1>Our doctors</h1></div>
+<div class="page-head">
+  <h1>Our doctors</h1>
+  @if (auth.canManageDoctors()) {
+    <a routerLink="/doctors/new" class="btn">Add doctor</a>
+  }
+</div>
 
 <div class="filters">
   <input type="search" placeholder="Search by name" aria-label="Search doctors by name"
@@ -8,6 +13,8 @@
     @for (s of specialties(); track s) { <option [value]="s">{{ s }}</option> }
   </select>
 </div>
+
+@if (actionError()) { <div class="error-banner" role="alert">{{ actionError() }}</div> }
 
 @if (failed()) {
   <div class="error-banner">Could not load doctors. Try again later.</div>
@@ -20,11 +27,30 @@
         <app-patient-avatar [name]="d.fullName" [photoUrl]="d.photoUrl" [size]="72" />
         <h3>{{ d.fullName }}</h3>
         <span class="badge">{{ d.specialty }}</span>
+        @if (auth.canManageDoctors() && d.role) {
+          <span class="hint">Account role: {{ d.role }}</span>
+        }
         <p class="muted">{{ d.yearsOfExperience }} years of experience</p>
-        <a [routerLink]="['/doctors', d.id]" class="btn btn-light btn-small">View profile</a>
+        <div class="row">
+          <a [routerLink]="['/doctors', d.id]" class="btn btn-light btn-small">View profile</a>
+          @if (auth.canManageDoctors()) {
+            <a [routerLink]="['/doctors', d.id, 'edit']" class="btn btn-light btn-small">Edit</a>
+            <button type="button" class="btn btn-danger btn-small" (click)="askDelete(d)">Delete</button>
+          }
+        </div>
       </article>
     } @empty {
       <p class="muted">No doctors match your search.</p>
     }
   </div>
+}
+
+@if (toDelete(); as d) {
+  <app-confirm-dialog
+    title="Delete doctor"
+    [message]="'Delete ' + d.fullName + '? Their account will lose its role. This cannot be undone.'"
+    confirmText="Delete"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()" />
 }

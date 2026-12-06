@@ -1,7 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Observable, catchError, defaultIfEmpty, map, of, take, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegisterRequest, User } from '../models';
-import { Role, canManagePatients, canViewPatients } from '../roles';
+import { Role, canManageDoctors, canManagePatients, canViewPatients } from '../roles';
 
 const SESSION_KEY = 'his.session';
 
@@ -20,6 +20,7 @@ export abstract class AuthService {
   readonly role = computed<Role | null>(() => this.user()?.role ?? null);
   readonly canViewPatients = computed(() => canViewPatients(this.role()));
   readonly canManagePatients = computed(() => canManagePatients(this.role()));
+  readonly canManageDoctors = computed(() => canManageDoctors(this.role()));
 
   /** POST /api/auth/login */
   abstract login(req: LoginRequest): Observable<LoginResponse>;

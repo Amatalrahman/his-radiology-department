@@ -81,6 +81,22 @@ export interface Doctor {
   yearsOfExperience: number;
   photoUrl: string | null;
   email: string | null;
+  /**
+   * Role of the account linked to this doctor. Only returned to an Administrator
+   * (omitted for everyone else); null when the doctor has no linked account.
+   */
+  role?: Role | null;
+}
+
+export interface DoctorInput {
+  fullName: string;
+  specialty: string;
+  bio: string;
+  yearsOfExperience: number;
+  email: string;
+  role: Role;
+  photo: File | null; // new photo, if any
+  removePhoto?: boolean; // edit only
 }
 
 export interface InquiryInput {

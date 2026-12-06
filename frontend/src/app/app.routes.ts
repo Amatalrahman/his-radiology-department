@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
-import { PATIENT_VIEW_ROLES } from './core/roles';
+import { DOCTOR_WRITE_ROLES, PATIENT_VIEW_ROLES } from './core/roles';
 import { MainLayout } from './layout/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -20,6 +20,21 @@ export const routes: Routes = [
         path: 'doctors',
         title: 'Doctors',
         loadComponent: () => import('./features/doctors/doctor-list/doctor-list').then((m) => m.DoctorList),
+      },
+      // Administrator only. Static "new" before ":id" so it is never read as an id.
+      {
+        path: 'doctors/new',
+        title: 'Add doctor',
+        canActivate: [authGuard, roleGuard],
+        data: { roles: DOCTOR_WRITE_ROLES },
+        loadComponent: () => import('./features/doctors/doctor-edit/doctor-edit').then((m) => m.DoctorEdit),
+      },
+      {
+        path: 'doctors/:id/edit',
+        title: 'Edit doctor',
+        canActivate: [authGuard, roleGuard],
+        data: { roles: DOCTOR_WRITE_ROLES },
+        loadComponent: () => import('./features/doctors/doctor-edit/doctor-edit').then((m) => m.DoctorEdit),
       },
       {
         path: 'doctors/:id',

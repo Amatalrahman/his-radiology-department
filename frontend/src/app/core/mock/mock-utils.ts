@@ -21,6 +21,20 @@ export function fail<T = never>(status: number, title: string): Observable<T> {
   return throwError(() => apiError(status, title));
 }
 
+/** Route a mock error's 401/403 through the same handler the HTTP interceptor uses. */
+export function reportErrors<T>(source: Observable<T>, onStatus: (status: number) => void): Observable<T> {
+  return new Observable<T>((sub) =>
+    source.subscribe({
+      next: (v) => sub.next(v),
+      complete: () => sub.complete(),
+      error: (e) => {
+        if (e?.status) onStatus(e.status);
+        sub.error(e);
+      },
+    }),
+  );
+}
+
 export function loadJson<T>(key: string, fallback: () => T): T {
   try {
     const raw = localStorage.getItem(key);
