@@ -10,13 +10,15 @@ namespace Domain.Constants
         public const string Radiologist = "Radiologist";
         public const string ReferringPhysician = "ReferringPhysician";
         public const string Patient = "Patient";
+        public const string Staff = "Staff";
 
         public static readonly IReadOnlyList<string> All =
         [
             Administrator,
             Radiologist,
             ReferringPhysician,
-            Patient
+            Patient,
+            Staff
         ];
     }
 }
