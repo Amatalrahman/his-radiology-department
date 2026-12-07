@@ -1,6 +1,27 @@
 @HISRadiologyDepartmentAPI_HostAddress = http://localhost:5282
 
-GET {{HISRadiologyDepartmentAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register a patient (photo is optional)
+POST {{HISRadiologyDepartmentAPI_HostAddress}}/api/patients
+Content-Type: multipart/form-data; boundary=PatientRegistrationBoundary
 
-###
+--PatientRegistrationBoundary
+Content-Disposition: form-data; name="FullName"
+
+Alex Morgan
+--PatientRegistrationBoundary
+Content-Disposition: form-data; name="DateOfBirth"
+
+1990-04-15
+--PatientRegistrationBoundary
+Content-Disposition: form-data; name="Gender"
+
+Female
+--PatientRegistrationBoundary
+Content-Disposition: form-data; name="PhoneNumber"
+
++15551234567
+--PatientRegistrationBoundary
+Content-Disposition: form-data; name="Email"
+
+alex.morgan@example.com
+--PatientRegistrationBoundary--
