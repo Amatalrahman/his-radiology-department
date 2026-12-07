@@ -2,6 +2,7 @@
 using AppCore.Extensions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
+using Infrastructure.Auth;
 
 namespace HISRadiologyDepartmentAPI
 {
@@ -14,6 +15,7 @@ namespace HISRadiologyDepartmentAPI
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddJwtAuthentication(builder.Configuration);
             builder.Services.AddApplication();
 
 
@@ -31,7 +33,9 @@ namespace HISRadiologyDepartmentAPI
 
 
             app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 
