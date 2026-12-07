@@ -1,4 +1,5 @@
 
+using AppCore.Extensions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
 
@@ -13,6 +14,10 @@ namespace HISRadiologyDepartmentAPI
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddApplication();
+
+
+
 
             var app = builder.Build();
             await app.Services.SeedRolesAsync();
