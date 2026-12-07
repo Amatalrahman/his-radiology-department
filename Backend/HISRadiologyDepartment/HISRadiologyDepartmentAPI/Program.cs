@@ -1,8 +1,10 @@
 
+using AppCore.Extensions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
 using HISRadiologyDepartmentAPI.Services.Patients;
 using System.Text.Json.Serialization;
+using Infrastructure.Auth;
 
 namespace HISRadiologyDepartmentAPI
 {
@@ -18,19 +20,27 @@ namespace HISRadiologyDepartmentAPI
             builder.Services.AddOpenApi();
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddScoped<IPatientService, PatientService>();
+            builder.Services.AddJwtAuthentication(builder.Configuration);
+            builder.Services.AddApplication();
+
+
+
 
             var app = builder.Build();
+            await app.Services.SeedRolesAsync();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                await app.Services.SeedAccountsAsync(app.Configuration);
             }
 
-            await app.Services.SeedRolesAsync();
 
             app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 
