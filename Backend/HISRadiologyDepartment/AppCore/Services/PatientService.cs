@@ -5,29 +5,30 @@ using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
 using AppCore.Specifications;
 using Domain.Patients;
-using System;
-using System.Collections.Generic;
+using Microsoft.AspNetCore.Http;
 using System.Linq.Expressions;
-using System.Text;
 
 namespace AppCore.Services
 {
-    public class PatientService:IPatientService
+    public class PatientService: IPatientService
     {
         private readonly IUnitOfWork _unitOfWork;
-
+        private const long MaximumPhotoSize = 5 * 1024 * 1024;
+        private const int ImageHeaderLength = 12;
         public PatientService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
 
-        public async Task CreateAsync(RegisterPatientDto dto,Guid createdById)
+        public async Task CreateAsync(CreatePatientRequestDto dto, Guid createdById)
         {
-
             Patient patient = MapToEntity(dto, createdById);
+
+            if (dto.Photo != null)
+                patient.PhotoStorageKey = await SavePhotoAsync(dto.Photo);
+
             await _unitOfWork.Repository<Patient>().AddAsync(patient);
             await _unitOfWork.SaveChangesAsync();
-           
         }
 
         public async Task<PagedResponse<PatientResponseDto>> GetAllAsync(int pageNumber, int pageSize)
@@ -46,6 +47,7 @@ namespace AppCore.Services
         {
             var specification = new PatientSpecification(new PatientSearchDto { Id = id });
             var patient = await _unitOfWork.Repository<Patient>().GetProjectedEntityWithSpecAsync(specification, PatientDetailsSelector());
+
             if (patient == null)
                 throw new KeyNotFoundException("Patient Doesn't Exist");
             return patient;
@@ -89,13 +91,13 @@ namespace AppCore.Services
 
 
         //Helper Methods
-        private Patient MapToEntity(RegisterPatientDto dto, Guid createdByUserId)
+        private Patient MapToEntity(CreatePatientRequestDto dto, Guid createdByUserId)
         {
             return new Patient
             {
                 FullName = dto.FullName,
-                DateOfBirth = dto.DateOfBirth,
-                Gender = dto.Gender,
+                DateOfBirth = dto.DateOfBirth!.Value,
+                Gender = dto.Gender!.Value,
                 Email = dto.Email,
                 PhoneNumber = dto.PhoneNumber,
                 Address = dto.Address,
@@ -132,5 +134,47 @@ namespace AppCore.Services
                 PhotoStorageKey = p.PhotoStorageKey
             };
         }
+
+        private async Task<string> SavePhotoAsync(IFormFile photo)
+        {
+            if (photo.Length < ImageHeaderLength ||
+                photo.Length > MaximumPhotoSize)
+                throw new InvalidDataException("Invalid image size.");
+
+            await using var stream = photo.OpenReadStream();
+
+            var header = new byte[ImageHeaderLength];
+            await stream.ReadExactlyAsync(header);
+
+            bool isJpeg = header[0] == 0xFF &&
+                          header[1] == 0xD8 &&
+                          header[2] == 0xFF;
+
+            bool isPng = header.AsSpan(0, 8).SequenceEqual(
+                new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+
+            if (!isJpeg && !isPng)
+                throw new InvalidDataException("Only JPEG and PNG are allowed.");
+
+            var extension = isJpeg ? ".jpg" : ".png";
+            var fileName = $"{Guid.NewGuid()}{extension}";
+
+            var directory = Path.Combine(
+                AppContext.BaseDirectory, "PatientPhotos");
+
+            Directory.CreateDirectory(directory);
+
+            var filePath = Path.Combine(directory, fileName);
+
+            stream.Position = 0;
+
+            await using var fileStream = new FileStream(
+                filePath, FileMode.CreateNew);
+
+            await stream.CopyToAsync(fileStream);
+
+            return fileName;
+        }
+
     }
 }

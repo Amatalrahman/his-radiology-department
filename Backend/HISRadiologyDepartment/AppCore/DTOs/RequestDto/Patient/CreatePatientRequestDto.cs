@@ -2,10 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using Domain.Enums;
 using Microsoft.AspNetCore.Http;
 
-namespace HISRadiologyDepartmentAPI.Contracts.Patients;
+namespace AppCore.DTOs.RequestDto.Patient;
 
 /// <summary>Patient details and an optional photo submitted during registration.</summary>
-public sealed record CreatePatientRequest
+public sealed record CreatePatientRequestDto
 {
     [Required]
     [StringLength(200, MinimumLength = 2)]

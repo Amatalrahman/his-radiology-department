@@ -1,7 +1,7 @@
 ﻿
 using AppCore.DTOs.RequestDto.Patient;
 using AppCore.Interfaces.IServices;
-using AppCore.Services;
+using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -10,7 +10,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(Roles = Roles.Administrator)]
     public class PatientsController : ControllerBase
     {
         private const long MaximumRequestSize = 5 * 1024 * 1024 + 64 * 1024;
@@ -21,21 +21,6 @@ namespace HISRadiologyDepartmentAPI.Controllers
             _patientService = patientService;
         }
 
-        
-        [HttpPost]
-        public async Task<IActionResult> Create(
-            [FromBody] RegisterPatientDto dto)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!Guid.TryParse(userId, out var createdById))
-                return Unauthorized();
-
-            await _patientService.CreateAsync(dto, createdById);
-
-            return StatusCode(StatusCodes.Status201Created,
-                new { message = "Patient created successfully" });
-        }
 
       
         [HttpGet]
@@ -88,11 +73,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
 
         [HttpPost]
         [Consumes("multipart/form-data")]
-        [RequestSizeLimit(MaximumRequestSize)]
-        [RequestFormLimits(MultipartBodyLengthLimit = MaximumRequestSize)]
-        [ProducesResponseType(typeof(PatientResponse), StatusCodes.Status201Created)]
-        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequest request, CancellationToken cancellationToken)
+        public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequestDto request, CancellationToken cancellationToken)
         {
             if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
             {
@@ -111,10 +92,15 @@ namespace HISRadiologyDepartmentAPI.Controllers
                 return ValidationProblem(ModelState);
             }
 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!Guid.TryParse(userId, out var createdById))
+                return Unauthorized();
+
             PatientResponse response;
             try
             {
-                response = await patientService.CreateAsync(request, cancellationToken);
+                response = await _patientService.CreateAsync(request, Guid.Parse(userId));
             }
             catch (PatientPhotoValidationException exception)
             {

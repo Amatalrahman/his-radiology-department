@@ -15,58 +15,47 @@ namespace AppCore.Specifications
 
             AddCriteria(p =>
 
-                (!dto.Id.HasValue ||
-                 p.Id == dto.Id.Value)
+                (!dto.Id.HasValue || p.Id == dto.Id.Value)
 
                 &&
 
-                (string.IsNullOrEmpty(fullName) ||
-                 p.FullName.Contains(fullName))
+                (string.IsNullOrEmpty(fullName) || p.FullName.Contains(fullName))
 
                 &&
 
-                (!dto.DateOfBirth.HasValue ||
-                 p.DateOfBirth == dto.DateOfBirth.Value)
+                (!dto.DateOfBirth.HasValue || p.DateOfBirth == dto.DateOfBirth.Value)
 
                 &&
 
-                (!dto.Gender.HasValue ||
-                 p.Gender == dto.Gender.Value)
+                (!dto.Gender.HasValue || p.Gender == dto.Gender.Value)
 
                 &&
 
-                (string.IsNullOrEmpty(email) ||
-                 (p.Email != null && p.Email.Contains(email)))
+                (string.IsNullOrEmpty(email) || (p.Email != null && p.Email.Contains(email)))
 
                 &&
 
-                (string.IsNullOrEmpty(phoneNumber) ||
-                 p.PhoneNumber.Contains(phoneNumber))
+                (string.IsNullOrEmpty(phoneNumber) || p.PhoneNumber.Contains(phoneNumber))
 
                 &&
 
-                (string.IsNullOrEmpty(address) ||
-                 (p.Address != null && p.Address.Contains(address)))
+                (string.IsNullOrEmpty(address) || (p.Address != null && p.Address.Contains(address)))
 
                 &&
 
-                (!dto.ApplicationUserId.HasValue ||
-                 p.ApplicationUserId == dto.ApplicationUserId.Value)
+                (!dto.ApplicationUserId.HasValue || p.ApplicationUserId == dto.ApplicationUserId.Value)
 
                 &&
 
-                (!dto.CreatedByUserId.HasValue ||
-                 p.CreatedByUserId == dto.CreatedByUserId.Value)
+                (!dto.CreatedByUserId.HasValue || p.CreatedByUserId == dto.CreatedByUserId.Value)
 
                 &&
 
-                (!dto.CreatedAtFrom.HasValue ||
-                 p.CreatedAtUtc >= dto.CreatedAtFrom.Value)
+                (!dto.CreatedAtFrom.HasValue || p.CreatedAtUtc >= dto.CreatedAtFrom.Value)
 
                 &&
 
-                (!dto.CreatedAtTo.HasValue ||
-                 p.CreatedAtUtc <= dto.CreatedAtTo.Value)
+                (!dto.CreatedAtTo.HasValue || p.CreatedAtUtc <= dto.CreatedAtTo.Value)
             );
         }
     }

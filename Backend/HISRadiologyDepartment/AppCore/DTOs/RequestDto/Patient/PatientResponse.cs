@@ -1,6 +1,6 @@
 using Domain.Enums;
 
-namespace HISRadiologyDepartmentAPI.Contracts.Patients;
+namespace AppCore.DTOs.RequestDto.Patient;
 
 /// <summary>Patient information returned after successful registration.</summary>
 public sealed record PatientResponse(
