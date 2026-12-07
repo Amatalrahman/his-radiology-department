@@ -15,6 +15,6 @@ namespace Domain.Patients
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAtUtc { get; set; }
         public Guid? ApplicationUserId { get; set; }
-        public Guid CreatedByUserId { get; set; }
+        public Guid? CreatedByUserId { get; set; }
     }
 }

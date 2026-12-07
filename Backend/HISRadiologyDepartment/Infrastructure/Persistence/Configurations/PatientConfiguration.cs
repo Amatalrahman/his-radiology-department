@@ -27,6 +27,8 @@ public class PatientConfiguration : IEntityTypeConfiguration<Patient>
 
         builder.Property(p => p.Address).HasMaxLength(500);
 
+        builder.Property(p => p.PhotoStorageKey);
+
         builder.Property(p => p.CreatedAtUtc).IsRequired();
 
         builder.HasIndex(p => p.ApplicationUserId).IsUnique();

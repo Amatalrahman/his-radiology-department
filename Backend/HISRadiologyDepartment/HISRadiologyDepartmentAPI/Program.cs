@@ -2,6 +2,8 @@
 using AppCore.Extensions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
+using HISRadiologyDepartmentAPI.Services.Patients;
+using System.Text.Json.Serialization;
 using Infrastructure.Auth;
 
 namespace HISRadiologyDepartmentAPI
@@ -12,9 +14,12 @@ namespace HISRadiologyDepartmentAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
             builder.Services.AddOpenApi();
             builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.AddJwtAuthentication(builder.Configuration);
             builder.Services.AddApplication();
 
