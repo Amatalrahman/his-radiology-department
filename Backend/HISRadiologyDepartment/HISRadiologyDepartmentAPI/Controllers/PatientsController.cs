@@ -1,6 +1,7 @@
 ﻿
 using AppCore.DTOs.RequestDto.Patient;
 using AppCore.Interfaces.IServices;
+using AppCore.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -12,6 +13,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
     [Authorize]
     public class PatientsController : ControllerBase
     {
+        private const long MaximumRequestSize = 5 * 1024 * 1024 + 64 * 1024;
         private readonly IPatientService _patientService;
 
         public PatientsController(IPatientService patientService)
@@ -82,6 +84,45 @@ namespace HISRadiologyDepartmentAPI.Controllers
             await _patientService.UpdateAsync(update, id);
 
             return NoContent();
+        }
+
+        [HttpPost]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(MaximumRequestSize)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaximumRequestSize)]
+        [ProducesResponseType(typeof(PatientResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequest request, CancellationToken cancellationToken)
+        {
+            if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+            {
+                ModelState.AddModelError(
+                    nameof(request.DateOfBirth),
+                    "Date of birth cannot be in the future.");
+            }
+
+            if (request.Gender.HasValue && !Enum.IsDefined(request.Gender.Value))
+            {
+                ModelState.AddModelError(nameof(request.Gender), "Select a valid gender.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            PatientResponse response;
+            try
+            {
+                response = await patientService.CreateAsync(request, cancellationToken);
+            }
+            catch (PatientPhotoValidationException exception)
+            {
+                ModelState.AddModelError(nameof(request.Photo), exception.Message);
+                return ValidationProblem(ModelState);
+            }
+
+            return Created($"/api/patients/{response.Id}", response);
         }
 
 
