@@ -88,11 +88,6 @@ namespace HISRadiologyDepartmentAPI.Controllers
                     "Date of birth cannot be in the future.");
             }
 
-            if (request.Gender.HasValue && !Enum.IsDefined(request.Gender.Value))
-            {
-                ModelState.AddModelError(nameof(request.Gender), "Select a valid gender.");
-            }
-
             if (!ModelState.IsValid)
                 return ValidationProblem(ModelState);
 
