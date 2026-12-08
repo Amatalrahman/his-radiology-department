@@ -1,7 +1,7 @@
 :host { display: inline-block; line-height: 0; }
-img, .initials { border-radius: 50%; }
+img, .initials { border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
 img { object-fit: cover; }
 .initials {
   display: grid; place-items: center; line-height: 1;
-  background: #d6e8f0; color: var(--primary); font-weight: 600; font-size: 0.85rem;
+  background: linear-gradient(135deg, var(--primary-soft), #d3e2f0); color: var(--primary); font-weight: 700; font-size: 0.85rem;
 }

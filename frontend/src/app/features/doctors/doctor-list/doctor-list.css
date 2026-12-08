@@ -1,10 +1,13 @@
-.filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
 .filters input, .filters select {
-  padding: 10px 12px; font: inherit; background: #fff;
-  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; font: inherit; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 999px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
+.filters input:focus, .filters select:focus { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
 .filters input { flex: 1; min-width: 200px; max-width: 340px; }
-.doctor { display: grid; justify-items: start; gap: 8px; }
+.doctor { display: grid; justify-items: start; gap: 8px; transition: box-shadow 0.15s, transform 0.15s; }
+.doctor:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .doctor h3 { margin: 4px 0 0; }
 .doctor p { margin: 0; }
-.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
