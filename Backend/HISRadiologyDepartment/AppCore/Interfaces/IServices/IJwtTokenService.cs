@@ -1,6 +1,6 @@
 using Domain.Identity;
 
-namespace Infrastructure.Auth;
+namespace AppCore.Interfaces.IServices;
 
 public interface IJwtTokenService
 {

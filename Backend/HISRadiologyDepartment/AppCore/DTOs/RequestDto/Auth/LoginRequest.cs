@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace HISRadiologyDepartmentAPI.Dtos.Auth;
+namespace AppCore.DTOs.RequestDto.Auth;
 
 public class LoginRequest
 {

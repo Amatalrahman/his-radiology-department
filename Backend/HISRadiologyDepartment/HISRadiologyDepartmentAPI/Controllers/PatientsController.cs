@@ -43,9 +43,10 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] PatientSearchDto search)
+        public async Task<IActionResult> Search([FromQuery] string search)
         {
-            var result = await _patientService.SearchAsync(search);
+            PatientSearchDto searchDto = new PatientSearchDto { FullName = search };
+            var result = await _patientService.SearchAsync(searchDto);
             return Ok(result);
         }
 

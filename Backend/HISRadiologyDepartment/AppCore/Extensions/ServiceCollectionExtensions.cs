@@ -1,15 +1,51 @@
 ﻿using AppCore.Interfaces.IServices;
+using AppCore.Options;
 using AppCore.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace AppCore.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddApplication(
-            this IServiceCollection services)
+        public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<IPatientService, PatientService>();
+            return services;
+        }
+
+        public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
+        {
+            var section = configuration.GetSection(JWTOptions.SectionName);
+            services.Configure<JWTOptions>(section);
+
+            services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+            var jwt = section.Get<JWTOptions>()
+                ?? throw new InvalidOperationException("Jwt settings are missing.");
+
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = jwt.Issuer,
+                        ValidateAudience = true,
+                        ValidAudience = jwt.Audience,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(jwt.SecretKey)),
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.Zero
+                    };
+                });
+
+            services.AddAuthorization();
+
             return services;
         }
     }

@@ -1,9 +1,7 @@
-
 using AppCore.Extensions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity.Seeders;
 using System.Text.Json.Serialization;
-using Infrastructure.Auth;
 
 namespace HISRadiologyDepartmentAPI
 {

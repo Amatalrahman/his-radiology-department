@@ -1,6 +1,6 @@
-namespace Infrastructure.Auth;
+namespace AppCore.Options;
 
-public class JwtSettings
+public class JWTOptions
 {
     public const string SectionName = "Jwt";
 

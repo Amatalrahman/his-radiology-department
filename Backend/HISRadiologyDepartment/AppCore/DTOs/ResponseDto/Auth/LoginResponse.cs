@@ -1,4 +1,4 @@
-namespace HISRadiologyDepartmentAPI.Dtos.Auth;
+namespace AppCore.DTOs.ResponseDto.Auth;
 
 public class LoginResponse
 {
