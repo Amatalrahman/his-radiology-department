@@ -1,0 +1,50 @@
+<section class="hero">
+  <h1>Radiology Department</h1>
+  <p>Diagnostic imaging and reporting, with results shared securely between our radiologists, referring physicians and patients.</p>
+  <div class="hero-actions">
+    @if (auth.isLoggedIn()) {
+      <a [routerLink]="home()" class="btn">{{ auth.canViewPatients() ? 'Open patient records' : 'My profile' }}</a>
+    } @else {
+      <a routerLink="/register" class="btn">Create a patient account</a>
+      <a routerLink="/login" class="btn btn-light">Sign in</a>
+    }
+    <a routerLink="/contact" class="btn btn-light">Contact us</a>
+  </div>
+</section>
+
+<section class="block">
+  <h2>What we offer</h2>
+  <div class="grid-cards">
+    @for (s of services; track s.name) {
+      <article class="card service">
+        <h3>{{ s.name }}</h3>
+        <p class="muted">{{ s.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="block">
+  <div class="page-head">
+    <h2>Our doctors</h2>
+    <a routerLink="/doctors">View all doctors</a>
+  </div>
+
+  @if (failed()) {
+    <div class="error-banner">Could not load doctors right now.</div>
+  } @else if (featured(); as docs) {
+    <div class="grid-cards">
+      @for (d of docs; track d.id) {
+        <a class="card doctor" [routerLink]="['/doctors', d.id]">
+          <app-patient-avatar [name]="d.fullName" [photoUrl]="d.photoUrl" [size]="56" />
+          <div>
+            <strong>{{ d.fullName }}</strong>
+            <div class="muted">{{ d.specialty }}</div>
+          </div>
+        </a>
+      }
+    </div>
+  } @else {
+    <p class="muted">Loading…</p>
+  }
+</section>

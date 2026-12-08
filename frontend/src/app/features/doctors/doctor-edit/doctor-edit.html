@@ -1,0 +1,17 @@
+<div class="page-head"><h1>{{ isEdit ? 'Edit doctor' : 'Add doctor' }}</h1></div>
+
+@if (loadError()) {
+  <div class="error-banner">{{ loadError() }}</div>
+} @else if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  <app-doctor-form
+    [initial]="doctor()"
+    [submitLabel]="isEdit ? 'Save changes' : 'Add doctor'"
+    [saving]="saving()"
+    [serverErrors]="serverErrors()"
+    (submitted)="save($event)"
+    (cancelled)="cancel()" />
+}

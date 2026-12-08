@@ -1,0 +1,47 @@
+<p><a routerLink="/doctors">← All doctors</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (notFound()) {
+  <div class="card">
+    <h1>Doctor not found</h1>
+    <p class="muted">This profile does not exist or is no longer available.</p>
+    <a routerLink="/doctors" class="btn">Back to doctors</a>
+  </div>
+} @else if (error()) {
+  <div class="error-banner">{{ error() }}</div>
+} @else if (doctor(); as d) {
+  @if (actionError()) { <div class="error-banner" role="alert">{{ actionError() }}</div> }
+  <article class="card profile">
+    <app-patient-avatar [name]="d.fullName" [photoUrl]="d.photoUrl" [size]="120" />
+    <div class="stack">
+      <div>
+        <h1>{{ d.fullName }}</h1>
+        <span class="badge">{{ d.specialty }}</span>
+      </div>
+      <p>{{ d.bio }}</p>
+      <dl class="dl">
+        <dt>Experience</dt><dd>{{ d.yearsOfExperience }} years</dd>
+        @if (d.email) { <dt>Email</dt><dd>{{ d.email }}</dd> }
+        @if (auth.canManageDoctors() && d.role) { <dt>Account role</dt><dd>{{ d.role }}</dd> }
+      </dl>
+      <div class="actions">
+        <a routerLink="/contact" [queryParams]="{ doctor: d.fullName }" class="btn">Contact about {{ d.fullName }}</a>
+        @if (auth.canManageDoctors()) {
+          <a [routerLink]="['/doctors', d.id, 'edit']" class="btn btn-light">Edit</a>
+          <button type="button" class="btn btn-danger" (click)="confirming.set(true)">Delete</button>
+        }
+      </div>
+    </div>
+  </article>
+
+  @if (confirming()) {
+    <app-confirm-dialog
+      title="Delete doctor"
+      [message]="'Delete ' + d.fullName + '? Their account will lose its role. This cannot be undone.'"
+      confirmText="Delete"
+      [busy]="deleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="confirming.set(false)" />
+  }
+}

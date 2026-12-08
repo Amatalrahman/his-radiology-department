@@ -1,0 +1,7 @@
+:host { display: inline-block; line-height: 0; }
+img, .initials { border-radius: 50%; }
+img { object-fit: cover; }
+.initials {
+  display: grid; place-items: center; line-height: 1;
+  background: #d6e8f0; color: var(--primary); font-weight: 600; font-size: 0.85rem;
+}

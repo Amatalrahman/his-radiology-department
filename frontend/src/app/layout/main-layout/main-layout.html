@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="container bar">
+    <a routerLink="/" class="brand">Radiology HIS</a>
+
+    <nav class="links" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/doctors" routerLinkActive="active">Doctors</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      @if (auth.canViewPatients()) {
+        <a routerLink="/patients" routerLinkActive="active">Patients</a>
+      }
+    </nav>
+
+    <div class="user">
+      @if (auth.user(); as u) {
+        <a [routerLink]="home()" class="who" title="Open my area">{{ u.fullName }} · {{ u.role }}</a>
+        <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
+      } @else {
+        <a routerLink="/login" class="btn btn-outline btn-small">Sign in</a>
+        <a routerLink="/register" class="btn btn-light btn-small">Register</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="container page">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container">© {{ year }} Radiology HIS · Radiology Department</div>
+</footer>
+
+@if (notices.notice(); as n) {
+  <div class="toast" [class.toast-error]="n.kind === 'error'" [class.toast-info]="n.kind === 'info'"
+       [attr.role]="n.kind === 'error' ? 'alert' : 'status'" (click)="notices.dismiss()">
+    {{ n.message }}
+  </div>
+}

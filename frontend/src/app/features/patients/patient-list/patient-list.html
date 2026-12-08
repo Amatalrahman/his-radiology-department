@@ -1,0 +1,73 @@
+<div class="page-head">
+  <h1>Patients</h1>
+  @if (auth.canManagePatients()) {
+    <a routerLink="/patients/new" class="btn">Register patient</a>
+  } @else {
+    <span class="badge badge-readonly">Read-only access</span>
+  }
+</div>
+
+<input type="search" class="search" placeholder="Search by name or phone" aria-label="Search patients"
+       [formControl]="searchCtrl" />
+
+@if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+<div class="table-wrap" [class.loading]="loading()">
+  <table>
+    <thead>
+      <tr>
+        <th class="photo-col"></th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Date of birth</th>
+        <th>Phone</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of result()?.items ?? []; track p.id) {
+        <tr>
+          <td><app-patient-avatar [name]="p.fullName" [photoUrl]="p.photoUrl" /></td>
+          <td><a [routerLink]="['/patients', p.id]">{{ p.fullName }}</a></td>
+          <td>{{ p.gender }}</td>
+          <td>{{ p.dateOfBirth | date: 'mediumDate' }}</td>
+          <td>{{ p.phone }}</td>
+          <td class="actions">
+            <a [routerLink]="['/patients', p.id]" class="btn btn-light btn-small">View</a>
+            @if (auth.canManagePatients()) {
+              <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
+              <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr><td colspan="6" class="empty">No patients found.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (result(); as r) {
+  <div class="pager">
+    <span>{{ r.totalCount }} patients</span>
+    <div class="pager-controls">
+      <button type="button" class="btn btn-light btn-small" [disabled]="r.page <= 1"
+              (click)="goToPage(r.page - 1)">Previous</button>
+      <span>Page {{ r.page }} of {{ r.totalPages || 1 }}</span>
+      <button type="button" class="btn btn-light btn-small" [disabled]="r.page >= r.totalPages"
+              (click)="goToPage(r.page + 1)">Next</button>
+    </div>
+  </div>
+}
+
+@if (toDelete(); as p) {
+  <app-confirm-dialog
+    title="Delete patient"
+    [message]="'Delete ' + p.fullName + '? This cannot be undone.'"
+    confirmText="Delete"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()" />
+}

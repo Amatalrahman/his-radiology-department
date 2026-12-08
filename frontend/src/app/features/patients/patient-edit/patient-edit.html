@@ -1,0 +1,17 @@
+<div class="page-head"><h1>Edit patient</h1></div>
+
+@if (loadError()) {
+  <div class="error-banner">{{ loadError() }}</div>
+} @else if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (patient(); as p) {
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  <app-patient-form
+    submitLabel="Save changes"
+    [initial]="p"
+    [saving]="saving()"
+    [serverErrors]="serverErrors()"
+    (submitted)="save($event)"
+    (cancelled)="cancel()" />
+}
