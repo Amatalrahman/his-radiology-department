@@ -97,7 +97,19 @@ namespace AppCore.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
+        public async Task DeleteAsync(Guid id)
+        {
+            var repository = _unitOfWork.Repository<Patient>();
 
+            var patient = await repository.GetByIdAsync(id);
+
+            if (patient == null)
+                throw new KeyNotFoundException("Patient not found");
+
+            repository.Delete(patient);
+
+            await _unitOfWork.SaveChangesAsync();
+        }
 
         public async Task<(Stream Content, string ContentType)> GetPhotoAsync(Guid id)
         {

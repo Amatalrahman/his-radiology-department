@@ -5,7 +5,7 @@ export const features = {
   selfRegistration: environment.mocks.auth && environment.mocks.patients,
   doctors: environment.mocks.doctors,
   inquiries: environment.mocks.inquiries,
-  patientDelete: environment.mocks.patients,
+  patientDelete: true,
   photoRemoval: environment.mocks.patients,
   mockMode: Object.values(environment.mocks).some(Boolean),
 } as const;

@@ -53,9 +53,9 @@ export class HttpPatientsService extends PatientsService {
     );
   }
 
-  delete(_id: string): Observable<void> {
-    return throwError(() => new HttpErrorResponse({
-      status: 501, error: { title: 'Deleting patients is not implemented by this backend.' },
-    }));
-  }
+delete(id: string): Observable<void> {
+  return this.http.delete<void>(
+    `${this.url}/${encodeURIComponent(id)}`
+  );
+}
 }

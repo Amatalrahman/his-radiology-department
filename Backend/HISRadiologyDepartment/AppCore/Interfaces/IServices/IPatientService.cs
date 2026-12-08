@@ -11,6 +11,7 @@ namespace AppCore.Interfaces.IServices
         Task<PagedResponse<PatientResponseDto>> GetAllAsync(int pageNumber, int pageSize);
         Task<PatientResponseDto> GetByIdAsync(Guid id);
         Task UpdateAsync(UpdatePatientDto update, Guid id);
+        Task DeleteAsync(Guid id);
         Task<(Stream Content, string ContentType)> GetPhotoAsync(Guid id);
         Task UpdatePhotoAsync(Guid id, Stream content, long length);
     }

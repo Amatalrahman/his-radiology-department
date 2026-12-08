@@ -23,6 +23,15 @@ namespace HISRadiologyDepartmentAPI
 
 
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddDefaultPolicy(policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
 
             var app = builder.Build();
             await app.Services.SeedRolesAsync();
@@ -36,6 +45,7 @@ namespace HISRadiologyDepartmentAPI
 
 
             app.UseHttpsRedirection();
+            app.UseCors();
 
             app.UseAuthentication();
             app.UseAuthorization();

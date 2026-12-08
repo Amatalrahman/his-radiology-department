@@ -11,7 +11,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{Roles.Administrator},{Roles.Staff}")]
+    [Authorize(Roles = $"{Roles.Administrator} , {Roles.Staff}")]
     public class PatientsController : ControllerBase
     {
         private const long MaximumRequestSize = 5 * 1024 * 1024 + 64 * 1024;
@@ -56,6 +56,20 @@ namespace HISRadiologyDepartmentAPI.Controllers
             try
             {
                 await _patientService.UpdateAsync(update, id);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            try
+            {
+                await _patientService.DeleteAsync(id);
                 return NoContent();
             }
             catch (Exception ex)
