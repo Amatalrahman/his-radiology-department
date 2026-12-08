@@ -1,5 +1,6 @@
-﻿
+﻿using AppCore.DTOs.RequestDto;
 using AppCore.DTOs.RequestDto.Patient;
+using AppCore.DTOs.ResponseDto.Patient;
 using AppCore.Interfaces.IServices;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -21,20 +22,13 @@ namespace HISRadiologyDepartmentAPI.Controllers
             _patientService = patientService;
         }
 
-
-      
         [HttpGet]
-        public async Task<IActionResult> GetAll(
-            [FromQuery] int pageNumber = 1,
-            [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
-            var result = await _patientService.GetAllAsync(
-                pageNumber, pageSize);
-
+            var result = await _patientService.GetAllAsync(request.PageNumber, request.PageSize);
             return Ok(result);
         }
 
-      
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -43,37 +37,37 @@ namespace HISRadiologyDepartmentAPI.Controllers
                 var patient = await _patientService.GetByIdAsync(id);
                 return Ok(patient);
             }
-            catch (Exception ex) { 
-                HandleException(ex);
+            catch (Exception ex)
+            {
+                return HandleException(ex);
             }
-
-            return NoContent();
         }
 
-   
         [HttpGet("search")]
-        public async Task<IActionResult> Search(
-            [FromQuery] PatientSearchDto search)
+        public async Task<IActionResult> Search([FromQuery] PatientSearchDto search)
         {
             var result = await _patientService.SearchAsync(search);
-
             return Ok(result);
         }
 
-       
         [HttpPatch("{id:guid}")]
-        public async Task<IActionResult> Update(
-            Guid id,
-            [FromBody] UpdatePatientDto update)
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdatePatientDto update)
         {
-            await _patientService.UpdateAsync(update, id);
-
-            return NoContent();
+            try
+            {
+                await _patientService.UpdateAsync(update, id);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
         }
 
         [HttpPost]
         [Consumes("multipart/form-data")]
-        public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequestDto request, CancellationToken cancellationToken)
+        [RequestSizeLimit(MaximumRequestSize)]
+        public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequestDto request)
         {
             if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
             {
@@ -88,33 +82,63 @@ namespace HISRadiologyDepartmentAPI.Controllers
             }
 
             if (!ModelState.IsValid)
-            {
                 return ValidationProblem(ModelState);
-            }
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!Guid.TryParse(userId, out var createdById))
                 return Unauthorized();
 
-            PatientResponse response;
             try
             {
-                response = await _patientService.CreateAsync(request, Guid.Parse(userId));
+                var response = await _patientService.CreateAsync(request, createdById);
+                return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
             }
-            catch (PatientPhotoValidationException exception)
+            catch (InvalidDataException exception)
             {
                 ModelState.AddModelError(nameof(request.Photo), exception.Message);
                 return ValidationProblem(ModelState);
             }
-
-            return Created($"/api/patients/{response.Id}", response);
         }
 
+        [HttpGet("{id:guid}/photo")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> GetPhoto(Guid id)
+        {
+            try
+            {
+                var photo = await _patientService.GetPhotoAsync(id);
+                return File(photo.Content, photo.ContentType);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
+        [HttpPut("{id:guid}/photo")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(MaximumRequestSize)]
+        public async Task<IActionResult> UpdatePhoto(Guid id, [FromForm] UpdatePatientPhotoDto request)
+        {
+            try
+            {
+                var photo = request.Photo!;
+                await using var stream = photo.OpenReadStream();
+                await _patientService.UpdatePhotoAsync(id, stream, photo.Length);
+                return NoContent();
+            }
+            catch (InvalidDataException exception)
+            {
+                ModelState.AddModelError(nameof(request.Photo), exception.Message);
+                return ValidationProblem(ModelState);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
-
-        //Helpers
         private IActionResult HandleException(Exception ex)
         {
             return ex switch

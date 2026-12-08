@@ -1,4 +1,5 @@
 ﻿using AppCore.Common;
+using AppCore.Interfaces.IRepositories;
 using Domain.Specifications;
 using Infrastructure.Persistence;
 using Infrastructure.Specifications;
@@ -202,6 +203,9 @@ namespace Infrastructure.Repositories
 
             if (pageSize < 1 || pageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(pageSize));
+
+            if (((long)pageNumber - 1) * pageSize > int.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber));
         }
 
         private IQueryable<T> ApplyCriteria(
@@ -220,11 +224,7 @@ namespace Infrastructure.Repositories
             int pageNumber,
             int pageSize)
         {
-            if (pageNumber < 1)
-                throw new ArgumentOutOfRangeException(nameof(pageNumber));
-
-            if (pageSize < 1 || pageSize > 100)
-                throw new ArgumentOutOfRangeException(nameof(pageSize));
+            ValidatePagination(pageNumber, pageSize);
 
             var entityType = _context.Model.FindEntityType(typeof(T));
             var primaryKey = entityType?.FindPrimaryKey();

@@ -1,6 +1,6 @@
 using Domain.Enums;
 
-namespace AppCore.DTOs.RequestDto.Patient;
+namespace AppCore.DTOs.ResponseDto.Patient;
 
 /// <summary>Patient information returned after successful registration.</summary>
 public sealed record PatientResponse(

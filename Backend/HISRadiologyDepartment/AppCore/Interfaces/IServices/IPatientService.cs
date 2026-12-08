@@ -6,10 +6,12 @@ namespace AppCore.Interfaces.IServices
 {
     public interface IPatientService
     {
-        Task CreateAsync(CreatePatientRequestDto dto, Guid createdById);
+        Task<PatientResponse> CreateAsync(CreatePatientRequestDto dto, Guid createdById);
         Task<PagedResponse<PatientResponseDto>> SearchAsync(PatientSearchDto search);
-        Task<PagedResponse<PatientResponseDto>> GetAllAsync(int pageNumber,int pageSize);
-        Task <PatientResponseDto?> GetByIdAsync(Guid id);
-        Task UpdateAsync(UpdatePatientDto update,Guid id);
+        Task<PagedResponse<PatientResponseDto>> GetAllAsync(int pageNumber, int pageSize);
+        Task<PatientResponseDto> GetByIdAsync(Guid id);
+        Task UpdateAsync(UpdatePatientDto update, Guid id);
+        Task<(Stream Content, string ContentType)> GetPhotoAsync(Guid id);
+        Task UpdatePhotoAsync(Guid id, Stream content, long length);
     }
 }

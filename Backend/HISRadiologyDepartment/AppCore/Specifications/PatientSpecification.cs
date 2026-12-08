@@ -57,6 +57,9 @@ namespace AppCore.Specifications
 
                 (!dto.CreatedAtTo.HasValue || p.CreatedAtUtc <= dto.CreatedAtTo.Value)
             );
+
+            AddOrderBy(p => p.Id);
+            ApplyPaging(dto.PageNumber, dto.PageSize);
         }
     }
 }

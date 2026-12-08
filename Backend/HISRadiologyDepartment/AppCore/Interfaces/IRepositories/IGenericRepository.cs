@@ -2,6 +2,8 @@
 using AppCore.Common;
 using Domain.Specifications;
 
+namespace AppCore.Interfaces.IRepositories;
+
 public interface IGenericRepository<T> where T : class
 {
     // CRUD

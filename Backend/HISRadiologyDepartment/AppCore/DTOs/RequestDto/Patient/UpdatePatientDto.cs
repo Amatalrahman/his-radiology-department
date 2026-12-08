@@ -1,9 +1,11 @@
 ﻿using Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
+namespace AppCore.DTOs.RequestDto.Patient;
+
 public class UpdatePatientDto
 {
-    [StringLength(150)]
+    [StringLength(200, MinimumLength = 2)]
     public string? FullName { get; set; }
 
     public DateOnly? DateOfBirth { get; set; }
@@ -12,7 +14,7 @@ public class UpdatePatientDto
     public Gender? Gender { get; set; }
 
     [EmailAddress]
-    [StringLength(255)]
+    [StringLength(256)]
     public string? Email { get; set; }
 
     [Phone]
@@ -21,6 +23,4 @@ public class UpdatePatientDto
 
     [StringLength(500)]
     public string? Address { get; set; }
-
-    public string? PhotoStorageKey { get; set; }
 }

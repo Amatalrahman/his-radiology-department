@@ -1,4 +1,6 @@
 ﻿using AppCore.Interfaces.IRepositories;
+using AppCore.Interfaces.IServices;
+using Infrastructure.Storage;
 using Domain.Identity;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
@@ -34,6 +36,7 @@ namespace Infrastructure.Extensions
             //Repositories
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddSingleton<IPatientPhotoStorage, LocalPatientPhotoStorage>();
 
             return services;
         }

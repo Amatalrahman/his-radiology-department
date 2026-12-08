@@ -57,6 +57,9 @@ namespace Domain.Specifications
 
             if (pageSize < 1 || pageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(pageSize));
+            if (((long)pageNumber - 1) * pageSize > int.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber));
+
             Skip = (pageNumber - 1) * pageSize;
             Take = pageSize;
         }

@@ -1,0 +1,8 @@
+# Visual Studio and local build artifacts
+.vs/
+**/bin/
+**/obj/
+*.csproj.user
+
+# Patient images must not be committed.
+PatientPhotos/
