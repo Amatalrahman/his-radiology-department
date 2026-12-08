@@ -14,7 +14,6 @@ namespace HISRadiologyDepartmentAPI.Controllers
     [Authorize(Roles = $"{Roles.Administrator} , {Roles.Staff}")]
     public class PatientsController : ControllerBase
     {
-        private const long MaximumRequestSize = 5 * 1024 * 1024 + 64 * 1024;
         private readonly IPatientService _patientService;
 
         public PatientsController(IPatientService patientService)
@@ -80,7 +79,6 @@ namespace HISRadiologyDepartmentAPI.Controllers
 
         [HttpPost]
         [Consumes("multipart/form-data")]
-        [RequestSizeLimit(MaximumRequestSize)]
         public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequestDto request)
         {
             if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
@@ -132,7 +130,6 @@ namespace HISRadiologyDepartmentAPI.Controllers
 
         [HttpPut("{id:guid}/photo")]
         [Consumes("multipart/form-data")]
-        [RequestSizeLimit(MaximumRequestSize)]
         public async Task<IActionResult> UpdatePhoto(Guid id, [FromForm] UpdatePatientPhotoDto request)
         {
             try

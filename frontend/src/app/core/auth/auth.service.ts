@@ -45,7 +45,7 @@ export abstract class AuthService {
 
   clearSession() {
     try {
-      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
     } catch {
       /* storage unavailable */
     }
@@ -60,7 +60,7 @@ export abstract class AuthService {
 
   protected startSession(res: LoginResponse) {
     try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(res));
+      localStorage.setItem(SESSION_KEY, JSON.stringify(res));
     } catch {
       /* storage unavailable: session lives in memory only */
     }
@@ -70,7 +70,7 @@ export abstract class AuthService {
 
 function readSession(): LoginResponse | null {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as LoginResponse;
     if (!s?.token || !s.user || typeof s.user.id !== 'string') return null; // old v1.0 sessions (numeric ids)

@@ -59,7 +59,6 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
-    [Authorize]
     public IActionResult Logout()
     {
         return NoContent();
