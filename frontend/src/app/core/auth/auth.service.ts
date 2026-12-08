@@ -3,11 +3,13 @@ import { Observable, catchError, defaultIfEmpty, map, of, take, tap } from 'rxjs
 import { LoginRequest, LoginResponse, RegisterRequest, User } from '../models';
 import { Role, canManageDoctors, canManagePatients, canViewPatients } from '../roles';
 
-const SESSION_KEY = 'his.session';
+import { environment } from '../../../environments/environment';
+
+const SESSION_KEY = environment.mocks.auth ? 'his.session.mock.v2' : 'his.session.http.v2';
 
 /**
  * Contract + shared session state.
- * `MockAuthService` and `HttpAuthService` implement the four API calls; everything
+ * Both implementations share the same session state; everything
  * about the session (token, user, role helpers, logout) lives here so both behave the same.
  */
 @Injectable()
@@ -26,7 +28,7 @@ export abstract class AuthService {
   abstract login(req: LoginRequest): Observable<LoginResponse>;
   /** POST /api/auth/register (creates a Patient account and signs it in) */
   abstract register(req: RegisterRequest): Observable<LoginResponse>;
-  /** GET /api/auth/me */
+  /** Current user (login snapshot in live mode; no GET /auth/me endpoint yet). */
   abstract me(): Observable<User>;
   /** POST /api/auth/logout. Failures are ignored; the local session is cleared regardless. */
   protected abstract serverLogout(): Observable<unknown>;

@@ -1,3 +1,4 @@
+import { features } from '../../core/features';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -11,6 +12,7 @@ import { homeFor } from '../../core/roles';
   styleUrl: './main-layout.css',
 })
 export class MainLayout {
+  protected readonly features = features;
   protected readonly auth = inject(AuthService);
   protected readonly notices = inject(NoticeService);
   private readonly router = inject(Router);

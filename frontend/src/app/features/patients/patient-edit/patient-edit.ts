@@ -56,8 +56,13 @@ export class PatientEdit {
       },
       error: err => {
         this.saving.set(false);
-        if (err?.status === 400 && err.error?.errors) this.serverErrors.set(err.error.errors);
-        else if (err?.status === 404) {
+        if (err?.status === 400 && err.error?.errors) {
+          this.serverErrors.set(err.error.errors);
+          if (err.error.title?.startsWith('Patient details were saved')) this.error.set(err.error.title);
+        }
+        else if (err?.error?.title?.startsWith('Patient details were saved') && err?.status !== 401 && err?.status !== 403) {
+          this.error.set(err.error.title);
+        } else if (err?.status === 404) {
           this.notices.show('Patient not found.');
           this.router.navigate(['/patients']);
         } else if (err?.status !== 401 && err?.status !== 403) {

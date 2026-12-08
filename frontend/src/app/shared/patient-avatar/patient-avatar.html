@@ -1,5 +1,5 @@
-@if (photoUrl() && !failed()) {
-  <img [src]="photoUrl()" [alt]="name()" [style.width.px]="size()" [style.height.px]="size()"
+@if (src() && !failed()) {
+  <img [src]="src() ?? ''" [alt]="name()" [style.width.px]="size()" [style.height.px]="size()"
        (error)="failed.set(true)" />
 } @else {
   <span class="initials" [style.width.px]="size()" [style.height.px]="size()">{{ initials() }}</span>

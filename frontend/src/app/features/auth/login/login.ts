@@ -1,3 +1,4 @@
+import { features } from '../../../core/features';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +11,7 @@ import { homeFor } from '../../../core/roles';
   templateUrl: './login.html',
 })
 export class Login {
+  protected readonly features = features;
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);

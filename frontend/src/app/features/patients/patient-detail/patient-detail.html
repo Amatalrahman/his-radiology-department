@@ -27,7 +27,7 @@
         <dt>Phone</dt><dd>{{ p.phone }}</dd>
         <dt>Email</dt><dd>{{ p.email || '—' }}</dd>
         <dt>Address</dt><dd>{{ p.address || '—' }}</dd>
-        <dt>Registered</dt><dd>{{ p.createdAt | date: 'medium' }}</dd>
+        @if (p.createdAt) { <dt>Registered</dt><dd>{{ p.createdAt | date: 'medium' }}</dd> }
         @if (p.updatedAt) { <dt>Last updated</dt><dd>{{ p.updatedAt | date: 'medium' }}</dd> }
       </dl>
     </div>

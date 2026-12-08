@@ -1,14 +1,14 @@
 <section class="hero">
   <h1>Radiology Department</h1>
-  <p>Diagnostic imaging and reporting, with results shared securely between our radiologists, referring physicians and patients.</p>
+  <p>Radiology department information and patient registration. Imaging and reporting workflows are planned for a later phase.</p>
   <div class="hero-actions">
     @if (auth.isLoggedIn()) {
       <a [routerLink]="home()" class="btn">{{ auth.canViewPatients() ? 'Open patient records' : 'My profile' }}</a>
     } @else {
-      <a routerLink="/register" class="btn">Create a patient account</a>
+      @if (features.selfRegistration) { <a routerLink="/register" class="btn">Create a patient account</a> }
       <a routerLink="/login" class="btn btn-light">Sign in</a>
     }
-    <a routerLink="/contact" class="btn btn-light">Contact us</a>
+    @if (features.inquiries) { <a routerLink="/contact" class="btn btn-light">Contact us</a> }
   </div>
 </section>
 
@@ -24,6 +24,7 @@
   </div>
 </section>
 
+@if (features.doctors) {
 <section class="block">
   <div class="page-head">
     <h2>Our doctors</h2>
@@ -48,3 +49,5 @@
     <p class="muted">Loading…</p>
   }
 </section>
+
+}

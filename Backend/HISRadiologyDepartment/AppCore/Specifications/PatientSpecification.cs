@@ -59,7 +59,7 @@ namespace AppCore.Specifications
             );
 
             AddOrderBy(p => p.Id);
-            ApplyPaging(dto.PageNumber, dto.PageSize);
+            ApplyPaging(dto.Page, dto.PageSize);
         }
     }
 }

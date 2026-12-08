@@ -45,7 +45,7 @@ namespace AppCore.Services
             {
                 Items = patients.Items,
                 TotalCount=patients.TotalCount,
-                PageNumber = pageNumber,
+                Page = pageNumber,
                 PageSize = pageSize
             };
         }
@@ -71,7 +71,7 @@ namespace AppCore.Services
             {
                 Items = patients,
                 TotalCount = totalCount,
-                PageNumber = search.PageNumber,
+                Page = search.Page,
                 PageSize = search.PageSize
             };
         }

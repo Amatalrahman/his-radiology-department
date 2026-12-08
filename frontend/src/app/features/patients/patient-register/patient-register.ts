@@ -34,7 +34,7 @@ export class PatientRegister {
         if (err?.status === 400 && err.error?.errors) this.serverErrors.set(err.error.errors);
         else if (err?.status !== 401 && err?.status !== 403) {
           // 401 / 403 are already handled globally (sign-out / toast)
-          this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+          this.error.set(err?.status === 413 ? 'The request is too large. Choose a smaller photo.' : (err?.error?.title ?? 'Something went wrong. Try again.'));
         }
       },
     });

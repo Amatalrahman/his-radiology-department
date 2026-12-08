@@ -28,5 +28,5 @@
     {{ loading() ? 'Signing in…' : 'Sign in' }}
   </button>
 
-  <p class="muted">New patient? <a routerLink="/register">Create an account</a></p>
+  @if (features.selfRegistration) { <p class="muted">New patient? <a routerLink="/register">Create an account</a></p> }
 </form>

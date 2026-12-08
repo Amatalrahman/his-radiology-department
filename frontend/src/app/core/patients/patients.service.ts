@@ -4,8 +4,8 @@ import { PagedResult, Patient, PatientInput, PatientQuery } from '../models';
 
 /**
  * Patient API contract. Roles are enforced by the backend:
- *  - list / get:        Administrator, Staff, Radiologist, ReferringPhysician (a Patient may get only their own record)
- *  - create/update/delete: Administrator, Staff
+ *  - Live backend contract: Administrator and Staff; delete is not implemented.
+ *  - Mock mode retains the original planned role matrix.
  */
 @Injectable()
 export abstract class PatientsService {

@@ -42,8 +42,8 @@ export interface Patient {
   phone: string;
   email: string | null;
   address: string | null;
-  photoUrl: string | null; // relative, e.g. /uploads/patients/x.jpg
-  createdAt: string;
+  photoUrl: string | null; // protected API route in HTTP mode; blob/data URL in mock mode
+  createdAt: string | null;
   updatedAt: string | null;
 }
 

@@ -1,3 +1,4 @@
+import { features } from '../../core/features';
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { PatientAvatar } from '../../shared/patient-avatar/patient-avatar';
   styleUrl: './home.css',
 })
 export class Home {
+  protected readonly features = features;
   protected readonly auth = inject(AuthService);
   private readonly doctorsApi = inject(DoctorsService);
 
@@ -31,7 +33,7 @@ export class Home {
 
   /** First three doctors as a preview; null while loading. */
   protected readonly featured = toSignal(
-    this.doctorsApi.list().pipe(
+    (features.doctors ? this.doctorsApi.list() : of([])).pipe(
       map((d) => d.slice(0, 3)),
       catchError(() => {
         this.failed.set(true);

@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { features } from './core/features';
+import { featureGuard } from './core/feature.guard';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
 import { DOCTOR_WRITE_ROLES, PATIENT_VIEW_ROLES } from './core/roles';
@@ -18,6 +20,7 @@ export const routes: Routes = [
       },
       {
         path: 'doctors',
+        canActivate: [featureGuard(features.doctors)],
         title: 'Doctors',
         loadComponent: () => import('./features/doctors/doctor-list/doctor-list').then((m) => m.DoctorList),
       },
@@ -25,24 +28,26 @@ export const routes: Routes = [
       {
         path: 'doctors/new',
         title: 'Add doctor',
-        canActivate: [authGuard, roleGuard],
+        canActivate: [featureGuard(features.doctors), authGuard, roleGuard],
         data: { roles: DOCTOR_WRITE_ROLES },
         loadComponent: () => import('./features/doctors/doctor-edit/doctor-edit').then((m) => m.DoctorEdit),
       },
       {
         path: 'doctors/:id/edit',
         title: 'Edit doctor',
-        canActivate: [authGuard, roleGuard],
+        canActivate: [featureGuard(features.doctors), authGuard, roleGuard],
         data: { roles: DOCTOR_WRITE_ROLES },
         loadComponent: () => import('./features/doctors/doctor-edit/doctor-edit').then((m) => m.DoctorEdit),
       },
       {
         path: 'doctors/:id',
+        canActivate: [featureGuard(features.doctors)],
         title: 'Doctor profile',
         loadComponent: () => import('./features/doctors/doctor-detail/doctor-detail').then((m) => m.DoctorDetail),
       },
       {
         path: 'contact',
+        canActivate: [featureGuard(features.inquiries)],
         title: 'Contact us',
         loadComponent: () => import('./features/contact/contact').then((m) => m.Contact),
       },
@@ -55,7 +60,7 @@ export const routes: Routes = [
       {
         path: 'register',
         title: 'Create account',
-        canActivate: [guestGuard],
+        canActivate: [featureGuard(features.selfRegistration), guestGuard],
         loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
       },
 

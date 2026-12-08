@@ -11,7 +11,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = Roles.Administrator)]
+    [Authorize(Roles = $"{Roles.Administrator},{Roles.Staff}")]
     public class PatientsController : ControllerBase
     {
         private const long MaximumRequestSize = 5 * 1024 * 1024 + 64 * 1024;
@@ -25,7 +25,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
-            var result = await _patientService.GetAllAsync(request.PageNumber, request.PageSize);
+            var result = await _patientService.GetAllAsync(request.Page, request.PageSize);
             return Ok(result);
         }
 

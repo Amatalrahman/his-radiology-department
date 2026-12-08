@@ -7,14 +7,16 @@
     <div class="photo-actions">
       <label class="btn btn-light btn-small">
         Choose photo
-        <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onFile($event)" />
+        <input type="file" accept="image/jpeg,image/png" hidden (change)="onFile($event)" />
       </label>
-      @if (photoShown()) {
-        <button type="button" class="btn btn-light btn-small" (click)="clearPhoto()">Remove</button>
+      @if (canClearPhoto()) {
+        <button type="button" class="btn btn-light btn-small" (click)="clearPhoto()">{{ features.photoRemoval ? 'Remove' : 'Undo selection' }}</button>
       }
-      <small class="hint">JPG, PNG or WEBP, up to 2 MB.</small>
+      <small class="hint">JPEG or PNG, up to 5 MiB.
+        @if (initial() && !features.photoRemoval) { Saved photos can be replaced, not removed. }</small>
       @if (photoMessage(); as m) {
         <small class="error">{{ m }}</small>
+        @if (photoError()) { <button type="button" class="btn btn-light btn-small" (click)="photoError.set(null)">Dismiss</button> }
       }
     </div>
   </div>
@@ -43,7 +45,7 @@
 
     <label class="field span-2">
       <span>Phone *</span>
-      <input type="tel" formControlName="phone" placeholder="+971 50 123 4567" />
+      <input type="tel" maxlength="20" formControlName="phone" placeholder="+971 50 123 4567" />
       @if (error('phone'); as e) { <small class="error">{{ e }}</small> }
     </label>
 
@@ -60,6 +62,9 @@
     </label>
   </div>
 
+  @if (initial() && !features.photoRemoval) {
+    <p class="muted">Leaving email or address empty keeps the currently saved value.</p>
+  }
   <div class="form-footer">
     <button type="button" class="btn btn-light" [disabled]="saving()" (click)="cancelled.emit()">Cancel</button>
     <button type="submit" class="btn" [disabled]="saving()">

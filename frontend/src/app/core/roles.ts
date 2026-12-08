@@ -1,3 +1,5 @@
+import { environment } from '../../environments/environment';
+
 export const ROLES = {
   Administrator: 'Administrator',
   Staff: 'Staff',
@@ -8,16 +10,13 @@ export const ROLES = {
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-/** Can register, edit and delete patients. */
+/** Can register/edit patients; deletion is mock-only. */
 export const PATIENT_WRITE_ROLES: readonly Role[] = [ROLES.Administrator, ROLES.Staff];
 
-/** Can open the patient list and detail pages (clinical roles are read-only). */
-export const PATIENT_VIEW_ROLES: readonly Role[] = [
-  ROLES.Administrator,
-  ROLES.Staff,
-  ROLES.Radiologist,
-  ROLES.ReferringPhysician,
-];
+/** Live API permits Administrator and Staff; demo retains planned clinical access. */
+export const PATIENT_VIEW_ROLES: readonly Role[] = environment.mocks.patients
+  ? [ROLES.Administrator, ROLES.Staff, ROLES.Radiologist, ROLES.ReferringPhysician]
+  : [ROLES.Administrator, ROLES.Staff];
 
 /** Can add, edit and delete doctors (and assign their account role). */
 export const DOCTOR_WRITE_ROLES: readonly Role[] = [ROLES.Administrator];
@@ -26,7 +25,7 @@ export const DOCTOR_WRITE_ROLES: readonly Role[] = [ROLES.Administrator];
 export const ROLE_OPTIONS: readonly { value: Role; label: string; hint: string }[] = [
   { value: ROLES.Radiologist, label: 'Radiologist', hint: 'Reads and reports imaging. Read-only access to patient records.' },
   { value: ROLES.ReferringPhysician, label: 'Referring physician', hint: 'Refers patients for imaging. Read-only access to patient records.' },
-  { value: ROLES.Staff, label: 'Staff', hint: 'Registers, edits and deletes patient records.' },
+  { value: ROLES.Staff, label: 'Staff', hint: 'Registers and edits patient records; deletion is available only in demo mode.' },
   { value: ROLES.Administrator, label: 'Administrator', hint: 'Full access, including managing doctors and roles.' },
   { value: ROLES.Patient, label: 'Patient', hint: 'Can only see their own profile. No access to other patients.' },
 ];
@@ -42,7 +41,7 @@ export const canViewPatients = (role: string | null | undefined) =>
 export const canManagePatients = (role: string | null | undefined) =>
   !!role && (PATIENT_WRITE_ROLES as readonly string[]).includes(role);
 
-/** Where a signed-in user lands: patients go to /me, everyone else to /patients. */
+/** Where a signed-in user lands: only authorized roles go to /patients. */
 export const homeFor = (role: string | null | undefined) =>
   canViewPatients(role) ? '/patients' : '/me';
 

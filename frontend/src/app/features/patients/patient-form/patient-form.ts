@@ -1,3 +1,4 @@
+import { features } from '../../../core/features';
 import { Component, OnDestroy, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GENDERS, Gender, Patient, PatientInput } from '../../../core/models';
@@ -20,6 +21,7 @@ const MESSAGES: Record<FieldName, Record<string, string>> = {
   },
   phone: {
     required: 'Phone is required.',
+    maxlength: 'Phone must be 20 characters or fewer.',
     phone: 'Enter a valid phone number (7–15 digits).',
   },
   email: {
@@ -29,8 +31,8 @@ const MESSAGES: Record<FieldName, Record<string, string>> = {
   address: { maxlength: 'Address must be 500 characters or fewer.' },
 };
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_BYTES = 2 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
+const MAX_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-patient-form',
@@ -39,6 +41,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
   styleUrl: './patient-form.css',
 })
 export class PatientForm implements OnInit, OnDestroy {
+  protected readonly features = features;
   readonly initial = input<Patient | null>(null);
   readonly saving = input(false);
   readonly submitLabel = input('Save');
@@ -56,7 +59,7 @@ export class PatientForm implements OnInit, OnDestroy {
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
     gender: ['', [Validators.required]],
     dateOfBirth: ['', [Validators.required, dobValidator]],
-    phone: ['', [Validators.required, phoneValidator]],
+    phone: ['', [Validators.required, phoneValidator, Validators.maxLength(20)]],
     email: ['', [Validators.email, Validators.maxLength(256)]],
     address: ['', [Validators.maxLength(500)]],
   });
@@ -66,6 +69,8 @@ export class PatientForm implements OnInit, OnDestroy {
   private readonly preview = signal<string | null>(null);
   private readonly removePhoto = signal(false);
   protected readonly photoError = signal<string | null>(null);
+  protected readonly canClearPhoto = computed(() => !!this.photoFile() ||
+    (features.photoRemoval && !!this.initial()?.photoUrl && !this.removePhoto()));
 
   protected readonly photoShown = computed(
     () => this.preview() ?? (this.removePhoto() ? null : (this.initial()?.photoUrl ?? null)),
@@ -107,11 +112,11 @@ export class PatientForm implements OnInit, OnDestroy {
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      this.photoError.set('Only JPG, PNG or WEBP images are allowed.');
+      this.photoError.set('Only JPEG and PNG images are allowed.');
       return;
     }
-    if (file.size > MAX_BYTES) {
-      this.photoError.set('Image must be 2 MB or smaller.');
+    if (file.size < 12 || file.size > MAX_BYTES) {
+      this.photoError.set('Image must be between 12 bytes and 5 MiB.');
       return;
     }
     this.photoError.set(null);
@@ -128,13 +133,13 @@ export class PatientForm implements OnInit, OnDestroy {
       this.revokePreview();
       this.photoFile.set(null);
       this.preview.set(null);
-    } else {
-      this.removePhoto.set(true); // remove the saved photo on save
+    } else if (features.photoRemoval) {
+      this.removePhoto.set(true); // mock-only: remove the saved photo on save
     }
   }
 
   protected submit() {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.photoError()) {
       this.form.markAllAsTouched();
       return;
     }

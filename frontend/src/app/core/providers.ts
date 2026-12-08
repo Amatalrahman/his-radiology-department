@@ -19,6 +19,10 @@ import { PatientsService } from './patients/patients.service';
  */
 export function provideDataServices(): Provider[] {
   const { mocks } = environment;
+  const flags = Object.values(mocks);
+  if (flags.some(Boolean) && !flags.every(Boolean)) {
+    throw new Error('Use either all real services or all mock services; mixed modes are unsupported.');
+  }
   return [
     { provide: AuthService, useClass: mocks.auth ? MockAuthService : HttpAuthService },
     { provide: PatientsService, useClass: mocks.patients ? MockPatientsService : HttpPatientsService },

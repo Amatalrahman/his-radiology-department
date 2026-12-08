@@ -36,7 +36,7 @@
             <a [routerLink]="['/patients', p.id]" class="btn btn-light btn-small">View</a>
             @if (auth.canManagePatients()) {
               <a [routerLink]="['/patients', p.id, 'edit']" class="btn btn-light btn-small">Edit</a>
-              <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button>
+              @if (features.patientDelete) { <button type="button" class="btn btn-danger btn-small" (click)="askDelete(p)">Delete</button> }
             }
           </td>
         </tr>

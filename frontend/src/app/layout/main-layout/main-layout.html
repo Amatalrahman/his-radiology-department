@@ -4,8 +4,8 @@
 
     <nav class="links" aria-label="Main">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      <a routerLink="/doctors" routerLinkActive="active">Doctors</a>
-      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      @if (features.doctors) { <a routerLink="/doctors" routerLinkActive="active">Doctors</a> }
+      @if (features.inquiries) { <a routerLink="/contact" routerLinkActive="active">Contact</a> }
       @if (auth.canViewPatients()) {
         <a routerLink="/patients" routerLinkActive="active">Patients</a>
       }
@@ -17,13 +17,14 @@
         <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
       } @else {
         <a routerLink="/login" class="btn btn-outline btn-small">Sign in</a>
-        <a routerLink="/register" class="btn btn-light btn-small">Register</a>
+        @if (features.selfRegistration) { <a routerLink="/register" class="btn btn-light btn-small">Register</a> }
       }
     </div>
   </div>
 </header>
 
 <main class="container page">
+  @if (features.mockMode) { <p class="muted" role="status">Demo mode: enabled mock areas use simulated data, not the database.</p> }
   <router-outlet />
 </main>
 

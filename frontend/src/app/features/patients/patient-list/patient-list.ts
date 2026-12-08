@@ -1,3 +1,4 @@
+import { features } from '../../../core/features';
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +19,7 @@ import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
   styleUrl: './patient-list.css',
 })
 export class PatientList {
+  protected readonly features = features;
   private readonly api = inject(PatientsService);
   protected readonly auth = inject(AuthService);
   private readonly notices = inject(NoticeService);
@@ -64,7 +66,7 @@ export class PatientList {
     // 2) the URL is the source of truth for page / search
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
       const q: PatientQuery = {
-        page: Math.max(1, Number(p.get('page')) || 1),
+        page: Math.min(214748365, Math.max(1, Math.floor(Number(p.get('page')) || 1))),
         pageSize: 10,
         search: p.get('search') ?? '',
       };
@@ -92,7 +94,7 @@ export class PatientList {
   }
 
   protected askDelete(p: Patient) {
-    if (!this.auth.canManagePatients()) return;
+    if (!features.patientDelete || !this.auth.canManagePatients()) return;
     this.toDelete.set(p);
   }
 

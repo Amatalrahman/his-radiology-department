@@ -17,7 +17,9 @@
     @if (isPatient()) {
       <section class="card">
         <h2>Patient record</h2>
-        @if (record(); as p) {
+        @if (!mockPatientRecords) {
+          <p class="muted">Patient self-service records are not available in the connected backend yet.</p>
+        } @else if (record(); as p) {
           <dl class="dl">
             <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'mediumDate' }}</dd>
             <dt>Gender</dt><dd>{{ p.gender }}</dd>
