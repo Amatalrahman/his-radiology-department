@@ -2,6 +2,7 @@
 using Domain.Patients;
 using Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
+using Domain.Doctors;
 
 namespace Infrastructure.Persistence
 {
@@ -12,6 +13,7 @@ namespace Infrastructure.Persistence
         }
 
         public DbSet<Patient> Patients => Set<Patient>();
+        public DbSet<Doctor> Doctors => Set<Doctor>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
