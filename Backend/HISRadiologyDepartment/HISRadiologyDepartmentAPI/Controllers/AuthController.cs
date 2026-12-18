@@ -29,18 +29,16 @@ public class AuthController : ControllerBase
     {
         var user = await _userManager.FindByNameAsync(request.Username);
 
-        var passwordOk = user is not null
-            && user.IsActive
-            && await _userManager.CheckPasswordAsync(user, request.Password);
+        if (user is null || !user.IsActive || await _userManager.IsLockedOutAsync(user))
+            return InvalidLogin();
 
-        if (user is null || !passwordOk)
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
         {
-            return Unauthorized(new ProblemDetails
-            {
-                Title = "Invalid username or password.",
-                Status = StatusCodes.Status401Unauthorized
-            });
+            await _userManager.AccessFailedAsync(user);   // +1 failed attempt
+            return InvalidLogin();
         }
+
+        await _userManager.ResetAccessFailedCountAsync(user); // success clears the counter
 
         var roles = await _userManager.GetRolesAsync(user);
         var result = _tokenService.CreateToken(user, roles);
@@ -58,10 +56,14 @@ public class AuthController : ControllerBase
             }
         });
     }
-
     [HttpPost("logout")]
     public IActionResult Logout()
     {
         return NoContent();
     }
+    private ActionResult InvalidLogin() => Unauthorized(new ProblemDetails
+    {
+        Title = "Invalid username or password.",
+        Status = StatusCodes.Status401Unauthorized
+    });
 }
