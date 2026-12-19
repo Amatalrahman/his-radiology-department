@@ -16,6 +16,12 @@ public interface IIdentityAccountService
 
     /// The user's single role, or null if the user doesn't exist.
     Task<string?> GetRoleAsync(Guid userId);
+
+    /// Updates the account's email/username and full name together.
+    Task<AccountResult> UpdateProfileAsync(Guid userId, string email, string fullName);
+
+    /// How many active users hold this role.
+    Task<int> CountActiveInRoleAsync(string role);
 }
 
 public record AccountResult(

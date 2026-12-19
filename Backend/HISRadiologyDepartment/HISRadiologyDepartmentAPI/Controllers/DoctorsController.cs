@@ -6,6 +6,8 @@ using Domain.Constants;
 using Domain.Doctors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace HISRadiologyDepartmentAPI.Controllers;
 
@@ -15,11 +17,16 @@ public class DoctorsController : ControllerBase
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IIdentityAccountService _accounts;
+    private readonly ILogger<DoctorsController> _logger;
 
-    public DoctorsController(IUnitOfWork unitOfWork, IIdentityAccountService accounts)
+    public DoctorsController(
+        IUnitOfWork unitOfWork,
+        IIdentityAccountService accounts,
+        ILogger<DoctorsController> logger)
     {
         _unitOfWork = unitOfWork;
         _accounts = accounts;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -101,6 +108,122 @@ public class DoctorsController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = doctor.Id }, response);
     }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<ActionResult<DoctorResponse>> Update(Guid id, [FromBody] UpdateDoctorRequest request)
+    {
+        var repo = _unitOfWork.Repository<Doctor>();
+        var doctor = await repo.GetByIdAsync(id);
+        if (doctor is null) return NotFound(new { message = "Doctor not found" });
+
+        if (request.Role == Roles.Patient || !Roles.All.Contains(request.Role))
+            ModelState.AddModelError(nameof(request.Role),
+                "Role must be Administrator, Staff, Radiologist or ReferringPhysician.");
+
+        var email = request.Email.Trim();
+        var emailLower = email.ToLowerInvariant();
+        if (await repo.AnyAsync(d => d.Id != id && d.Email != null && d.Email.ToLower() == emailLower))
+            ModelState.AddModelError(nameof(request.Email), "A doctor with this email already exists.");
+
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+
+        var userId = doctor.ApplicationUserId;
+        string? currentRole = null;
+
+        if (userId.HasValue)
+        {
+            currentRole = await _accounts.GetRoleAsync(userId.Value);
+
+            // all checks first, so we never change anything and then refuse
+            if (currentRole != request.Role)
+            {
+                if (userId.Value == CallerId())
+                    return ConflictProblem("You cannot change your own role.");
+                if (await IsLastActiveAdminAsync(currentRole))
+                    return ConflictProblem("The last active Administrator cannot be demoted.");
+            }
+
+            // Identity writes: the likelier failure (email clash) goes first
+            var profile = await _accounts.UpdateProfileAsync(userId.Value, email, request.FullName.Trim());
+            if (!profile.Succeeded)
+            {
+                foreach (var error in profile.Errors) ModelState.AddModelError(nameof(request.Email), error);
+                return ValidationProblem(ModelState);
+            }
+
+            if (currentRole != request.Role)
+            {
+                var change = await _accounts.ChangeRoleAsync(userId.Value, request.Role);
+                if (!change.Succeeded)
+                {
+                    foreach (var error in change.Errors) ModelState.AddModelError(nameof(request.Role), error);
+                    return ValidationProblem(ModelState);
+                }
+            }
+        }
+
+        doctor.FullName = request.FullName.Trim();
+        doctor.Specialty = request.Specialty.Trim();
+        doctor.Bio = request.Bio.Trim();
+        doctor.YearsOfExperience = request.YearsOfExperience;
+        doctor.Email = email;
+        doctor.UpdatedAtUtc = DateTime.UtcNow;
+        await _unitOfWork.SaveChangesAsync();
+
+        return Ok(await ToResponseAsync(doctor, includeRole: true));
+    }
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var repo = _unitOfWork.Repository<Doctor>();
+        var doctor = await repo.GetByIdAsync(id);
+        if (doctor is null) return NotFound(new { message = "Doctor not found" });
+
+        var userId = doctor.ApplicationUserId;
+        if (userId.HasValue)
+        {
+            if (userId.Value == CallerId())
+                return ConflictProblem("You cannot delete your own account.");
+
+            var role = await _accounts.GetRoleAsync(userId.Value);
+            if (await IsLastActiveAdminAsync(role))
+                return ConflictProblem("The last active Administrator cannot be deleted.");
+        }
+
+        try
+        {
+            repo.Delete(doctor);
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // later phases add tables (appointments, exams) that point at Doctors
+            return ConflictProblem("This doctor is referenced by other records and cannot be deleted.");
+        }
+
+        if (userId.HasValue)
+        {
+            var result = await _accounts.DeactivateAsync(userId.Value);
+            if (!result.Succeeded)
+                _logger.LogWarning("Doctor {DoctorId} deleted but account {UserId} was not deactivated: {Errors}",
+                    id, userId, string.Join("; ", result.Errors));
+        }
+
+        return NoContent();
+    }
+
+    private Guid? CallerId() =>
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    private async Task<bool> IsLastActiveAdminAsync(string? role) =>
+        role == Roles.Administrator
+        && await _accounts.CountActiveInRoleAsync(Roles.Administrator) <= 1;
+
+    private ActionResult ConflictProblem(string title) =>
+        Conflict(new ProblemDetails { Title = title, Status = StatusCodes.Status409Conflict });
 
     private async Task<DoctorResponse> ToResponseAsync(Doctor doctor, bool includeRole)
     {

@@ -116,4 +116,26 @@ public class IdentityAccountService : IIdentityAccountService
         return (await _users.GetRolesAsync(user)).FirstOrDefault();
     }
 
+    public async Task<AccountResult> UpdateProfileAsync(Guid userId, string email, string fullName)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString());
+        if (user is null) return AccountResult.Fail("Account not found.");
+
+        user.UserName = email;     // the email is the sign-in username
+        user.Email = email;
+        user.FullName = fullName;
+
+        // one UpdateAsync validates uniqueness and refreshes the normalized columns together
+        var update = await _users.UpdateAsync(user);
+        return update.Succeeded
+            ? AccountResult.Ok(user.Id)
+            : AccountResult.Fail(update.Errors.Select(e => e.Description));
+    }
+
+    public async Task<int> CountActiveInRoleAsync(string role)
+    {
+        var inRole = await _users.GetUsersInRoleAsync(role);
+        return inRole.Count(u => u.IsActive);
+    }
+
 }
