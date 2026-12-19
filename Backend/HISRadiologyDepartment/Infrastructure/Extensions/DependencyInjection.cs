@@ -45,6 +45,7 @@ namespace Infrastructure.Extensions
             //Repositories
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IIdentityAccountService, IdentityAccountService>();
             services.AddSingleton<IPatientPhotoStorage, LocalPatientPhotoStorage>();
 
             return services;
