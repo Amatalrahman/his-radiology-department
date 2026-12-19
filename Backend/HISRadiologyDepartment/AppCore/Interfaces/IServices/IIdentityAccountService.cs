@@ -13,6 +13,9 @@ public interface IIdentityAccountService
 
     /// Hard delete. Only used to undo a creation when the profile row failed to save.
     Task DeleteAsync(Guid userId);
+
+    /// The user's single role, or null if the user doesn't exist.
+    Task<string?> GetRoleAsync(Guid userId);
 }
 
 public record AccountResult(

@@ -108,4 +108,12 @@ public class IdentityAccountService : IIdentityAccountService
     }
 
     private static char Pick(string set) => set[RandomNumberGenerator.GetInt32(set.Length)];
+
+    public async Task<string?> GetRoleAsync(Guid userId)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString());
+        if (user is null) return null;
+        return (await _users.GetRolesAsync(user)).FirstOrDefault();
+    }
+
 }
