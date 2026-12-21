@@ -14,7 +14,8 @@ namespace Infrastructure.Persistence
 
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
-
+        public DbSet<PatientMedicalHistoryEntry> PatientMedicalHistory => Set<PatientMedicalHistoryEntry>();
+        
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
