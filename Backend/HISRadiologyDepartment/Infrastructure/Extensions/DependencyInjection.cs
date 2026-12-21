@@ -1,10 +1,11 @@
 ﻿using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
-using Infrastructure.Storage;
 using Domain.Identity;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
+using Infrastructure.Services;
+using Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -36,7 +37,10 @@ namespace Infrastructure.Extensions
             //Repositories
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            //Storage
             services.AddSingleton<IPatientPhotoStorage, LocalPatientPhotoStorage>();
+            services.AddScoped<IScanStorage, ScanStorage>();
 
             return services;
         }
