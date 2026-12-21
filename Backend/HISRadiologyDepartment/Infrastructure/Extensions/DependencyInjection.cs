@@ -29,7 +29,16 @@ namespace Infrastructure.Extensions
                 options.UseNpgsql(configuration.GetConnectionString("IdentityConnection")));
 
             // ASP.NET Core Identity
-            services.AddIdentityCore<ApplicationUser>()
+            services.AddIdentityCore<ApplicationUser>(
+                options =>
+                {
+                    options.User.RequireUniqueEmail = true;       // one account per email
+                    options.Password.RequiredLength = 8;          // matches the API contract
+
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;  // 5 wrong passwords...
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5); // ...locks for 5 min
+                })
                 .AddRoles<IdentityRole<Guid>>()
                 .AddEntityFrameworkStores<ApplicationIdentityDbContext>();
 
@@ -37,6 +46,7 @@ namespace Infrastructure.Extensions
             //Repositories
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IIdentityAccountService, IdentityAccountService>();
 
             //Storage
             services.AddSingleton<IPatientPhotoStorage, LocalPatientPhotoStorage>();
