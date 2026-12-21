@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1>Calendar</h1>
+  <a routerLink="/appointments" class="btn btn-light">List view</a>
+</div>
+
+<div class="toolbar">
+  <button type="button" class="btn btn-light btn-small" (click)="shift(-1)" aria-label="Previous week">‹</button>
+  <button type="button" class="btn btn-light btn-small" (click)="thisWeek()">Today</button>
+  <button type="button" class="btn btn-light btn-small" (click)="shift(1)" aria-label="Next week">›</button>
+  <strong>{{ rangeLabel() }}</strong>
+  <span class="spacer"></span>
+  @if (!scope.locked) {
+    <select (change)="setDoctor($event)" aria-label="Doctor">
+      <option value="">All doctors</option>
+      @for (g of doctorGroups(); track g.kind) {
+        <optgroup [label]="g.label">
+          @for (d of g.items; track d.id) { <option [value]="d.id">{{ d.fullName }}</option> }
+        </optgroup>
+      }
+    </select>
+  }
+</div>
+
+@if (scope.unlinked) { <div class="error-banner" role="alert">Your account is not linked to a profile yet, so no appointments can be shown. Ask an administrator to link it.</div> }
+@if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+@if (loading()) { <p class="muted">Loading…</p> }
+
+<div class="week">
+  @for (d of days(); track d.key) {
+    <section class="day" [class.today]="d.today" [attr.aria-label]="d.label">
+      <h2>{{ d.label }}</h2>
+      @for (a of d.items; track a.id) {
+        <a class="evt" [routerLink]="['/appointments', a.id]" [class.cancelled]="a.status === 'Cancelled' || a.status === 'NoShow'">
+          <span class="time">{{ formatTime(a.startUtc) }}</span>
+          <span class="who">{{ a.patientName }}</span>
+          <span class="doc muted">{{ a.doctorName }}</span>
+        </a>
+      } @empty { <p class="none">No appointments</p> }
+    </section>
+  }
+</div>
+<p class="hint">Times are in Cairo time. Clinic days are Sunday to Thursday.</p>

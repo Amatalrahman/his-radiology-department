@@ -1,6 +1,3 @@
-@if (src() && !failed()) {
-  <img [src]="src() ?? ''" [alt]="name()" [style.width.px]="size()" [style.height.px]="size()"
-       (error)="failed.set(true)" />
-} @else {
+<app-auth-image [src]="photoUrl()" [alt]="name()" [size]="size()" [round]="true">
   <span class="initials" [style.width.px]="size()" [style.height.px]="size()">{{ initials() }}</span>
-}
+</app-auth-image>

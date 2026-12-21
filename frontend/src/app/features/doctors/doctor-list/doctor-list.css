@@ -8,3 +8,4 @@
 .doctor h3 { margin: 4px 0 0; }
 .doctor p { margin: 0; }
 .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab-hint { margin: 0 0 12px; }

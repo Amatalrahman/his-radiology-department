@@ -2,23 +2,27 @@
   <div class="container bar">
     <a routerLink="/" class="brand">Radiology HIS</a>
 
-    <nav class="links" aria-label="Main">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      @if (features.doctors) { <a routerLink="/doctors" routerLinkActive="active">Doctors</a> }
-      @if (features.inquiries) { <a routerLink="/contact" routerLinkActive="active">Contact</a> }
-      @if (auth.canViewPatients()) {
-        <a routerLink="/patients" routerLinkActive="active">Patients</a>
-      }
-    </nav>
+    <button type="button" class="menu-btn" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav"
+            aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
+      <span aria-hidden="true">{{ menuOpen() ? '✕' : '☰' }}</span>
+    </button>
 
-    <div class="user">
-      @if (auth.user(); as u) {
-        <a [routerLink]="home()" class="who" title="Open my area">{{ u.fullName }} · {{ u.role }}</a>
-        <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
-      } @else {
-        <a routerLink="/login" class="btn btn-outline btn-small">Sign in</a>
-        @if (features.selfRegistration) { <a routerLink="/register" class="btn btn-light btn-small">Register</a> }
-      }
+    <div id="site-nav" class="collapse" [class.open]="menuOpen()">
+      <nav class="links" aria-label="Main">
+        @for (item of links(); track item.link) {
+          <a [routerLink]="item.link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }">{{ item.label }}</a>
+        }
+      </nav>
+
+      <div class="user">
+        @if (auth.user(); as u) {
+          <a [routerLink]="home()" class="who" title="Open my area">{{ u.fullName }} · {{ u.role }}</a>
+          <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
+        } @else {
+          <a routerLink="/login" class="btn btn-outline btn-small">Sign in</a>
+          @if (features.selfRegistration) { <a routerLink="/register" class="btn btn-light btn-small">Register</a> }
+        }
+      </div>
     </div>
   </div>
 </header>

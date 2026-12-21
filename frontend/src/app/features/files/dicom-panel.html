@@ -1,0 +1,49 @@
+<section class="card">
+  <div class="card-head"><h2>Imaging (DICOM)</h2></div>
+
+  @if (canUpload()) {
+    <div class="upload">
+      <label class="field grow"><span>DICOM files (.dcm, up to 500 MB)</span>
+        <input #dcm type="file" accept=".dcm,.dicom" multiple (change)="onPick($event)" /></label>
+      <button type="button" class="btn" [disabled]="uploading() || !picked().length" (click)="upload(dcm)">
+        {{ uploading() ? 'Uploading…' : picked().length ? 'Upload ' + picked().length + ' file(s)' : 'Upload' }}</button>
+    </div>
+    @if (pickError()) { <div class="error-banner" role="alert">{{ pickError() }}</div> }
+  }
+
+  @if (loading()) { <p class="muted">Loading…</p> }
+  @else if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @else if (studies().length === 0) { <p class="muted">No imaging studies yet.</p> }
+  @else {
+    <ul class="file-list">
+      @for (s of studies(); track s.id) {
+        <li>
+          <div class="meta">
+            <strong>{{ s.studyDescription }}</strong>
+            <span class="muted small">{{ s.modality }} · {{ s.series.length }} series · {{ total(s) }} images · {{ s.uploadedByName }} · {{ s.uploadedAtUtc | cairoDate: 'datetime' }}</span>
+          </div>
+          <div class="actions-row">
+            @if (hasViewer) { <button type="button" class="btn btn-light btn-small" (click)="viewing.set(s)">View</button> }
+            @if (canDelete()) { <button type="button" class="btn btn-light btn-small danger-text" (click)="toDelete.set(s)">Delete</button> }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (viewing(); as s) {
+  <app-modal title="Imaging study" [wide]="true" [expandable]="true" (closed)="viewing.set(null)">
+    <app-study-viewer [study]="s" />
+  </app-modal>
+}
+
+@if (toDelete(); as s) {
+  <app-modal title="Delete this study?" (closed)="toDelete.set(null)">
+    <p>"{{ s.studyDescription }}" and all of its images will be permanently deleted.</p>
+    <div class="form-footer">
+      <button type="button" class="btn btn-light" (click)="toDelete.set(null)">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="remove()">Delete</button>
+    </div>
+  </app-modal>
+}

@@ -1,0 +1,60 @@
+<div class="page-head"><h1>Inquiries</h1></div>
+
+<div class="toolbar">
+  <input class="search" type="search" [formControl]="search" placeholder="Search name, email, subject" aria-label="Search inquiries" />
+  <select [formControl]="status" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
+  </select>
+</div>
+
+@if (list.error()) { <div class="error-banner" role="alert">{{ list.error() }}</div> }
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Status</th><th class="actions"></th></tr></thead>
+    <tbody>
+      @for (i of list.items(); track i.id) {
+        <tr>
+          <td>{{ i.createdAtUtc | cairoDate: 'datetime' }}</td>
+          <td>{{ i.fullName }}<br /><span class="muted">{{ i.email }}</span></td>
+          <td>{{ i.subject }}</td>
+          <td><app-status-badge [value]="i.status" /></td>
+          <td class="actions"><button type="button" class="btn btn-light btn-small" (click)="view(i)">Open</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="empty-row">{{ list.loading() ? 'Loading…' : 'No inquiries match.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (list.result(); as r) {
+  <app-pager [page]="r.page" [totalPages]="r.totalPages" [totalCount]="r.totalCount" noun="inquiries" (pageChange)="list.goto($event)" />
+}
+
+@if (open(); as i) {
+  <app-modal [title]="i.subject" [wide]="true" (closed)="open.set(null)">
+    <dl class="kv">
+      <dt>From</dt><dd>{{ i.fullName }} · <a [href]="'mailto:' + i.email">{{ i.email }}</a></dd>
+      @if (i.phone) { <dt>Phone</dt><dd>{{ i.phone }}</dd> }
+      <dt>Received</dt><dd>{{ i.createdAtUtc | cairoDate: 'datetime' }}</dd>
+      @if (i.handledByName) { <dt>Handled by</dt><dd>{{ i.handledByName }}</dd> }
+    </dl>
+    <p class="message">{{ i.message }}</p>
+
+    @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+    <div class="field-inline">
+      <label class="field"><span>Status</span>
+        <select [formControl]="nextStatus">
+          @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
+        </select>
+      </label>
+    </div>
+    <label class="field"><span>Internal note</span><textarea [formControl]="note" rows="3" maxlength="1000"></textarea></label>
+    <div class="form-footer">
+      <button type="button" class="btn btn-light" (click)="open.set(null)">Close</button>
+      <button type="button" class="btn" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+    </div>
+  </app-modal>
+}

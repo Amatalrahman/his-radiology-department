@@ -1,14 +1,16 @@
 <section class="hero">
   <h1>Radiology Department</h1>
-  <p>Radiology department information and patient registration. Imaging and reporting workflows are planned for a later phase.</p>
+  <p>Book appointments, follow your imaging exams and get your reports online. Our team of radiologists and referring physicians works from one shared record.</p>
   <div class="hero-actions">
     @if (auth.isLoggedIn()) {
-      <a [routerLink]="home()" class="btn">{{ auth.canViewPatients() ? 'Open patient records' : 'My profile' }}</a>
+      <a [routerLink]="home()" class="btn">{{ auth.canViewPatients() ? 'Open my workspace' : 'My profile' }}</a>
+      @if (features.appointments && auth.can('appointments.book')) { <a routerLink="/appointments/new" class="btn btn-light">Book an appointment</a> }
     } @else {
-      @if (features.selfRegistration) { <a routerLink="/register" class="btn">Create a patient account</a> }
+      @if (features.appointments) { <a routerLink="/appointments/new" class="btn">Book an appointment</a> }
+      @if (features.selfRegistration) { <a routerLink="/register" class="btn btn-light">Create a patient account</a> }
       <a routerLink="/login" class="btn btn-light">Sign in</a>
     }
-    @if (features.inquiries) { <a routerLink="/contact" class="btn btn-light">Contact us</a> }
+    @if (features.inquiries && !auth.can('inquiries.manage')) { <a routerLink="/contact" class="btn btn-light">Contact us</a> }
   </div>
 </section>
 

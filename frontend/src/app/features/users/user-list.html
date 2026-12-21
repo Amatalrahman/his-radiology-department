@@ -1,0 +1,85 @@
+<div class="page-head">
+  <h1>User accounts</h1>
+  <button type="button" class="btn" (click)="openNew()">Add account</button>
+</div>
+
+<div class="toolbar">
+  <input class="search" type="search" [formControl]="search" placeholder="Search name or email" aria-label="Search users" />
+  <select [formControl]="role" aria-label="Filter by role">
+    <option value="">All roles</option>
+    @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+  </select>
+  <select [formControl]="active" aria-label="Filter by status">
+    <option value="">Active and inactive</option>
+    <option value="true">Active</option>
+    <option value="false">Inactive</option>
+  </select>
+</div>
+
+@if (list.error()) { <div class="error-banner" role="alert">{{ list.error() }}</div> }
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Role</th><th>Linked profile</th><th>Status</th><th>Last sign-in</th><th class="actions"></th></tr></thead>
+    <tbody>
+      @for (u of list.items(); track u.id) {
+        <tr>
+          <td>{{ u.fullName }}@if (isSelf(u)) { <span class="pill"> you</span> }<br /><span class="muted">{{ u.email }}</span></td>
+          <td>{{ u.role }}</td>
+          <td>
+            @if (u.patientId) { Patient record }
+            @else if (u.doctorId) { Doctor profile }
+            @else { <span class="muted">None</span> }
+          </td>
+          <td><span class="pill" [class.st-completed]="u.isActive" [class.st-cancelled]="!u.isActive">{{ u.isActive ? 'Active' : 'Inactive' }}</span></td>
+          <td>{{ u.lastLoginUtc ? (u.lastLoginUtc | cairoDate: 'datetime') : '—' }}</td>
+          <td class="actions">
+            <button type="button" class="btn btn-light btn-small" (click)="openEdit(u)">Edit</button>
+            <button type="button" class="btn btn-light btn-small" (click)="resetPassword(u)">Reset password</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty-row">{{ list.loading() ? 'Loading…' : 'No accounts match.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (list.result(); as r) {
+  <app-pager [page]="r.page" [totalPages]="r.totalPages" [totalCount]="r.totalCount" noun="accounts" (pageChange)="list.goto($event)" />
+}
+
+@if (editing(); as target) {
+  <app-modal [title]="target === 'new' ? 'Add account' : 'Edit account'" (closed)="editing.set(null)">
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="stack">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <label class="field"><span>Full name *</span><input type="text" formControlName="fullName" />
+        @if (err('fullName'); as e) { <small class="error">{{ e }}</small> }</label>
+      <label class="field"><span>Email *</span><input type="email" formControlName="email" />
+        @if (err('email'); as e) { <small class="error">{{ e }}</small> }</label>
+      <label class="field"><span>Role *</span>
+        <select formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }</select></label>
+      <div class="field-inline">
+        <label class="field"><span>Patient record ID</span><input type="text" formControlName="patientId" placeholder="Optional" />
+          <small class="hint">Link a Patient account to its record.</small></label>
+        <label class="field"><span>Doctor profile ID</span><input type="text" formControlName="doctorId" placeholder="Optional" />
+          <small class="hint">Link a Radiologist or Referring Physician.</small></label>
+      </div>
+      @if (target !== 'new') {
+        <label class="check"><input type="checkbox" formControlName="isActive" /> Account is active</label>
+      }
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (created(); as c) {
+  <app-modal title="Temporary password" (closed)="created.set(null)">
+    <p>Share this with <strong>{{ c.email }}</strong> securely. It is shown once; they should change it after signing in.</p>
+    <p class="message"><code>{{ c.password }}</code></p>
+    <div class="form-footer"><button type="button" class="btn" (click)="created.set(null)">Done</button></div>
+  </app-modal>
+}

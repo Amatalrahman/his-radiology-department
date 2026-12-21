@@ -1,0 +1,49 @@
+<div class="page-head">
+  <h1>Imaging exams</h1>
+  @if (canRequest()) { <a routerLink="/exams/new" class="btn">Request exam</a> }
+</div>
+
+<div class="chips" role="group" aria-label="Workflow stage">
+  <button type="button" class="chip" [class.on]="status.value === ''" (click)="pick('')">All</button>
+  @for (s of statuses; track s) {
+    <button type="button" class="chip" [class.on]="status.value === s" (click)="pick(s)">{{ humanize(s) }}</button>
+  }
+</div>
+
+<div class="toolbar">
+  <input class="search" type="search" [formControl]="search" placeholder="Search patient or body part" aria-label="Search exams" />
+  <select [formControl]="modality" aria-label="Modality">
+    <option value="">All modalities</option>
+    @for (m of modalities; track m) { <option [value]="m">{{ modalityLabel[m] }}</option> }
+  </select>
+  <select [formControl]="priority" aria-label="Priority">
+    <option value="">Any priority</option>
+    @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+  </select>
+</div>
+
+@if (list.error()) { <div class="error-banner" role="alert">{{ list.error() }}</div> }
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Requested (Cairo)</th><th>Patient</th><th>Exam</th><th>Priority</th><th>Stage</th><th class="actions"></th></tr></thead>
+    <tbody>
+      @for (e of list.items(); track e.id) {
+        <tr>
+          <td>{{ e.requestedAtUtc | cairoDate: 'datetime' }}</td>
+          <td>{{ e.patientName }}</td>
+          <td>{{ modalityLabel[e.modality] }} · {{ e.bodyPart }}</td>
+          <td><app-status-badge [value]="e.priority" /></td>
+          <td><app-status-badge [value]="e.status" /></td>
+          <td class="actions"><a [routerLink]="['/exams', e.id]" class="btn btn-light btn-small">Open</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty-row">{{ list.loading() ? 'Loading…' : 'No exams match.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (list.result(); as r) {
+  <app-pager [page]="r.page" [totalPages]="r.totalPages" [totalCount]="r.totalCount" noun="exams" (pageChange)="list.goto($event)" />
+}

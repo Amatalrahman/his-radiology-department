@@ -1,0 +1,133 @@
+<p><a routerLink="/appointments">← All appointments</a></p>
+
+@if (loading()) { <p class="muted">Loading…</p> }
+@else if (notFound()) { <div class="card"><h1>Appointment not found</h1><a routerLink="/appointments" class="btn">Back to appointments</a></div> }
+@else if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+@else if (appt(); as a) {
+  <div class="page-head">
+    <h1>Appointment</h1>
+    <app-status-badge [value]="a.status" />
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <dl class="kv">
+        <dt>When (Cairo)</dt><dd>{{ a.startUtc | cairoDate: 'long' }} – {{ a.endUtc | cairoDate: 'time' }}</dd>
+        <dt>Patient</dt><dd><a [routerLink]="['/patients', a.patientId]">{{ a.patientName }}</a></dd>
+        <dt>Doctor</dt><dd>{{ a.doctorName }}</dd>
+        <dt>Reason</dt><dd>{{ a.reason }}</dd>
+        @if (a.notes) { <dt>Notes</dt><dd>{{ a.notes }}</dd> }
+        @if (a.cancellationReason) { <dt>Cancellation</dt><dd>{{ a.cancellationReason }}</dd> }
+        @if (a.status === 'NoShow') {
+          <dt>No-show</dt>
+          <dd>The patient did not attend and the slot was released.
+            @if (auth.can('appointments.reopen')) { If this was a mistake, reopen it below; the correction is recorded in the history. }
+            @else { If this was a mistake, ask the clinic staff to correct it. }</dd>
+        }
+        @if (a.createdByName) { <dt>Booked by</dt><dd>{{ a.createdByName }} · {{ a.createdAtUtc | cairoDate: 'datetime' }}</dd> }
+      </dl>
+
+      @if (moves().length || reschedulable() || cancellable() || canRequestExam() || reopenable()) {
+        <div class="actions-row actions-top">
+          @for (m of moves(); track m) {
+            <button type="button" class="btn btn-light" [disabled]="busy()" (click)="setStatus(m)">{{ actionLabel[m] }}</button>
+          }
+          @if (canRequestExam()) { <a class="btn btn-light" [routerLink]="['/exams/new']" [queryParams]="{ appointmentId: a.id, patientId: a.patientId }">Request imaging exam</a> }
+          @if (reopenable()) { <button type="button" class="btn" [disabled]="busy()" (click)="openStatusDialog('reopen')">Reopen as scheduled</button> }
+          @if (reschedulable()) { <button type="button" class="btn" [disabled]="busy()" (click)="openReschedule()">Reschedule</button> }
+          @if (cancellable()) { <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="openCancel()">Cancel appointment</button> }
+        </div>
+      }
+    </section>
+
+    @if (history().length) {
+      <section class="card">
+        <h2>Status history</h2>
+        <ol class="timeline">
+          @for (h of history(); track h.changedAtUtc + h.status) {
+            <li>
+              <div class="when">{{ h.changedAtUtc | cairoDate: 'datetime' }}</div>
+              <strong>{{ humanize(h.status) }}</strong> · {{ h.changedByName }}
+              @if (h.note) { <div class="small">{{ h.note }}</div> }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Google Calendar</h2>
+        <span class="pill" [class]="'pill st-' + a.calendarSync.status.toLowerCase()">{{ a.calendarSync.status === 'NotSynced' ? 'Not synced' : a.calendarSync.status }}</span>
+      </div>
+      @switch (a.calendarSync.status) {
+        @case ('Synced') {
+          <p class="muted">The doctor's calendar is up to date{{ a.calendarSync.lastSyncedAtUtc ? ' (' + (a.calendarSync.lastSyncedAtUtc | cairoDate: 'datetime') + ')' : '' }}.</p>
+          @if (a.calendarSync.eventUrl; as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">Open the calendar event</a> }
+        }
+        @case ('Pending') { <p class="muted">Syncing to the doctor's calendar…</p> }
+        @case ('Failed') {
+          <div class="error-banner" role="alert">{{ a.calendarSync.error || 'The calendar update failed.' }}</div>
+          @if (canSync()) { <button type="button" class="btn btn-light" [disabled]="busy()" (click)="retrySync()">Retry sync</button> }
+          @else { <p class="muted">The clinic team has been notified and will retry.</p> }
+        }
+        @default { <p class="muted">This appointment is not on a calendar.</p> }
+      }
+    </section>
+  </div>
+
+  @if (dialog() === 'reschedule') {
+    <app-modal title="Reschedule appointment" [wide]="true" (closed)="dialog.set(null)">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <div class="field-inline">
+        <label class="field"><span>New date</span><input type="date" [formControl]="newDate" [min]="minDate" /></label>
+        <label class="field"><span>Length</span>
+          <select [formControl]="newDuration">@for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }</select></label>
+      </div>
+      <app-slot-picker [doctorId]="a.doctorId" [date]="newDateValue()" [durationMinutes]="newDurationValue()"
+                       [selected]="newSlot()" [ignoreAppointmentId]="a.id" (picked)="newSlot.set($event)" />
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep current time</button>
+        <button type="button" class="btn" [disabled]="busy()" (click)="confirmReschedule()">{{ busy() ? 'Saving…' : 'Confirm new time' }}</button>
+      </div>
+    </app-modal>
+  }
+
+  @if (dialog() === 'noshow') {
+    <app-modal title="Mark as no-show?" (closed)="dialog.set(null)">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <p>The slot is released and the status becomes <strong>No show</strong>. Administrator or Staff can reopen it later if this was a mistake.</p>
+      <label class="field"><span>Note (optional)</span><input type="text" [formControl]="note" maxlength="300" /></label>
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="dialog.set(null)">Not a no-show</button>
+        <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="confirmStatus()">{{ busy() ? 'Saving…' : 'Mark no-show' }}</button>
+      </div>
+    </app-modal>
+  }
+
+  @if (dialog() === 'reopen') {
+    <app-modal title="Reopen this appointment?" (closed)="dialog.set(null)">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <p>The status goes back to <strong>Scheduled</strong> at the same time, as long as the slot is still free. Afterwards you can check the patient in or reschedule.</p>
+      <label class="field"><span>Reason for the correction *</span><input type="text" [formControl]="note" maxlength="300" />
+        @if (noteError(); as m) { <small class="error">{{ m }}</small> }</label>
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep as no-show</button>
+        <button type="button" class="btn" [disabled]="busy()" (click)="confirmStatus()">{{ busy() ? 'Saving…' : 'Reopen' }}</button>
+      </div>
+    </app-modal>
+  }
+
+  @if (dialog() === 'cancel') {
+    <app-modal title="Cancel this appointment?" (closed)="dialog.set(null)">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <p>The slot will be released and the doctor's calendar updated.</p>
+      <label class="field"><span>Reason *</span><textarea [formControl]="reason" rows="3" maxlength="300"></textarea>
+        @if (reason.touched && reason.invalid) { <small class="error">A reason is required.</small> }</label>
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep appointment</button>
+        <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="confirmCancel()">{{ busy() ? 'Cancelling…' : 'Cancel appointment' }}</button>
+      </div>
+    </app-modal>
+  }
+}

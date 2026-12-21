@@ -1,0 +1,61 @@
+<div class="page-head">
+  <h1>Appointments</h1>
+  <div class="actions-row">
+    <a routerLink="/appointments/calendar" class="btn btn-light">Calendar view</a>
+    @if (canBook()) { <a routerLink="/appointments/new" class="btn">Book appointment</a> }
+  </div>
+</div>
+
+<div class="toolbar">
+  <select [formControl]="range" aria-label="Date range">
+    <option value="upcoming">Upcoming</option>
+    <option value="today">Today</option>
+    <option value="week">Next 7 days</option>
+    <option value="past">Past</option>
+    <option value="all">All dates</option>
+  </select>
+  <select [formControl]="status" aria-label="Status">
+    <option value="">Any status</option>
+    @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
+  </select>
+  @if (!scope().locked) {
+    <select [formControl]="doctor" aria-label="Doctor">
+      <option value="">All doctors</option>
+      @for (g of doctorGroups(); track g.kind) {
+        <optgroup [label]="g.label">
+          @for (d of g.items; track d.id) { <option [value]="d.id">{{ d.fullName }}</option> }
+        </optgroup>
+      }
+    </select>
+  }
+</div>
+
+@if (scope().unlinked) {
+  <div class="error-banner" role="alert">Your account is not linked to a {{ auth.role() === 'Patient' ? 'patient record' : 'doctor profile' }} yet, so no appointments can be shown. Ask an administrator to link it.</div>
+}
+@if (list.error()) { <div class="error-banner" role="alert">{{ list.error() }}</div> }
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>When (Cairo)</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th class="actions"></th></tr></thead>
+    <tbody>
+      @for (a of list.items(); track a.id) {
+        <tr>
+          <td>{{ a.startUtc | cairoDate: 'datetime' }}</td>
+          <td>{{ a.patientName }}</td>
+          <td>{{ a.doctorName }}</td>
+          <td>{{ a.reason }}</td>
+          <td><app-status-badge [value]="a.status" />
+            @if (a.calendarSync.status === 'Failed') { <span class="pill st-failed" title="Google Calendar sync failed">Sync failed</span> }</td>
+          <td class="actions"><a [routerLink]="['/appointments', a.id]" class="btn btn-light btn-small">Open</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty-row">{{ list.loading() ? 'Loading…' : 'No appointments match.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (list.result(); as r) {
+  <app-pager [page]="r.page" [totalPages]="r.totalPages" [totalCount]="r.totalCount" noun="appointments" (pageChange)="list.goto($event)" />
+}

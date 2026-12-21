@@ -1,0 +1,35 @@
+<section class="card">
+  <div class="card-head">
+    <h2>Medical profile</h2>
+    @if (canEdit() && !editing() && !loading() && !error()) { <button type="button" class="btn btn-light btn-small" (click)="edit()">Edit</button> }
+  </div>
+
+  @if (loading()) { <p class="muted">Loading…</p> }
+  @else if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @else if (editing()) {
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <label class="field"><span>Blood type</span>
+        <select formControlName="bloodType"><option value="">Unknown</option>@for (b of bloodTypes; track b) { <option [value]="b">{{ b }}</option> }</select></label>
+      <span></span>
+      <label class="field span-2"><span>Allergies</span><textarea formControlName="allergies" rows="2" maxlength="500"></textarea></label>
+      <label class="field span-2"><span>Chronic conditions</span><textarea formControlName="chronicConditions" rows="2" maxlength="500"></textarea></label>
+      <label class="field"><span>Emergency contact</span><input type="text" formControlName="emergencyContactName" /></label>
+      <label class="field"><span>Emergency contact phone</span><input type="tel" formControlName="emergencyContactPhone" /></label>
+      <label class="field"><span>Insurance provider</span><input type="text" formControlName="insuranceProvider" /></label>
+      <label class="field"><span>Insurance number</span><input type="text" formControlName="insuranceNumber" /></label>
+      <div class="form-footer span-2">
+        <button type="button" class="btn btn-light" (click)="editing.set(false)">Cancel</button>
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      </div>
+    </form>
+  } @else if (profile(); as p) {
+    <dl class="kv">
+      <dt>Blood type</dt><dd>{{ p.bloodType || '—' }}</dd>
+      <dt>Allergies</dt><dd>{{ p.allergies || '—' }}</dd>
+      <dt>Chronic conditions</dt><dd>{{ p.chronicConditions || '—' }}</dd>
+      <dt>Emergency contact</dt><dd>{{ p.emergencyContactName || '—' }}@if (p.emergencyContactPhone) { · {{ p.emergencyContactPhone }} }</dd>
+      <dt>Insurance</dt><dd>{{ p.insuranceProvider || '—' }}@if (p.insuranceNumber) { · {{ p.insuranceNumber }} }</dd>
+      @if (p.updatedAtUtc) { <dt>Updated</dt><dd>{{ p.updatedAtUtc | cairoDate: 'datetime' }}</dd> }
+    </dl>
+  }
+</section>

@@ -1,8 +1,4 @@
 
-.search {
-  width: 100%; max-width: 380px; margin-bottom: 16px; padding: 10px 12px; font: inherit;
-  border: 1px solid var(--border); border-radius: var(--radius);
-}
 
 .table-wrap {
   overflow-x: auto; background: #fff;
@@ -22,4 +18,4 @@ td.actions > * { margin-left: 6px; }
 .empty { text-align: center; padding: 32px; color: #6b7a89; }
 
 .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
-.pager-controls { display: flex; align-items: center; gap: 12px; }
+.pager-controls { display: flex; align-items: center; gap: 12px; }.sort { display: flex; align-items: center; gap: 6px; }

@@ -1,11 +1,11 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Observable, catchError, defaultIfEmpty, map, of, take, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegisterRequest, User } from '../models';
+import { Capability, hasCapability } from '../capabilities';
+import { modes } from '../modes';
 import { Role, canManageDoctors, canManagePatients, canViewPatients } from '../roles';
 
-import { environment } from '../../../environments/environment';
-
-const SESSION_KEY = environment.mocks.auth ? 'his.session.mock.v2' : 'his.session.http.v2';
+const SESSION_KEY = modes.auth === 'mock' ? 'his.session.mock.v2' : 'his.session.http.v2';
 
 /**
  * Contract + shared session state.
@@ -23,6 +23,11 @@ export abstract class AuthService {
   readonly canViewPatients = computed(() => canViewPatients(this.role()));
   readonly canManagePatients = computed(() => canManagePatients(this.role()));
   readonly canManageDoctors = computed(() => canManageDoctors(this.role()));
+
+  /** Capability check for templates and guards (reads the role signal, so it is reactive). */
+  can(cap: Capability): boolean {
+    return hasCapability(this.role(), cap);
+  }
 
   /** POST /api/auth/login */
   abstract login(req: LoginRequest): Observable<LoginResponse>;

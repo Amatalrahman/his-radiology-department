@@ -31,7 +31,8 @@ export class MockAuthService extends AuthService {
     account('Staff', 2),
     // doctorId / patientId are optional until M3 returns them; the mock includes them to exercise that path.
     account('Radiologist', 3, { doctorId: MOCK_DOCTOR_ID }),
-    account('ReferringPhysician', 4),
+    // Same person as mock doctor #5 (the ReferringPhysician in the doctor directory) and as the requester on the seeded exams, so id and name agree everywhere.
+    account('ReferringPhysician', 4, { doctorId: seedGuid('doc00000', 5), fullName: 'Dr. Reem Darwish' }),
     account('Patient', 5, { patientId: MOCK_PATIENT_ID, fullName: 'Layla Ahmed' }),
   ];
 

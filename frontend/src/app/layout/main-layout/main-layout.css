@@ -4,7 +4,9 @@ main { flex: 1; width: 100%; }
 .topbar { background: var(--primary); color: #fff; }
 .bar { display: flex; align-items: center; gap: 24px; min-height: 56px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
 .brand { color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+.collapse { display: flex; align-items: center; gap: 24px; flex: 1; flex-wrap: wrap; }
 .links { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.menu-btn { display: none; margin-left: auto; padding: 6px 12px; border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius); background: transparent; color: #fff; font-size: 1.125rem; cursor: pointer; }
 .links a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: var(--radius); opacity: 0.9; }
 .links a:hover, .links a.active { background: rgba(255, 255, 255, 0.18); opacity: 1; }
 .user { display: flex; align-items: center; gap: 8px; }
@@ -20,3 +22,14 @@ main { flex: 1; width: 100%; }
 }
 .toast-error { background: var(--danger); }
 .toast-info { background: var(--primary-dark); }
+
+@media (max-width: 860px) {
+  .bar { gap: 12px; }
+  .menu-btn { display: block; }
+  .collapse { display: none; flex-direction: column; align-items: stretch; width: 100%; gap: 12px; padding: 8px 0 12px; }
+  .collapse.open { display: flex; }
+  .links { flex-direction: column; flex: none; }
+  .links a { padding: 10px 12px; }
+  .user { flex-wrap: wrap; }
+}
+@media (max-width: 600px) { .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; } }

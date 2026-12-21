@@ -7,7 +7,10 @@ import { Doctor, DoctorInput } from '../models';
 import type { Role } from '../roles';
 import { DoctorsService } from './doctors.service';
 
-const KEY = 'his.mock.doctors.v1';
+const KEY = 'his.mock.doctors.v3';
+
+/** Seed positions (0-based) that are referring physicians; the mock ReferringPhysician account is #5 (index 4). */
+const REFERRING = new Set([4, 6, 7, 8, 9]);
 
 const SEED: Doctor[] = [
   {
@@ -26,7 +29,7 @@ const SEED: Doctor[] = [
     fullName: 'Dr. Salma Rashid',
     specialty: 'Breast Imaging',
     yearsOfExperience: 9,
-    bio: 'Performs and reports mammography, breast ultrasound and breast MRI, and guides patients through follow-up imaging.',
+    bio: 'Reports breast ultrasound and breast MRI, and guides patients through follow-up imaging.',
   },
   {
     fullName: 'Dr. Tariq Younes',
@@ -36,19 +39,43 @@ const SEED: Doctor[] = [
   },
   {
     fullName: 'Dr. Reem Darwish',
-    specialty: 'Pediatric Radiology',
+    specialty: 'Internal Medicine',
     yearsOfExperience: 8,
-    bio: 'Provides child-friendly imaging with low-dose protocols, and explains each step to children and their parents.',
+    bio: 'Internal medicine physician who refers patients for imaging, follows up on their reports and coordinates care with the radiology team.',
   },
   {
     fullName: 'Dr. Faisal Barakat',
     specialty: 'Interventional Radiology',
     yearsOfExperience: 16,
-    bio: 'Carries out image-guided procedures such as biopsies and drainage, and advises on minimally invasive options.',
+    bio: 'Carries out minimally invasive procedures and advises on treatment options.',
+  },
+  {
+    fullName: 'Dr. Hossam Fathy',
+    specialty: 'Orthopedic Surgery',
+    yearsOfExperience: 15,
+    bio: 'Orthopedic surgeon treating joint and sports injuries. Requests MRI, CT and X-ray to plan surgery and track recovery.',
+  },
+  {
+    fullName: 'Dr. Nadia Karam',
+    specialty: 'Medical Oncology',
+    yearsOfExperience: 13,
+    bio: 'Oncologist who orders staging and follow-up scans and reviews the findings with the tumour board.',
+  },
+  {
+    fullName: 'Dr. Samir Aziz',
+    specialty: 'Neurology',
+    yearsOfExperience: 10,
+    bio: 'Neurologist who refers patients for brain and spine imaging, including stroke and headache work-ups.',
+  },
+  {
+    fullName: 'Dr. Laila Mourad',
+    specialty: 'Pediatrics',
+    yearsOfExperience: 7,
+    bio: 'Pediatrician who refers children for low-dose imaging and explains each step to the family.',
   },
 ].map((d, i) => ({
   ...d,
-  role: (i === 4 ? 'ReferringPhysician' : 'Radiologist') as Role,
+  role: (REFERRING.has(i) ? 'ReferringPhysician' : 'Radiologist') as Role,
   id: seedGuid('doc00000', i + 1),
   photoUrl: i % 3 === 2 ? null : fakePhoto(['#5b8def', '#4fb286', '#a06cd5', '#e0794f'][i % 4]),
   email: `${d.fullName.toLowerCase().replace(/^dr\.\s*/, '').replace(/[^a-z]+/g, '.')}@radiologyhis.org`,
@@ -123,9 +150,10 @@ export class MockDoctorsService extends DoctorsService {
 
   // ---- helpers ----
 
-  /** Same rule as the real API: `role` is visible to Administrators only. */
+  /** Same rule as the real API: `role` is visible to Administrators only; the public `kind` goes to everyone. */
   private view(d: Doctor): Doctor {
     const copy = { ...d };
+    copy.kind = d.role === 'Radiologist' ? 'Radiologist' : d.role === 'ReferringPhysician' ? 'ReferringPhysician' : null;
     if (!this.auth.canManageDoctors()) delete copy.role;
     return copy;
   }

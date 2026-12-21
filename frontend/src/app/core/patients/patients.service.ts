@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import type { PatientContactInput } from './patient-wire';
 import { PagedResult, Patient, PatientInput, PatientQuery } from '../models';
 
 /**
@@ -13,5 +14,7 @@ export abstract class PatientsService {
   abstract get(id: string): Observable<Patient>;
   abstract create(input: PatientInput): Observable<Patient>;
   abstract update(id: string, input: PatientInput): Observable<Patient>;
+  /** Patient self-service: Phone, Email and Address of the caller's OWN record only. */
+  abstract updateOwnContact(id: string, contact: PatientContactInput): Observable<Patient>;
   abstract delete(id: string): Observable<void>;
 }

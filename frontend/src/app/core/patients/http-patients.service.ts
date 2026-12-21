@@ -4,7 +4,7 @@ import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PagedResult, Patient, PatientInput, PatientQuery } from '../models';
 import { PatientsService } from './patients.service';
-import { PatientWire, PatientPageWire, createForm, pageFromWire, patchBody, patientFromWire } from './patient-wire';
+import { PatientWire, PatientPageWire, PatientContactInput, createForm, pageFromWire, contactPatchBody, patchBody, patientFromWire, patientListParams } from './patient-wire';
 
 @Injectable()
 export class HttpPatientsService extends PatientsService {
@@ -12,11 +12,9 @@ export class HttpPatientsService extends PatientsService {
   private readonly url = `${environment.apiBaseUrl}/patients`;
 
   list(q: PatientQuery): Observable<PagedResult<Patient>> {
-    let params = new HttpParams().set('page', q.page).set('pageSize', q.pageSize);
-    const search = q.search?.trim();
-    if (search) params = params.set('search', search);
-    return this.http.get<PatientPageWire>(search ? `${this.url}/search` : this.url, { params })
-      .pipe(map(p => pageFromWire(p, this.url)));
+    // One endpoint for paging, search and sort: GET /patients?page&pageSize&search&sort
+    const params = new HttpParams({ fromObject: patientListParams(q) });
+    return this.http.get<PatientPageWire>(this.url, { params }).pipe(map(p => pageFromWire(p, this.url)));
   }
 
   get(id: string): Observable<Patient> {
@@ -53,9 +51,14 @@ export class HttpPatientsService extends PatientsService {
     );
   }
 
-delete(id: string): Observable<void> {
-  return this.http.delete<void>(
-    `${this.url}/${encodeURIComponent(id)}`
-  );
-}
+  /** PATCH /patients/{id} with only phoneNumber, email and address; the API must allow it for a Patient on their own id only. */
+  updateOwnContact(id: string, contact: PatientContactInput): Observable<Patient> {
+    const url = `${this.url}/${encodeURIComponent(id)}`;
+    return this.http.patch<void>(url, contactPatchBody(contact)).pipe(switchMap(() => this.get(id)));
+  }
+
+  /** DELETE /patients/{id}. 204 on success; 409 when appointments/exams still reference the patient. */
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${encodeURIComponent(id)}`);
+  }
 }

@@ -1,0 +1,10 @@
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.day { min-height: 140px; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.day h2 { margin: 0 0 8px; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.evt { display: grid; gap: 1px; margin-bottom: 6px; padding: 6px 8px; border-left: 3px solid var(--primary); border-radius: 4px; background: #eef5f9; color: var(--text); text-decoration: none; font-size: 0.8125rem; }
+.evt:hover { background: #e0eef6; }
+.evt.cancelled { border-left-color: var(--danger); background: #fdf1ef; text-decoration: line-through; opacity: 0.8; }
+.time { font-weight: 700; }
+.none { margin: 0; color: #a3adb7; font-size: 0.8125rem; }
+@media (max-width: 900px) { .week { grid-template-columns: 1fr; } .day { min-height: 0; } }
