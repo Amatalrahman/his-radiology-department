@@ -72,6 +72,48 @@ namespace Infrastructure.Migrations
                     b.ToTable("Doctors", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Appointments.Appointment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("Appointments", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Appointments.Appointment", b =>
+                {
+                    b.HasOne("Domain.Doctors.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Patients.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("Domain.Exams.ExamReport", b =>
                 {
                     b.Property<Guid>("Id")
@@ -372,6 +414,11 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Exams.RadiologyExam", b =>
                 {
+                    b.HasOne("Domain.Appointments.Appointment", "SourceAppointment")
+                        .WithMany()
+                        .HasForeignKey("SourceAppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Domain.Doctors.Doctor", "AssignedRadiologist")
                         .WithMany()
                         .HasForeignKey("AssignedRadiologistId")
@@ -386,6 +433,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("AssignedRadiologist");
 
                     b.Navigation("Patient");
+
+                    b.Navigation("SourceAppointment");
                 });
 
             modelBuilder.Entity("Domain.Patients.PatientMedicalHistoryEntry", b =>

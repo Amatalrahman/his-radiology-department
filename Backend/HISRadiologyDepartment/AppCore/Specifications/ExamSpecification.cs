@@ -76,6 +76,8 @@ public class ExamSpecification : BaseSpecification<RadiologyExam>
     private void AddIncludes()
     {
         AddInclude(e => e.Patient);
+        AddInclude(e => e.SourceAppointment!);
+        AddInclude(e => e.SourceAppointment!.Doctor);
         AddInclude(e => e.AssignedRadiologist!);
         AddInclude(e => e.Report!);
         AddInclude(e => e.StatusHistory);

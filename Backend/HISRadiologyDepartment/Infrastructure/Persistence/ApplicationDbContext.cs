@@ -1,4 +1,5 @@
 using Domain.Doctors;
+using Domain.Appointments;
 using Domain.Exams;
 using Domain.Identity;
 using Domain.Patients;
@@ -15,6 +16,7 @@ namespace Infrastructure.Persistence
 
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
+        public DbSet<Appointment> Appointments => Set<Appointment>();
         public DbSet<PatientMedicalHistoryEntry> PatientMedicalHistory => Set<PatientMedicalHistoryEntry>();
         public DbSet<RadiologyExam> RadiologyExams => Set<RadiologyExam>();
         public DbSet<ExamReport> ExamReports => Set<ExamReport>();

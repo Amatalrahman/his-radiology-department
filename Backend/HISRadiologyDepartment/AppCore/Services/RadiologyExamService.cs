@@ -6,6 +6,7 @@ using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
 using AppCore.Specifications;
 using Domain.Constants;
+using Domain.Appointments;
 using Domain.Doctors;
 using Domain.Enums;
 using Domain.Exams;
@@ -75,8 +76,23 @@ public class RadiologyExamService : IRadiologyExamService
                 throw new ValidationException("assignedRadiologistId", "Assigned doctor must have the Radiologist role.");
         }
 
-        // Member 2's Appointment entity is not yet merged in this branch; SourceAppointmentId
-        // is stored as a nullable reference and should be validated once Appointment exists.
+        Appointment? sourceAppointment = null;
+        if (dto.SourceAppointmentId.HasValue)
+        {
+            sourceAppointment = await _unitOfWork.Repository<Appointment>()
+                .GetByIdAsync(dto.SourceAppointmentId.Value);
+            if (sourceAppointment is null)
+                throw new NotFoundException("Source appointment not found.");
+
+            if (sourceAppointment.PatientId != patient.Id)
+                throw new ValidationException("sourceAppointmentId", "The source appointment belongs to a different patient.");
+
+            var sourceDoctor = await _unitOfWork.Repository<Doctor>()
+                .GetByIdAsync(sourceAppointment.DoctorId);
+            if (sourceDoctor is null)
+                throw new NotFoundException("The source appointment's doctor is unavailable.");
+            sourceAppointment.Doctor = sourceDoctor;
+        }
 
         var now = DateTime.UtcNow;
         var exam = new RadiologyExam
@@ -91,6 +107,7 @@ public class RadiologyExamService : IRadiologyExamService
             ClinicalIndication = clinicalIndication,
             Priority = dto.Priority!.Value,
             SourceAppointmentId = dto.SourceAppointmentId,
+            SourceAppointment = sourceAppointment,
             Status = ExamStatus.Pending,
             RequestedAtUtc = now,
             ScheduledAtUtc = NormalizeUtc(dto.ScheduledAtUtc),
@@ -470,8 +487,13 @@ public class RadiologyExamService : IRadiologyExamService
                 ClinicalIndication = e.ClinicalIndication,
                 Priority = e.Priority,
                 SourceAppointmentId = e.SourceAppointmentId,
-                // Populate from the Appointment entity (+ its Doctor) once Member 2 merges Appointment into this branch.
-                SourceAppointment = null,
+                SourceAppointment = e.SourceAppointment is null
+                    ? null
+                    : new SourceAppointmentResponseDto
+                    {
+                        AppointmentDateUtc = e.SourceAppointment.StartUtc,
+                        DoctorName = e.SourceAppointment.Doctor?.FullName ?? string.Empty
+                    },
                 Status = e.Status,
                 RequestedAtUtc = e.RequestedAtUtc,
                 ScheduledAtUtc = e.ScheduledAtUtc,

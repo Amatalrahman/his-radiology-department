@@ -36,6 +36,10 @@ public class RadiologyExamConfiguration : IEntityTypeConfiguration<RadiologyExam
             .HasMaxLength(32);
 
         builder.Property(e => e.SourceAppointmentId);
+        builder.HasOne(e => e.SourceAppointment)
+            .WithMany()
+            .HasForeignKey(e => e.SourceAppointmentId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(e => e.Status)
             .IsRequired()
