@@ -22,6 +22,9 @@ public interface IIdentityAccountService
 
     /// How many active users hold this role.
     Task<int> CountActiveInRoleAsync(string role);
+
+    /// Resolves display names for a set of Identity user IDs (single query where supported).
+    Task<IReadOnlyDictionary<Guid, string>> GetFullNamesAsync(IEnumerable<Guid> userIds);
 }
 
 public record AccountResult(

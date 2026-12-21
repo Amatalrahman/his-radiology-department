@@ -1,8 +1,9 @@
-﻿using Domain.Identity;
+using Domain.Doctors;
+using Domain.Exams;
+using Domain.Identity;
 using Domain.Patients;
 using Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
-using Domain.Doctors;
 
 namespace Infrastructure.Persistence
 {
@@ -15,6 +16,9 @@ namespace Infrastructure.Persistence
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
         public DbSet<PatientMedicalHistoryEntry> PatientMedicalHistory => Set<PatientMedicalHistoryEntry>();
+        public DbSet<RadiologyExam> RadiologyExams => Set<RadiologyExam>();
+        public DbSet<ExamReport> ExamReports => Set<ExamReport>();
+        public DbSet<ExamStatusHistory> ExamStatusHistory => Set<ExamStatusHistory>();
         
         protected override void OnModelCreating(ModelBuilder builder)
         {
