@@ -100,3 +100,11 @@ Found by reading the code at `e0a7c5c`. The API was not run.
 2. M1 login ids + `/auth/me` → switch `registration`, `users`, `profiles`.
 3. M2 → `appointments`. 4. M3 → `exams`. 5. M4 → `files`, `dashboard`, `inquiries`.
 Final demo: all modules `http`, `environment.production.ts` already has that.
+
+## Pre-merge blockers (found while finishing the frontend)
+
+1. **Server-side patient scoping.** `GET /patients`, `GET /patients/{id}` and every patient-linked endpoint must return only linked patients for Radiologist (patients on exams in their queue) and ReferringPhysician. The frontend filters in the browser only; it is not a security boundary.
+2. **`api/radiology-scans`** must enforce the same link for list, download and upload, and should expose `examId`, `viewerUrl` and series metadata (the UI degrades gracefully without them).
+3. **Appointments:** Radiologist has no appointment access in the UI; the API should return 403 for that role on `/appointments`, and the UI no longer calls it.
+4. **Security: committed secrets.** The JWT signing secret and the database password are committed in `appsettings.json`. Rotate them and move them to environment variables or a secret store. The frontend never reads or prints them.
+5. **`downloadUrl`** from radiology-scans should start with `/api/` so authenticated blob fetches keep the token.

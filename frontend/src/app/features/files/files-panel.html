@@ -4,10 +4,10 @@
   @if (canUpload()) {
     <div class="upload">
       <label class="field"><span>File (PDF, PNG, JPG, WebP, max 25 MB)</span>
-        <input #fileInput type="file" [accept]="accept" (change)="onPick($event)" /></label>
+        <input name="photo" #fileInput type="file" [accept]="accept" (change)="onPick($event)" /></label>
       <label class="field"><span>Type</span>
-        <select [formControl]="kind">@for (k of kinds; track k) { <option [value]="k">{{ k }}</option> }</select></label>
-      <label class="field grow"><span>Description</span><input type="text" [formControl]="description" maxlength="200" /></label>
+        <select name="kind" [formControl]="kind">@for (k of kinds; track k) { <option [value]="k">{{ k }}</option> }</select></label>
+      <label class="field grow"><span>Description</span><input type="text" name="description" [formControl]="description" maxlength="200" /></label>
       <button type="button" class="btn" [disabled]="uploading() || !picked()" (click)="upload(fileInput)">{{ uploading() ? 'Uploading…' : 'Upload' }}</button>
     </div>
     @if (pickError()) { <div class="error-banner" role="alert">{{ pickError() }}</div> }

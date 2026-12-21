@@ -39,7 +39,7 @@ export class Me {
   protected readonly myAppointments = signal<Appointment[] | null>(null);
 
   constructor() {
-    if (this.isDoctor() && features.appointments && this.scope.doctorId) {
+    if (this.isDoctor() && features.appointments && this.auth.can('appointments.view') && this.scope.doctorId) {
       this.appointments.list({ page: 1, pageSize: 5, doctorId: this.scope.doctorId, from: cairoLocalToUtc(cairoToday(), '00:00') }).subscribe({
         next: (r) => this.myAppointments.set(r.items),
         error: () => this.myAppointments.set([]),

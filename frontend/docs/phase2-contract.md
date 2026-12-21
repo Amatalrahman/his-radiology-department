@@ -56,11 +56,11 @@ List items carry `hasPhoto: boolean`; the photo itself is `GET /patients/{id}/ph
 | Role | Sees | How the frontend gets it |
 |---|---|---|
 | Administrator, Staff | all patients | `GET /patients` |
-| Radiologist | patients on **every exam in their queue** (assigned to them, or unassigned, from `CheckedIn` onward — the same rule as their exam list) **plus** patients on appointments where `doctorId` is theirs | linked ids from their own `GET /exams` and `GET /appointments` (already API-scoped), each patient fetched with `GET /patients/{id}`, then filtered, sorted and paged in the browser |
+| Radiologist | patients on **every exam in their queue** (assigned to them, or unassigned, from `CheckedIn` onward — the same rule as their exam list). Radiologists have no Appointments module (`appointments.view` excludes them), so appointments contribute nothing and are never fetched for them | linked ids from their own `GET /exams` (already API-scoped), each patient fetched with `GET /patients/{id}`, then filtered, sorted and paged in the browser. Never the full patient list |
 | ReferringPhysician | patients of their appointments (`doctorId` = theirs, or created by them) and of exams they requested (`requestedById` = their user id) | the same, from `GET /appointments` and `GET /exams` |
 | Patient | only themselves (`patientId` from login or `/me`) | `GET /patients/{patientId}`; `/patients` and other ids go to /forbidden |
 
-**One rule for a Radiologist across Exams, Appointments and Patients.** Identity = one linked `doctorId` (not an unscoped role). *Queue* = exams from `CheckedIn` onward that are assigned to them or unassigned (`inRadiologistQueue`, `core/exams/exam.rules.ts`; the exam list, exam access and the patient link all call this one function). *Patients* = the people on queue exams + the people booked with them, so the Patients list can never be narrower than the Exams list. **Working an exam claims it:** when a Radiologist moves an unassigned exam to In progress / Awaiting review, or saves its report, the exam becomes assigned to them (Staff/Administrator moves never claim). The link cache is refreshed after every exam change, exam request and booking.
+**One rule for a Radiologist across Exams, Appointments and Patients.** Identity = one linked `doctorId` (not an unscoped role). *Queue* = exams from `CheckedIn` onward that are assigned to them or unassigned (`inRadiologistQueue`, `core/exams/exam.rules.ts`; the exam list, exam access and the patient link all call this one function). *Patients* = the people on queue exams (plus anyone booked with them, only if an API ever returns appointments for that role), so the Patients list can never be narrower than the Exams list. **Working an exam claims it:** when a Radiologist moves an unassigned exam to In progress / Awaiting review, or saves its report, the exam becomes assigned to them (Staff/Administrator moves never claim). The link cache is refreshed after every exam change, exam request and booking.
 
 | Link | What creates it | Who it matters to |
 |---|---|---|
@@ -71,6 +71,8 @@ List items carry `hasPhoto: boolean`; the photo itself is `GET /patients/{id}/ph
 `patients/:id` is guarded (`patientAccessGuard`); the list and every patient picker go through one service (`PatientAccess`). Rules live in `core/patient-scope.ts` (pure, covered by the contract tests).
 Consequences to know: a doctor cannot find a patient who has no link yet (the first link comes from Administrator or Staff booking the patient with that doctor, or from the patient booking; a ReferringPhysician cannot book, see below); linked lists are limited to 100 patients per user in the UI.
 The browser filter is UX, not security: the API must answer `403`/`404` to a doctor asking for an unlinked patient (see backend-requests §0.5).
+
+> **Client checks are not authorization.** `PatientAccess` and `DicomAccess` only decide what the UI offers. The backend must enforce the same rules: `GET /patients/{id}` and `GET /patients` for a Radiologist or ReferringPhysician return only linked patients, and `api/radiology-scans` (list, download, upload) refuse patients the caller is not linked to.
 
 ### Imaging modalities
 
@@ -244,3 +246,11 @@ each `'mock' | 'http' | 'off'`. `'off'` hides the module's routes and navigation
 `dicomViewer` is a seventh switch beside the data modules (see above). `devBypass.unscopedPatientAccess` (also in the environment files) is a temporary flag: `true` = doctors see all patients, as before the scoping rule. It is `true` only in `environment.ts` (real patients with mock appointments/exams, where linked ids cannot match) and `false` in `environment.mock.ts` and production; a production build throws at startup if any `devBypass` flag is true.
 `ng serve -c mock` runs everything on mock data; `ng build -c production` is all `http` (the final demo has no mocks).
 Switching one module to the real API = change one word in `environment.ts`.
+
+## UI housekeeping (frontend only)
+
+- **No background video.** The earlier optional video slot (`backgroundVideo*` in `core/images.ts`, `<video>` in the shell) was removed; the shell uses the static background.
+- **Modality photos** are optional. `MODALITY_IMAGES` in `core/images.ts` defaults to `''` (SVG stand-in, no network request). To use photos, add `modality-xray.jpg`, `modality-ct.jpg`, `modality-mri.jpg`, `modality-ultrasound.jpg` (about 240x210) to `public/img/` and set the paths. Only the hero uses a real file today (`/img/hero-mri.jpg`).
+- **Form fields** all carry `name` (and `aria-label` where there is no visible label), so browsers stop reporting unlabeled fields. The favicon is an inline SVG data URI, so there is no `/favicon.ico` request.
+- **Single helpers:** errors go through `core/http-errors.ts` (`errorMessage`), status text through `humanize`, DICOM grouping/UID handling through `core/files/dicom-wire.ts`, doctor kind through `core/doctors/doctor-kind.ts`, dates through the Cairo pipe.
+- **Optional fields:** a study without `viewerUrl`, `examId` or series metadata is shown at patient level and the external viewer explains what is missing instead of rendering a blank frame.

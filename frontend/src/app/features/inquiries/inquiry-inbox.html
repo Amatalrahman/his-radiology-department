@@ -1,8 +1,8 @@
 <div class="page-head"><h1>Inquiries</h1></div>
 
 <div class="toolbar">
-  <input class="search" type="search" [formControl]="search" placeholder="Search name, email, subject" aria-label="Search inquiries" />
-  <select [formControl]="status" aria-label="Filter by status">
+  <input name="search-inquiries" class="search" type="search" [formControl]="search" placeholder="Search name, email, subject" aria-label="Search inquiries" />
+  <select name="filter-by-status" [formControl]="status" aria-label="Filter by status">
     <option value="">All statuses</option>
     @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
   </select>
@@ -46,12 +46,12 @@
     @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
     <div class="field-inline">
       <label class="field"><span>Status</span>
-        <select [formControl]="nextStatus">
+        <select name="nextStatus" [formControl]="nextStatus">
           @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
         </select>
       </label>
     </div>
-    <label class="field"><span>Internal note</span><textarea [formControl]="note" rows="3" maxlength="1000"></textarea></label>
+    <label class="field"><span>Internal note</span><textarea name="note" [formControl]="note" rows="3" maxlength="1000"></textarea></label>
     <div class="form-footer">
       <button type="button" class="btn btn-light" (click)="open.set(null)">Close</button>
       <button type="button" class="btn" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save' }}</button>

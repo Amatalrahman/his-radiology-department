@@ -24,3 +24,5 @@
 # Visual Studio temporary files
 *.vsidx
 /frontend/.vscode
+
+frontend\public\video

@@ -17,20 +17,20 @@
 
   <div class="form-grid">
     <label class="field"><span>Modality *</span>
-      <select formControlName="modality">@for (m of modalities; track m) { <option [value]="m">{{ modalityLabel[m] }}</option> }</select></label>
+      <select name="modality" formControlName="modality">@for (m of modalities; track m) { <option [value]="m">{{ modalityLabel[m] }}</option> }</select></label>
     <label class="field"><span>Priority *</span>
-      <select formControlName="priority">@for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }</select></label>
+      <select name="priority" formControlName="priority">@for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }</select></label>
     <label class="field"><span>Body part *</span>
-      <input type="text" formControlName="bodyPart" maxlength="100" placeholder="For example: Left knee" />
+      <input name="bodyPart" type="text" formControlName="bodyPart" maxlength="100" placeholder="For example: Left knee" />
       @if (form.controls.bodyPart.touched && form.controls.bodyPart.invalid) { <small class="error">Body part is required.</small> }
       @if (serverErrors()['bodyPart']?.[0]; as e) { <small class="error">{{ e }}</small> }</label>
     <label class="field"><span>Assign radiologist</span>
-      <select formControlName="assignedRadiologistId">
+      <select name="assignedRadiologistId" formControlName="assignedRadiologistId">
         <option value="">Any available radiologist</option>
         @for (d of doctors(); track d.id) { <option [value]="d.id">{{ d.fullName }}</option> }
       </select></label>
     <label class="field span-2"><span>Clinical indication *</span>
-      <textarea formControlName="clinicalIndication" rows="4" maxlength="1000" placeholder="Symptoms, suspected diagnosis, relevant history"></textarea>
+      <textarea name="clinicalIndication" formControlName="clinicalIndication" rows="4" maxlength="1000" placeholder="Symptoms, suspected diagnosis, relevant history"></textarea>
       @if (form.controls.clinicalIndication.touched && form.controls.clinicalIndication.invalid) { <small class="error">Clinical indication is required.</small> }
       @if (serverErrors()['clinicalIndication']?.[0]; as e) { <small class="error">{{ e }}</small> }</label>
   </div>

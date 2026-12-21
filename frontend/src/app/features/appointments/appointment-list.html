@@ -7,19 +7,19 @@
 </div>
 
 <div class="toolbar">
-  <select [formControl]="range" aria-label="Date range">
+  <select name="date-range" [formControl]="range" aria-label="Date range">
     <option value="upcoming">Upcoming</option>
     <option value="today">Today</option>
     <option value="week">Next 7 days</option>
     <option value="past">Past</option>
     <option value="all">All dates</option>
   </select>
-  <select [formControl]="status" aria-label="Status">
+  <select name="status" [formControl]="status" aria-label="Status">
     <option value="">Any status</option>
     @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
   </select>
   @if (!scope().locked) {
-    <select [formControl]="doctor" aria-label="Doctor">
+    <select name="doctor" [formControl]="doctor" aria-label="Doctor">
       <option value="">All doctors</option>
       @for (g of doctorGroups(); track g.kind) {
         <optgroup [label]="g.label">

@@ -1,9 +1,9 @@
 <div class="viewer">
   <div class="bar">
     <strong>{{ study().studyDescription }}</strong>
-    @if (study().series.length > 1) {
-      <select (change)="setSeries($event)" aria-label="Series">
-        @for (s of study().series; track s.id) { <option [value]="s.id">#{{ s.seriesNumber }} {{ s.description }} ({{ s.instanceCount }})</option> }
+    @if (study().series.length > 0) {
+      <select name="series" (change)="setSeries($event)" aria-label="Series" [disabled]="study().series.length === 1">
+        @for (s of study().series; track s.id) { <option [value]="s.id" [selected]="s.id === seriesId()">{{ label(s) }}</option> }
       </select>
     }
     <span class="spacer"></span>
@@ -26,7 +26,7 @@
   @if (instances().length > 1) {
     <div class="controls">
       <button type="button" class="btn btn-light btn-small" (click)="go(-1)" [disabled]="index() === 0" aria-label="Previous slice">‹</button>
-      <input type="range" min="0" [max]="instances().length - 1" [value]="index()" (input)="jump($event)" aria-label="Slice" />
+      <input name="slice" type="range" min="0" [max]="instances().length - 1" [value]="index()" (input)="jump($event)" aria-label="Slice" />
       <button type="button" class="btn btn-light btn-small" (click)="go(1)" [disabled]="index() === instances().length - 1" aria-label="Next slice">›</button>
     </div>
   }
@@ -34,9 +34,10 @@
     <button type="button" class="btn btn-light btn-small" (click)="zoomBy(-0.25)" aria-label="Zoom out">−</button>
     <span class="val">{{ zoom() * 100 }}%</span>
     <button type="button" class="btn btn-light btn-small" (click)="zoomBy(0.25)" aria-label="Zoom in">+</button>
-    <label>Brightness <input type="range" min="50" max="200" [value]="brightness()" (input)="setBrightness($event)" /></label>
-    <label>Contrast <input type="range" min="50" max="250" [value]="contrast()" (input)="setContrast($event)" /></label>
+    <label>Brightness <input type="range" name="brightness" min="50" max="200" [value]="brightness()" (input)="setBrightness($event)" /></label>
+    <label>Contrast <input type="range" name="contrast" min="50" max="250" [value]="contrast()" (input)="setContrast($event)" /></label>
     <button type="button" class="btn btn-light btn-small" (click)="reset()">Reset</button>
   </div>
+  @if (note(); as n) { <p class="hint" data-testid="preview-note">{{ n }}</p> }
   <p class="hint">Research and review aid only. Diagnostic reading uses the radiologist's workstation.</p>
 </div>

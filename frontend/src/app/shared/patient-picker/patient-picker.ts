@@ -16,7 +16,7 @@ import { PatientAccess } from '../../core/patients/patient-access.service';
           <span class="muted">{{ s.phone }}</span>
           <button type="button" class="btn btn-light btn-small" (click)="clear()">Change</button></div>
       } @else {
-        <input type="search" [formControl]="term" [placeholder]="placeholder()" autocomplete="off" aria-label="Search patients" />
+        <input name="search-patients" type="search" [formControl]="term" [placeholder]="placeholder()" autocomplete="off" aria-label="Search patients" />
         @if (term.value.trim().length >= 2) {
           <ul class="results" role="listbox">
             @for (p of results() ?? []; track p.id) {
@@ -29,11 +29,11 @@ import { PatientAccess } from '../../core/patients/patient-access.service';
   `,
   styles: [`
     .picker { position: relative; }
-    input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--border); border-radius: var(--radius); }
-    .chosen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
-    .results { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; max-height: 220px; overflow: auto; }
+    input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--glass-strong); }
+    .chosen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--glass-strong); }
+    .results { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--glass-strong); box-shadow: var(--shadow-2); max-height: 220px; overflow: auto; }
     .results button { width: 100%; text-align: left; padding: 8px 10px; border: 0; background: transparent; font: inherit; cursor: pointer; border-radius: 6px; }
-    .results button:hover { background: #eef3f7; }
+    .results button:hover { background: var(--info-soft); }
     .pad { padding: 8px 10px; }
   `],
 })

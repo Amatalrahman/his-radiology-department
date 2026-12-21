@@ -1,6 +1,6 @@
 <header class="topbar">
   <div class="container bar">
-    <a routerLink="/" class="brand">Radiology HIS</a>
+    <a routerLink="/" class="brand"><span class="mark" aria-hidden="true"></span>Radiology HIS</a>
 
     <button type="button" class="menu-btn" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav"
             aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
@@ -16,6 +16,7 @@
 
       <div class="user">
         @if (auth.user(); as u) {
+          @if (features.appointments && auth.can('appointments.book')) { <a routerLink="/appointments/new" class="btn btn-small cta">Book appointment</a> }
           <a [routerLink]="home()" class="who" title="Open my area">{{ u.fullName }} · {{ u.role }}</a>
           <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
         } @else {
@@ -28,7 +29,7 @@
 </header>
 
 <main class="container page">
-  @if (features.mockMode) { <p class="muted" role="status">Demo mode: enabled mock areas use simulated data, not the database.</p> }
+  @if (features.mockMode) { <p class="notice" role="status">Demo mode: enabled mock areas use simulated data, not the database.</p> }
   <router-outlet />
 </main>
 

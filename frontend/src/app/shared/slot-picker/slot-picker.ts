@@ -33,10 +33,10 @@ import { addDays, cairoLocalToUtc, formatCairo } from '../../core/time';
   `,
   styles: [`
     .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-    .slot { padding: 8px 6px; font: inherit; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; cursor: pointer; }
-    .slot:hover:not(:disabled) { border-color: var(--primary); }
-    .slot.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .slot:disabled { background: #eef2f5; color: #a3adb7; text-decoration: line-through; cursor: not-allowed; }
+    .slot { padding: 8px 6px; font: inherit; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--glass-strong); color: var(--navy); font-variant-numeric: tabular-nums; cursor: pointer; }
+    .slot:hover:not(:disabled) { border-color: var(--cyan); box-shadow: 0 2px 8px rgba(43, 170, 236, 0.2); }
+    .slot.selected { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: inset 0 -3px 0 var(--teal); }
+    .slot:disabled { background: rgba(22, 60, 112, 0.05); color: #9aa7b4; text-decoration: line-through; cursor: not-allowed; }
   `],
 })
 export class SlotPicker {

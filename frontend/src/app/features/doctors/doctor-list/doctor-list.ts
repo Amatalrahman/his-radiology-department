@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { errorMessage } from '../../../core/http-errors';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { DoctorsService } from '../../../core/doctors/doctors.service';
@@ -104,7 +105,7 @@ export class DoctorList {
         this.toDelete.set(null);
         // 401 / 403 are already handled globally (sign-out / toast)
         if (err?.status !== 401 && err?.status !== 403) {
-          this.actionError.set(err?.error?.title ?? 'Could not delete the doctor.');
+          this.actionError.set(errorMessage(err, 'Could not delete the doctor.'));
         }
       },
     });

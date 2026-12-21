@@ -26,15 +26,17 @@ import { Component, input, output, signal } from '@angular/core';
   `,
   styles: [`
     .backdrop { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 16px;
-      background: rgba(20, 30, 40, 0.45); }
-    .dialog { width: 100%; max-width: 480px; max-height: 92vh; overflow: auto; background: #fff;
-      border-radius: var(--radius); padding: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+      background: rgba(15, 44, 84, 0.42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .dialog { width: 100%; max-width: 480px; max-height: 92vh; overflow: auto; background: var(--glass-strong);
+      border: 1px solid var(--glass-edge); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line);
+      -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
     .dialog.wide { max-width: 760px; }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .dialog.full { max-width: none; width: 100vw; height: 100dvh; max-height: none; border-radius: 0; padding: 12px 16px;
       display: flex; flex-direction: column; overflow: hidden; --preview-h: calc(100dvh - 76px); --stage-max: 1100px; --stage-h: calc(100dvh - 220px); }
     .backdrop:has(.dialog.full) { padding: 0; }
     .dialog.full .dialog-body { flex: 1; min-height: 0; overflow: auto; }
+    .dialog-head { padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
     h3 { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .expand { font-size: 1.25rem; }
     .icon-btn { border: 0; background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--muted); }

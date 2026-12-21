@@ -80,9 +80,9 @@
     <app-modal title="Reschedule appointment" [wide]="true" (closed)="dialog.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
       <div class="field-inline">
-        <label class="field"><span>New date</span><input type="date" [formControl]="newDate" [min]="minDate" /></label>
+        <label class="field"><span>New date</span><input type="date" name="newDate" [formControl]="newDate" [min]="minDate" /></label>
         <label class="field"><span>Length</span>
-          <select [formControl]="newDuration">@for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }</select></label>
+          <select name="newDuration" [formControl]="newDuration">@for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }</select></label>
       </div>
       <app-slot-picker [doctorId]="a.doctorId" [date]="newDateValue()" [durationMinutes]="newDurationValue()"
                        [selected]="newSlot()" [ignoreAppointmentId]="a.id" (picked)="newSlot.set($event)" />
@@ -97,7 +97,7 @@
     <app-modal title="Mark as no-show?" (closed)="dialog.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
       <p>The slot is released and the status becomes <strong>No show</strong>. Administrator or Staff can reopen it later if this was a mistake.</p>
-      <label class="field"><span>Note (optional)</span><input type="text" [formControl]="note" maxlength="300" /></label>
+      <label class="field"><span>Note (optional)</span><input type="text" name="note" [formControl]="note" maxlength="300" /></label>
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="dialog.set(null)">Not a no-show</button>
         <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="confirmStatus()">{{ busy() ? 'Saving…' : 'Mark no-show' }}</button>
@@ -109,7 +109,7 @@
     <app-modal title="Reopen this appointment?" (closed)="dialog.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
       <p>The status goes back to <strong>Scheduled</strong> at the same time, as long as the slot is still free. Afterwards you can check the patient in or reschedule.</p>
-      <label class="field"><span>Reason for the correction *</span><input type="text" [formControl]="note" maxlength="300" />
+      <label class="field"><span>Reason for the correction *</span><input type="text" name="note" [formControl]="note" maxlength="300" />
         @if (noteError(); as m) { <small class="error">{{ m }}</small> }</label>
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep as no-show</button>
@@ -122,7 +122,7 @@
     <app-modal title="Cancel this appointment?" (closed)="dialog.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
       <p>The slot will be released and the doctor's calendar updated.</p>
-      <label class="field"><span>Reason *</span><textarea [formControl]="reason" rows="3" maxlength="300"></textarea>
+      <label class="field"><span>Reason *</span><textarea name="reason" [formControl]="reason" rows="3" maxlength="300"></textarea>
         @if (reason.touched && reason.invalid) { <small class="error">A reason is required.</small> }</label>
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep appointment</button>

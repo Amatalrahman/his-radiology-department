@@ -32,7 +32,8 @@ export interface Bar { label: string; value: number; }
     .grid { stroke: var(--border); stroke-width: 1; }
     .axis { fill: var(--muted); font-size: 11px; }
     .val { fill: var(--text); font-size: 11px; font-weight: 600; }
-    .bar { fill: var(--primary); }
+    .bar { fill: var(--cyan); }
+    .bar:hover { fill: var(--navy); }
   `],
 })
 export class BarChart {

@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { errorMessage } from '../../../core/http-errors';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DoctorsService } from '../../../core/doctors/doctors.service';
 import { Doctor, DoctorInput } from '../../../core/models';
@@ -65,7 +66,7 @@ export class DoctorEdit {
           this.router.navigate(['/doctors']);
         } else if (err?.status !== 401 && err?.status !== 403) {
           // 401 / 403 are already handled globally (sign-out / toast)
-          this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+          this.error.set(errorMessage(err, 'Something went wrong. Try again.'));
         }
       },
     });

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, shareReplay, switchMap } from 'rxjs';
 import { AppointmentsService } from '../appointments/appointments.service';
 import { AuthService } from '../auth/auth.service';
+import { hasCapability } from '../capabilities';
 import { ExamsService } from '../exams/exams.service';
 import { features } from '../features';
 import { PagedResult, Patient, PatientQuery } from '../models';
@@ -23,6 +24,8 @@ const TTL_MS = 15_000;
  *  linked → ids from the user's own (API-scoped) appointments and exams, each patient fetched by id, then
  *           filtered / sorted / paged here. So the backend only has to allow `GET /patients/{id}` for linked
  *           patients; it does not need to scope the patient list for doctors.
+ * Client-side scoping only decides what the UI offers. It never replaces server-side authorization: the API must
+ * still answer 403/404 for any patient, exam, file or study outside the caller's scope.
  * `devBypass.unscopedPatientAccess` restores the old behaviour for doctors (dev only; never in production).
  */
 @Injectable({ providedIn: 'root' })
@@ -47,7 +50,8 @@ export class PatientAccess {
     if (!u) return of(new Set<string>());
     if (!this.cache || this.cache.key !== u.id || Date.now() - this.cache.at > TTL_MS) {
       const ids$ = forkJoin({
-        appointments: features.appointments ? this.allPages((page) => this.appointments.list({ page, pageSize: PAGE })) : of([]),
+        // Radiologists have no appointment book (`appointments.view`), so their links come from exams alone.
+        appointments: features.appointments && hasCapability(u.role, 'appointments.view') ? this.allPages((page) => this.appointments.list({ page, pageSize: PAGE })) : of([]),
         exams: features.exams ? this.allPages((page) => this.exams.list({ page, pageSize: PAGE })) : of([]),
       }).pipe(map(({ appointments, exams }) => linkedPatientIds(u, appointments, exams)), shareReplay(1));
       this.cache = { key: u.id, at: Date.now(), ids$ };

@@ -4,12 +4,12 @@
 </div>
 
 <div class="toolbar">
-  <input class="search" type="search" [formControl]="search" placeholder="Search name or email" aria-label="Search users" />
-  <select [formControl]="role" aria-label="Filter by role">
+  <input name="search-users" class="search" type="search" [formControl]="search" placeholder="Search name or email" aria-label="Search users" />
+  <select name="filter-by-role" [formControl]="role" aria-label="Filter by role">
     <option value="">All roles</option>
     @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
   </select>
-  <select [formControl]="active" aria-label="Filter by status">
+  <select name="filter-by-status" [formControl]="active" aria-label="Filter by status">
     <option value="">Active and inactive</option>
     <option value="true">Active</option>
     <option value="false">Inactive</option>
@@ -53,20 +53,20 @@
   <app-modal [title]="target === 'new' ? 'Add account' : 'Edit account'" (closed)="editing.set(null)">
     <form [formGroup]="form" (ngSubmit)="save()" novalidate class="stack">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
-      <label class="field"><span>Full name *</span><input type="text" formControlName="fullName" />
+      <label class="field"><span>Full name *</span><input name="fullName" type="text" formControlName="fullName" />
         @if (err('fullName'); as e) { <small class="error">{{ e }}</small> }</label>
-      <label class="field"><span>Email *</span><input type="email" formControlName="email" />
+      <label class="field"><span>Email *</span><input name="email" type="email" formControlName="email" />
         @if (err('email'); as e) { <small class="error">{{ e }}</small> }</label>
       <label class="field"><span>Role *</span>
-        <select formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }</select></label>
+        <select name="role" formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }</select></label>
       <div class="field-inline">
-        <label class="field"><span>Patient record ID</span><input type="text" formControlName="patientId" placeholder="Optional" />
+        <label class="field"><span>Patient record ID</span><input name="patientId" type="text" formControlName="patientId" placeholder="Optional" />
           <small class="hint">Link a Patient account to its record.</small></label>
-        <label class="field"><span>Doctor profile ID</span><input type="text" formControlName="doctorId" placeholder="Optional" />
+        <label class="field"><span>Doctor profile ID</span><input name="doctorId" type="text" formControlName="doctorId" placeholder="Optional" />
           <small class="hint">Link a Radiologist or Referring Physician.</small></label>
       </div>
       @if (target !== 'new') {
-        <label class="check"><input type="checkbox" formControlName="isActive" /> Account is active</label>
+        <label class="check"><input name="isActive" type="checkbox" formControlName="isActive" /> Account is active</label>
       }
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="editing.set(null)">Cancel</button>

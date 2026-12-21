@@ -23,7 +23,7 @@
         <dt>Indication</dt><dd>{{ e.clinicalIndication }}</dd>
         <dt>Requested by</dt><dd>{{ e.requestedByName }} · {{ e.requestedAtUtc | cairoDate: 'datetime' }}</dd>
         <dt>Radiologist</dt><dd>{{ e.assignedRadiologistName || 'Not assigned yet' }}</dd>
-        @if (e.sourceAppointmentId) { <dt>From appointment</dt><dd><a [routerLink]="['/appointments', e.sourceAppointmentId]">Open appointment</a></dd> }
+        @if (e.sourceAppointmentId && auth.can('appointments.view')) { <dt>From appointment</dt><dd><a [routerLink]="['/appointments', e.sourceAppointmentId]">Open appointment</a></dd> }
       </dl>
       @if (showAdvanceButton()) {
         <div class="actions-row actions-top"><button type="button" class="btn" [disabled]="busy()" (click)="openAdvance()">{{ advanceLabel() }}</button></div>
@@ -40,20 +40,20 @@
       <form class="card" [formGroup]="form" (ngSubmit)="saveDraft()" novalidate>
         <div class="card-head"><h2>Radiology report</h2><span class="pill st-awaitingreview">Draft</span></div>
         @if (reportError()) { <div class="error-banner" role="alert">{{ reportError() }}</div> }
-        <label class="field"><span>Findings *</span><textarea formControlName="findings" rows="6" maxlength="8000"></textarea>
+        <label class="field"><span>Findings *</span><textarea name="findings" formControlName="findings" rows="6" maxlength="8000"></textarea>
           @if (err('findings'); as m) { <small class="error">{{ m }}</small> }</label>
-        <label class="field"><span>Impression *</span><textarea formControlName="impression" rows="3" maxlength="4000"></textarea>
+        <label class="field"><span>Impression *</span><textarea name="impression" formControlName="impression" rows="3" maxlength="4000"></textarea>
           @if (err('impression'); as m) { <small class="error">{{ m }}</small> }</label>
         <div class="field-inline">
           <label class="field"><span>Outcome *</span>
-            <select formControlName="outcome">@for (o of outcomes; track o) { <option [value]="o">{{ o }}</option> }</select></label>
+            <select name="outcome" formControlName="outcome">@for (o of outcomes; track o) { <option [value]="o">{{ o }}</option> }</select></label>
         </div>
-        <label class="check"><input type="checkbox" formControlName="followUpRecommended" /> Follow-up recommended</label>
+        <label class="check"><input name="followUpRecommended" type="checkbox" formControlName="followUpRecommended" /> Follow-up recommended</label>
         @if (form.controls.followUpRecommended.value) {
           <div class="field-inline">
-            <label class="field grow2"><span>Recommendation *</span><input type="text" formControlName="recommendation" maxlength="500" />
+            <label class="field grow2"><span>Recommendation *</span><input name="recommendation" type="text" formControlName="recommendation" maxlength="500" />
               @if (err('recommendation'); as m) { <small class="error">{{ m }}</small> }</label>
-            <label class="field"><span>Follow up in (days)</span><input type="number" min="1" max="3650" formControlName="followUpInDays" /></label>
+            <label class="field"><span>Follow up in (days)</span><input name="followUpInDays" type="number" min="1" max="3650" formControlName="followUpInDays" /></label>
           </div>
         }
         <div class="form-footer">
@@ -101,7 +101,7 @@
     <app-modal [title]="advanceLabel()" (closed)="confirming.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
       <p>The exam moves from <strong>{{ humanize(e.status) }}</strong> to <strong>{{ humanize(next()!) }}</strong>. This cannot be undone.</p>
-      <label class="field"><span>Note (optional)</span><input type="text" [formControl]="note" maxlength="300" /></label>
+      <label class="field"><span>Note (optional)</span><input type="text" name="note" [formControl]="note" maxlength="300" /></label>
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="confirming.set(null)">Cancel</button>
         <button type="button" class="btn" [disabled]="busy()" (click)="advance()">{{ busy() ? 'Updating…' : 'Confirm' }}</button>

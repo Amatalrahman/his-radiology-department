@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DicomInstanceRef, DicomStudy } from '../../../../core/files/file.models';
-import { FilesService } from '../../../../core/files/files.service';
+import { DicomAccess } from '../../../../core/files/dicom-access.service';
+import { previewNote, seriesLabel } from '../../../../core/files/dicom-wire';
 import { errorMessage } from '../../../../core/http-errors';
 import { AuthImage } from '../../../../shared/auth-image/auth-image';
 
@@ -10,7 +11,7 @@ import { AuthImage } from '../../../../shared/auth-image/auth-image';
  * so replacing it means: set the mode to 'http', then delete this folder and its one branch in core/providers.ts.
  *
  * Stack viewer for one DICOM study. The backend renders each instance to an image
- * (GET /dicom/instances/{id}/rendered), so the browser needs no DICOM decoder.
+ * (a real backend sends the raw DICOM file instead, so that mode uses the external viewer), so the browser needs no DICOM decoder.
  * Controls: scroll wheel / arrow keys / slider to change slice, zoom, brightness and contrast.
  * `study.viewerUrl` (when the backend provides one) adds an "Open in full viewer" link: the hook for OHIF.
  */
@@ -21,7 +22,7 @@ import { AuthImage } from '../../../../shared/auth-image/auth-image';
   styleUrl: './mock-dicom-viewer.css',
 })
 export class MockDicomViewer {
-  private readonly api = inject(FilesService);
+  private readonly api = inject(DicomAccess);
 
   readonly study = input.required<DicomStudy>();
 
@@ -35,13 +36,16 @@ export class MockDicomViewer {
   protected readonly contrast = signal(100);
 
   protected readonly current = computed(() => this.instances()[this.index()] ?? null);
+  protected readonly label = seriesLabel;
+  protected readonly activeSeries = computed(() => this.study().series.find((x) => x.id === this.seriesId()) ?? null);
+  protected readonly note = computed(() => { const a = this.activeSeries(); return a ? previewNote(a, !!this.study().viewerUrl) : null; });
   protected readonly filter = computed(() => `brightness(${this.brightness()}%) contrast(${this.contrast()}%)`);
 
   constructor() {
     // pick the first series whenever the study changes
     effect(() => {
       const s = this.study();
-      this.seriesId.set(s.series[0]?.id ?? null);
+      this.seriesId.set(s.series[0]?.id ?? null); // the first series; the selector changes it
     });
     effect((onCleanup) => {
       const id = this.seriesId();
@@ -50,7 +54,7 @@ export class MockDicomViewer {
       this.error.set(null);
       if (!id) return;
       this.loading.set(true);
-      const sub = this.api.instances(id).subscribe({
+      const sub = this.api.instances(this.study(), id).subscribe({
         next: (r) => { this.instances.set([...r].sort((a, b) => a.instanceNumber - b.instanceNumber)); this.loading.set(false); },
         error: (e) => { this.error.set(errorMessage(e, 'Could not load the images.')); this.loading.set(false); },
       });

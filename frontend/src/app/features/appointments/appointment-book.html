@@ -17,19 +17,19 @@
 
     <div class="form-grid">
       <label class="field"><span>Referring physician *</span>
-        <select formControlName="doctorId" (change)="resetSlot()">
+        <select name="doctorId" formControlName="doctorId" (change)="resetSlot()">
           <option value="">Choose a referring physician</option>
           @for (d of doctors(); track d.id) { <option [value]="d.id">{{ d.fullName }} · {{ d.specialty }}</option> }
         </select>
         @if (form.controls.doctorId.touched && form.controls.doctorId.invalid) { <small class="error">Choose a referring physician.</small> }
       </label>
       <label class="field"><span>Length</span>
-        <select formControlName="duration" (change)="resetSlot()">
+        <select name="duration" formControlName="duration" (change)="resetSlot()">
           @for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }
         </select>
       </label>
       <label class="field"><span>Date *</span>
-        <input type="date" formControlName="date" [min]="minDate" (change)="resetSlot()" />
+        <input name="date" type="date" formControlName="date" [min]="minDate" (change)="resetSlot()" />
       </label>
     </div>
 
@@ -42,11 +42,11 @@
     </div>
 
     <label class="field"><span>Reason for visit *</span>
-      <input type="text" formControlName="reason" maxlength="300" placeholder="For example: shoulder MRI follow-up" />
+      <input name="reason" type="text" formControlName="reason" maxlength="300" placeholder="For example: shoulder MRI follow-up" />
       @if (form.controls.reason.touched && form.controls.reason.invalid) { <small class="error">Tell us why you are coming.</small> }
       @if (serverErrors()['reason']?.[0]; as e) { <small class="error">{{ e }}</small> }
     </label>
-    <label class="field"><span>Notes</span><textarea formControlName="notes" rows="3" maxlength="1000"></textarea></label>
+    <label class="field"><span>Notes</span><textarea name="notes" formControlName="notes" rows="3" maxlength="1000"></textarea></label>
 
     <div class="form-footer">
       <a routerLink="/appointments" class="btn btn-light">Cancel</a>

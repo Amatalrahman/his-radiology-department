@@ -21,6 +21,7 @@
     "src/app/core/appointments/appointment.rules.ts",
     "src/app/core/appointments/appointment-scope.ts",
     "src/app/core/files/file.models.ts",
+    "src/app/core/files/dicom-wire.ts",
     "src/app/core/patient-scope.ts",
     "src/app/core/doctors/doctor-kind.ts",
     "src/app/core/exams/exam-history.ts",

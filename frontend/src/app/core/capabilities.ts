@@ -32,7 +32,7 @@ export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
   'doctors.manage': [A],
   'users.manage': [A],
   'inquiries.manage': [A, S],
-  'appointments.view': [A, S, R, P, T],
+  'appointments.view': [A, S, P, T], // Radiologists work from exams, not the appointment book
   'appointments.book': [A, S, T], // not ReferringPhysician: Staff create the first patient-doctor link
   'appointments.manage': [A, S],
   'appointments.manageOwn': [T, P, R],

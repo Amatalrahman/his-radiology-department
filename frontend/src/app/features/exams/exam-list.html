@@ -11,12 +11,12 @@
 </div>
 
 <div class="toolbar">
-  <input class="search" type="search" [formControl]="search" placeholder="Search patient or body part" aria-label="Search exams" />
-  <select [formControl]="modality" aria-label="Modality">
+  <input name="search-exams" class="search" type="search" [formControl]="search" placeholder="Search patient or body part" aria-label="Search exams" />
+  <select name="modality" [formControl]="modality" aria-label="Modality">
     <option value="">All modalities</option>
     @for (m of modalities; track m) { <option [value]="m">{{ modalityLabel[m] }}</option> }
   </select>
-  <select [formControl]="priority" aria-label="Priority">
+  <select name="priority" [formControl]="priority" aria-label="Priority">
     <option value="">Any priority</option>
     @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
   </select>

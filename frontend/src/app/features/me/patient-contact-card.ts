@@ -34,11 +34,11 @@ import { phoneValidator } from '../../shared/validators';
       @if (editing()) {
         <form [formGroup]="form" (ngSubmit)="save()" novalidate class="stack" aria-label="Edit contact details">
           @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
-          <label class="field"><span>Phone *</span><input type="tel" formControlName="phone" maxlength="20" autocomplete="tel" />
+          <label class="field"><span>Phone *</span><input name="phone" type="tel" formControlName="phone" maxlength="20" autocomplete="tel" />
             @if (msg('phone'); as m) { <small class="error">{{ m }}</small> }</label>
-          <label class="field"><span>Email</span><input type="email" formControlName="email" maxlength="256" autocomplete="email" />
+          <label class="field"><span>Email</span><input name="email" type="email" formControlName="email" maxlength="256" autocomplete="email" />
             @if (msg('email'); as m) { <small class="error">{{ m }}</small> }</label>
-          <label class="field"><span>Address</span><textarea formControlName="address" rows="2" maxlength="500"></textarea>
+          <label class="field"><span>Address</span><textarea name="address" formControlName="address" rows="2" maxlength="500"></textarea>
             @if (msg('address'); as m) { <small class="error">{{ m }}</small> }</label>
           <p class="muted small">To change your name, date of birth or gender, ask the clinic staff.</p>
           <div class="actions-row">

@@ -6,7 +6,7 @@ import type { Role } from './role-names';
 /**
  * Which patients a signed-in user may see.
  *  all    – Administrator, Staff
- *  linked – Radiologist (patients on exams in their queue + their own appointments),
+ *  linked – Radiologist (patients on exams in their queue; appointments only count if the API ever returns any, the role has no appointment book),
  *           ReferringPhysician (their referrals, appointments and exams)
  *  self   – Patient (their own record only)
  * Pure functions, no Angular: covered by the contract tests. The backend stays the authority (it must answer 403/404);

@@ -15,9 +15,9 @@
 <p class="muted tab-hint">{{ kindHint[tab()] }}</p>
 
 <div class="filters">
-  <input type="search" placeholder="Search by name" aria-label="Search doctors by name"
+  <input name="search-doctors-by-name" type="search" placeholder="Search by name" aria-label="Search doctors by name"
          [value]="search()" (input)="onSearch($event)" />
-  <select aria-label="Filter by specialty" [value]="specialty()" (change)="onSpecialty($event)">
+  <select name="filter-by-specialty" aria-label="Filter by specialty" [value]="specialty()" (change)="onSpecialty($event)">
     <option value="">All specialties</option>
     @for (s of specialties(); track s) { <option [value]="s">{{ s }}</option> }
   </select>
