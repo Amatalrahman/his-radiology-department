@@ -3,6 +3,7 @@ using AppCore.Interfaces.IServices;
 using Domain.Constants;
 using Domain.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Identity;
 
@@ -136,6 +137,18 @@ public class IdentityAccountService : IIdentityAccountService
     {
         var inRole = await _users.GetUsersInRoleAsync(role);
         return inRole.Count(u => u.IsActive);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetFullNamesAsync(IEnumerable<Guid> userIds)
+    {
+        var ids = userIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        return await _users.Users
+            .AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.FullName);
     }
 
 }

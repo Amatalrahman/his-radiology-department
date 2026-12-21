@@ -1,4 +1,4 @@
-﻿using AppCore.Interfaces.IRepositories;
+using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
 using AppCore.Options;
 using AppCore.Services;
@@ -17,6 +17,7 @@ namespace AppCore.Extensions
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IContactMessageService, ContactMessageService>();
             services.AddScoped<IRadiologyScansService, RadiologyScansService>();
+            services.AddScoped<IRadiologyExamService, RadiologyExamService>();
             return services;
         }
 
