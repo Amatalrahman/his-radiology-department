@@ -118,16 +118,13 @@ namespace AppCore.Services
         }
 
 
-        public async Task<ScanResponseDto> GetByIdAsync(Guid id)
+        public async Task<ScanResponseDto?> GetByIdAsync(Guid id)
         {
             var specification = new ScanSpecification(
                 new ScanSearchDto { Id = id });
 
             var scan = await _unitOfWork.Repository<RadiologyScans>()
                 .GetProjectedEntityWithSpecAsync(specification, ScanSelector());
-
-            if (scan == null)
-                throw new KeyNotFoundException("Scan doesn't exist.");
 
             return scan;
         }

@@ -43,6 +43,9 @@ namespace HISRadiologyDepartmentAPI.Controllers
         {
             var result = await _scansService.GetByIdAsync(id);
 
+            if (result is null)
+                return NotFound(new { message = "Scan not found." });
+
             return Ok(result);
         }
 
