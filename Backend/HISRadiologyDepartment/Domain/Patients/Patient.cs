@@ -1,5 +1,6 @@
 ﻿using Domain.Enums;
 using Domain.Identity;
+using Domain.Radiology_Scans;
 
 namespace Domain.Patients
 {
@@ -16,5 +17,6 @@ namespace Domain.Patients
         public DateTime? UpdatedAtUtc { get; set; }
         public Guid? ApplicationUserId { get; set; }
         public Guid? CreatedByUserId { get; set; }
+        public ICollection<RadiologyScans> Scans { get; set; } = new List<RadiologyScans>();
     }
 }
