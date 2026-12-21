@@ -13,6 +13,7 @@ const fmt = out('format');
 const examRules = out('exams/exam.rules');
 const apptRules = out('appointments/appointment.rules');
 const fileModels = out('files/file.models');
+const dicom = out('files/dicom-wire');
 const modes = out('modes');
 const roles = out('roles');
 const scope = out('patient-scope');
@@ -385,4 +386,109 @@ test('patient self-service edits only Phone, Email and Address', () => {
   const body = out('patients/patient-wire').contactPatchBody({ phone: ' 0100 123 4567 ', email: null, address: '  ' });
   assert.deepEqual(Object.keys(body).sort(), ['address', 'email', 'phoneNumber']);
   assert.deepEqual(body, { phoneNumber: '0100 123 4567', email: '', address: '' });
+});
+
+// ---------------- DICOM grouping (backend api/radiology-scans: one row per uploaded .dcm) ----------------
+const scan = (over = {}) => ({
+  id: 'r' + Math.random(), patientId: 'p1', modality: 'CT', studyInstanceUID: 'S1', seriesInstanceUID: 'S1.1',
+  uploadedAtUtc: '2026-12-01T10:00:00Z', uploadedByUserId: 'u1', downloadUrl: '/api/radiology-scans/x/download', ...over,
+});
+
+test('dicom: wire field names are the backend ScanResponseDto names (UID suffix kept)', () => {
+  const k = Object.keys(scan());
+  for (const n of ['id', 'patientId', 'modality', 'studyInstanceUID', 'seriesInstanceUID', 'uploadedAtUtc', 'uploadedByUserId', 'downloadUrl']) assert.ok(k.includes(n), n);
+  const g = dicom.groupScans([scan()])[0];
+  assert.equal(g.study.studyInstanceUid, 'S1');
+  assert.equal(g.study.series[0].seriesInstanceUid, 'S1.1');
+});
+
+test('dicom: modality enum names map to our labels; unrecognized values are Unsupported and never echoed', () => {
+  assert.equal(dicom.modalityLabel('XRAY'), 'XRay');
+  assert.equal(dicom.modalityLabel('ULTRASOUND'), 'Ultrasound');
+  assert.equal(dicom.modalityLabel('MRI'), 'MRI');
+  assert.equal(dicom.modalityLabel('MAMMOGRAPHY'), 'Unsupported');
+  assert.equal(dicom.modalityLabel('SOMETHING_ELSE'), 'Unsupported');
+  assert.equal(dicom.modalityLabel(null), 'Unknown');
+});
+
+test('dicom: rows group Study -> Series and count instances per series', () => {
+  const rows = [scan(), scan(), scan({ seriesInstanceUID: 'S1.2' }), scan({ studyInstanceUID: 'S2', seriesInstanceUID: 'S2.1', modality: 'MRI' })];
+  const g = dicom.groupScans(rows);
+  assert.equal(g.length, 2);
+  const s1 = g.find((x) => x.study.id === 'S1');
+  assert.deepEqual(s1.study.series.map((x) => x.instanceCount).sort(), [1, 2]);
+  const sum = dicom.summarize(g);
+  assert.deepEqual([sum.studies, sum.series, sum.instances], [2, 3, 4]);
+  assert.equal(sum.warnings.length, 0);
+});
+
+test('dicom: missing UIDs are bucketed with a warning, never merged into a real study or series', () => {
+  const g = dicom.groupScans([scan({ studyInstanceUID: null, seriesInstanceUID: null }), scan({ seriesInstanceUID: null }), scan()]);
+  const legacy = g.find((x) => x.study.studyInstanceUid === null);
+  assert.ok(legacy && legacy.warnings.some((w) => /no Study UID/.test(w)));
+  const real = g.find((x) => x.study.id === 'S1');
+  assert.equal(real.study.series.length, 2);
+  assert.ok(real.warnings.some((w) => /no Series UID/.test(w)));
+  assert.ok(real.study.series.some((x) => x.seriesInstanceUid === null));
+});
+
+test('dicom: a series under two studies and a mixed-modality series are flagged inconsistent', () => {
+  const g = dicom.groupScans([scan({ studyInstanceUID: 'A', seriesInstanceUID: 'X' }), scan({ studyInstanceUID: 'B', seriesInstanceUID: 'X' }),
+    scan({ studyInstanceUID: 'C', seriesInstanceUID: 'Y', modality: 'CT' }), scan({ studyInstanceUID: 'C', seriesInstanceUID: 'Y', modality: 'MRI' })]);
+  assert.ok(g.find((x) => x.study.id === 'A').warnings.some((w) => /more than one study/.test(w)));
+  assert.ok(g.find((x) => x.study.id === 'C').warnings.some((w) => /mixes modalities/.test(w)));
+  assert.ok(dicom.studyWarnings(g.find((x) => x.study.id === 'C').study).length >= 1);
+});
+
+test('dicom: 2D-only rule: one slice or no series UID; MPR needs >= 3 slices with a UID', () => {
+  assert.match(dicom.twoDOnlyReason({ instanceCount: 1, seriesInstanceUid: 'u' }), /single slice/);
+  assert.match(dicom.twoDOnlyReason({ instanceCount: 20, seriesInstanceUid: null }), /no series UID/);
+  assert.equal(dicom.twoDOnlyReason({ instanceCount: 2, seriesInstanceUid: 'u' }), null);
+  assert.equal(dicom.mprAvailable({ instanceCount: 2, seriesInstanceUid: 'u' }), false);
+  assert.equal(dicom.mprAvailable({ instanceCount: 3, seriesInstanceUid: 'u' }), true);
+  assert.equal(dicom.mprAvailable({ instanceCount: 30, seriesInstanceUid: null }), false);
+  assert.match(dicom.previewNote({ instanceCount: 1, seriesInstanceUid: 'u' }, true), /2D-only preview/);
+  assert.match(dicom.previewNote({ instanceCount: 24, seriesInstanceUid: 'u' }, false), /needs the external viewer/);
+});
+
+test('dicom: viewer launch url carries the UIDs only when they exist', () => {
+  assert.equal(dicom.viewerLaunchUrl(null, 'S', 'R'), null);
+  assert.equal(dicom.viewerLaunchUrl('https://v.example/viewer', null, null), 'https://v.example/viewer');
+  const u = new URL(dicom.viewerLaunchUrl('https://v.example/viewer', 'S1', 'S1.2'));
+  assert.equal(u.searchParams.get('StudyInstanceUIDs'), 'S1');
+  assert.equal(u.searchParams.get('initialSeriesInstanceUID'), 'S1.2');
+  assert.equal(new URL(dicom.viewerLaunchUrl('https://v.example/viewer', 'S1', null)).searchParams.has('initialSeriesInstanceUID'), false);
+});
+
+// minimal explicit-VR little-endian DICOM header
+function dcm({ study = '1.2.3', series = '1.2.3.4', modality = 'CT', magic = true } = {}) {
+  const parts = [Buffer.alloc(128), Buffer.from(magic ? 'DICM' : 'XXXX')];
+  const el = (g, e, vr, v) => { let t = Buffer.from(v); if (t.length % 2) t = Buffer.concat([t, Buffer.from(vr === 'UI' ? '\0' : ' ')]); const h = Buffer.alloc(8); h.writeUInt16LE(g, 0); h.writeUInt16LE(e, 2); h.write(vr, 4); h.writeUInt16LE(t.length, 6); return Buffer.concat([h, t]); };
+  if (modality) parts.push(el(0x0008, 0x0060, 'CS', modality));
+  if (study) parts.push(el(0x0020, 0x000d, 'UI', study));
+  if (series) parts.push(el(0x0020, 0x000e, 'UI', series));
+  return new Uint8Array(Buffer.concat(parts));
+}
+
+test('dicom: header reader returns UIDs and maps modality exactly like the backend', () => {
+  assert.deepEqual(dicom.readDicomHeader(dcm()), { studyInstanceUid: '1.2.3', seriesInstanceUid: '1.2.3.4', modality: 'CT' });
+  assert.equal(dicom.readDicomHeader(dcm({ modality: 'MR' })).modality, 'MRI');
+  assert.equal(dicom.readDicomHeader(dcm({ modality: 'DX' })).modality, 'XRAY');
+  assert.equal(dicom.readDicomHeader(dcm({ modality: 'US' })).modality, 'ULTRASOUND');
+});
+
+test('dicom: header reader rejects with the backend messages', () => {
+  assert.equal(dicom.readDicomHeader(dcm({ magic: false })).error, 'The uploaded file is not a valid DICOM file.');
+  assert.equal(dicom.readDicomHeader(dcm({ study: '' })).error, 'Study Instance UID is missing.');
+  assert.equal(dicom.readDicomHeader(dcm({ series: '' })).error, 'Series Instance UID is missing.');
+  assert.equal(dicom.readDicomHeader(dcm({ modality: '' })).error, 'DICOM Modality is missing.');
+  assert.match(dicom.readDicomHeader(dcm({ modality: 'PT' })).error, /Unsupported modality/);
+});
+
+test('dicom: a scan row with an unrecognized modality groups safely with a warning; MG uploads are rejected', () => {
+  const g = dicom.groupScans([scan({ modality: 'MAMMOGRAPHY' })])[0];
+  assert.equal(g.study.modality, 'Unsupported');
+  assert.ok(g.warnings.some((w) => /unsupported modality/.test(w)));
+  assert.ok(!JSON.stringify(g).toLowerCase().includes('mammograph'));
+  assert.match(dicom.readDicomHeader(dcm({ modality: 'MG' })).error, /Unsupported modality/);
 });

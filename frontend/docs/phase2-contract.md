@@ -74,7 +74,7 @@ The browser filter is UX, not security: the API must answer `403`/`404` to a doc
 
 ### Imaging modalities
 
-`MRI`, `CT`, `XRay`, `Ultrasound` only. `Mammography` and `Image-guided procedures` are removed from the options, fixtures, doctor bios, the home page services and the filters; the contract test fails if either returns. Nothing persisted refers to them (the mock stores were re-keyed).
+`MRI`, `CT`, `XRay`, `Ultrasound` only. `Mammography` and `Image-guided procedures` are removed everywhere (no `MG` upload mapping either) from the options, fixtures, doctor bios, the home page services and the filters; the contract test fails if either returns. Nothing persisted refers to them (the mock stores were re-keyed).
 
 ### Who may book appointments
 
@@ -167,10 +167,49 @@ A draft report (not finalized) is never returned to a Patient; a Patient only se
 `POST /files` multipart `file, patientId, examId?, kind, description?` (PDF/PNG/JPG/WebP, max 25 MB; `400` otherwise).
 `GET /files/{id}/content` → bytes (Bearer). `DELETE /files/{id}` → 204.
 
-`GET /dicom/studies?patientId&examId` → `[ { id, patientId, examId, studyDescription, studyDateUtc, modality, series: [ { id, seriesNumber, description, modality, instanceCount } ], viewerUrl, uploadedByName, uploadedAtUtc } ]`.
-`POST /dicom/studies` multipart `files[] (.dcm, 500 MB total), patientId, examId?` → study. `GET /dicom/studies/{id}`, `DELETE /dicom/studies/{id}`.
-`GET /dicom/series/{id}/instances` → `[ { id, instanceNumber, renderedUrl } ]`; `renderedUrl` returns a PNG/JPEG of that slice (Bearer required, relative to the API base or absolute).
-`viewerUrl` is optional for the built-in viewer; **required** once the real viewer replaces it (below).
+### DICOM scans: the real backend contract (`api/radiology-scans`)
+
+Aligned to the backend branch `feat/radiology-scan-upload-and-hospital-communication` (commit `67ba22c`). **One database row is one uploaded `.dcm` file (one instance).** The backend has no study or series resource, no exam link and no delete; the frontend groups the flat rows Study → Series itself (`core/files/dicom-wire.ts`, `groupScans`).
+
+| Call | Roles | Notes |
+|---|---|---|
+| `POST /radiology-scans/upload` | Administrator, Radiologist, Staff | `multipart/form-data`: `PatientId` (Guid), `File` (one `.dcm`). `201` + `ScanResponseDto`. Frontend sends one request per file. |
+| `GET /radiology-scans/search` | Administrator, Radiologist, ReferringPhysician, Staff | query `patientId, modality, uploadedByUserId, uploadedAtFrom, uploadedAtTo, page, pageSize` (1–100). Used for study lists. |
+| `GET /radiology-scans/{id}` · `/{id}/download` | same | `download` streams `application/dicom` (no file name). |
+| `GET /radiology-scans` | Administrator, Radiologist, Staff | uses `pageNumber`/`pageSize` (not `page`); the frontend does not use it. |
+| `GET /radiology-scans/my/search` · `/my/{id}` · `/my/{id}/download` | Patient | rows of the caller's own patient record (`Patient.ApplicationUserId`). |
+
+`PagedResponse<T>`: `{ items, page, pageSize, totalCount, totalPages }`.
+
+`ScanResponseDto` (camelCase JSON; note the **`UID` suffix**, not `Uid`):
+```
+{ "id": guid, "patientId": guid, "modality": "MRI|CT|XRAY|ULTRASOUND" | null,
+  "studyInstanceUID": string | null, "seriesInstanceUID": string | null,
+  "uploadedAtUtc": iso, "uploadedByUserId": guid, "downloadUrl": "/api/radiology-scans/{id}/download" }
+```
+- New uploads always have all three of `modality`, `studyInstanceUID`, `seriesInstanceUID`: the server reads them from the DICOM header and rejects the file with `400` (`The uploaded file is not a valid DICOM file.` / `Study Instance UID is missing.` / `Series Instance UID is missing.` / `DICOM Modality is missing.` / unsupported modality). Only records stored before that rule can have nulls, so the frontend treats nulls as legacy data (warning, not a crash).
+- DICOM modality → enum: `MR→MRI, CT→CT, US→ULTRASOUND, CR/DX→XRAY`; anything else, including `MG`, is rejected. The enum travels as its name (`JsonStringEnumConverter`). The frontend shows `XRAY→XRay`, `ULTRASOUND→Ultrasound`. Any other `modality` value in a response (an old enum name, a typo) is shown as "Unsupported" without echoing it, and its series gets a warning; it is never an option (our modalities are MRI, CT, XRay, Ultrasound).
+- `downloadUrl` is relative to the host (it already starts with `/api`). Bytes need the Bearer token (blob fetch).
+
+**Frontend model (TypeScript).** `DicomStudy.studyInstanceUid` / `DicomSeries.seriesInstanceUid` (`string | null`) are mapped explicitly from `studyInstanceUID` / `seriesInstanceUID`; `id` of a study is its StudyInstanceUID and `id` of a series is its SeriesInstanceUID (an `ungrouped:` / `ungrouped-series:` id when the UID is missing).
+
+**Grouping rules (pure, tested):**
+- Rows are grouped by `studyInstanceUID`, then `seriesInstanceUID`; instance count = number of rows in the series.
+- No Study UID → one "Images without a Study UID" bucket per patient; Study UID but no Series UID → an "No series UID" series in that study. Both show a warning and are never merged into a real study.
+- A Series UID under two studies, or a series mixing modalities, is shown as an inconsistency warning.
+- **2D-only:** a series with one slice or no Series UID is a "2D-only preview" (no slider, MPR not available). MPR needs ≥ 3 slices and a Series UID; the built-in mock viewer is a slice stack only, so even then its note says MPR needs the external viewer.
+
+**UI.** After an upload the panel shows "Upload grouped into N studies, M series, K images" with one line per series (images, 2D-only) and any rejected files with the backend's message; the list header repeats the totals, each study lists its series and warnings. Both viewers have a Series selector (`#n description · modality · count images`); the external viewer passes `StudyInstanceUIDs` and `initialSeriesInstanceUID` (OHIF query names) onto `viewerUrl` only when the UIDs exist.
+
+**Gaps the frontend works around** (all in backend-requests.md): no exam link (an exam page lists the patient's studies and says so in `http` mode), no delete (Delete is hidden in `http` mode), no rendered slices (only the raw DICOM download, so `http` mode needs the external viewer), no `viewerUrl`.
+
+**Mock mode (`files: 'mock'`).** The mock reads the real header of each uploaded `.dcm` (`readDicomHeader`) and answers with the same rules and messages as the backend, groups files into studies by UID, and keeps a seeded multi-series study (Axial 24, Sagittal 8, single-slice Localizer) plus a legacy record without UIDs. Store key `his.mock.dicom.v2`.
+
+**Scoping.** All Study/Series lists, viewer launches, series loads and uploads go through `core/files/dicom-access.service.ts` (`DicomAccess`), which requires `PatientAccess.canOpen(patientId)` and, when the study hangs off an exam, that the user can read that exam (queue rule). A study or series id on its own never opens anything: a series is only loaded through its own study, which is re-checked first. This is client-side only until the backend does the same (backend-requests.md).
+
+### Retired draft (pre-audit assumption, not implemented by the backend)
+
+`/dicom/studies`, `/dicom/series/{id}/instances` and `renderedUrl` were the earlier assumption. They are no longer called in `http` mode; `FilesService.instances()` is kept as the seam the built-in viewer uses, and `renderedUrl` is only produced by the mock.
 
 ### DICOM viewer replacement points
 
@@ -182,10 +221,10 @@ The panel never names a viewer; it renders `<app-study-viewer>`, which asks the 
 | `http` (production) | `features/files/viewers/external/` | the real viewer, embedded from `study.viewerUrl` in an iframe, plus "Open in new tab" |
 | `off` | none | the "View" button is hidden |
 
-To integrate the real viewer: (1) backend returns `viewerUrl` on each study; (2) set `modes.dicomViewer: 'http'`; (3) delete `features/files/viewers/mock/`, the `'mock'` branch of `dicomViewerProvider()` in `core/providers.ts`, and the `MockFilesService` synthetic frames when `files` goes `http`. Nothing else references the mock viewer.
+To integrate the real viewer: (1) backend returns a `viewerUrl` (today the scan DTO has none, see backend-requests.md); (2) set `modes.dicomViewer: 'http'`; (3) delete `features/files/viewers/mock/`, the `'mock'` branch of `dicomViewerProvider()` in `core/providers.ts`, and the `MockFilesService` synthetic frames when `files` goes `http`. Nothing else references the mock viewer.
 A replacement viewer component must be standalone, take one required input `study: DicomStudy`, and size itself with `var(--preview-h)` so the full-screen modal enlarges it.
 Constraints on `viewerUrl`: embeddable (no `X-Frame-Options: DENY`; `Content-Security-Policy: frame-ancestors` allows the app origin), usable without a Bearer header (short-lived signed link, scoped to that study), and HTTPS in production. A viewer that cannot be framed still works through "Open in new tab".
-`modes.dicomViewer = 'mock'` with `files: 'http'` is valid and shows real slices from `renderedUrl` in the built-in viewer: a fallback if the backend delivers slices before a viewer.
+`modes.dicomViewer = 'mock'` with `files: 'http'` shows no real pixels: the backend only serves raw DICOM, which the built-in viewer cannot decode. Use `'http'` (external viewer) with real files.
 Access: same rule as the owning patient/exam. A Patient reads their own files only.
 
 ## Dashboard (M4, Administrator)
