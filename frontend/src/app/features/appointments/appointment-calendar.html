@@ -1,0 +1,56 @@
+<div class="page-head">
+  <div class="title">
+    <h1>Calendar</h1>
+    <span class="count">{{ items().length }} {{ items().length === 1 ? 'Appointment' : 'Appointments' }}</span>
+  </div>
+  <a routerLink="/appointments" class="btn btn-light">List view</a>
+</div>
+
+<div class="toolbar">
+  <button type="button" class="btn btn-light btn-small" (click)="shift(-1)" aria-label="Previous week">‹</button>
+  <button type="button" class="btn btn-light btn-small" (click)="thisWeek()">Today</button>
+  <button type="button" class="btn btn-light btn-small" (click)="shift(1)" aria-label="Next week">›</button>
+  <strong class="range"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>{{ rangeLabel() }}</strong>
+  <span class="spacer"></span>
+  @if (!scope.locked) {
+    <select name="doctor" (change)="setDoctor($event)" aria-label="Doctor">
+      <option value="">All doctors</option>
+      @for (g of doctorGroups(); track g.kind) {
+        <optgroup [label]="g.label">
+          @for (d of g.items; track d.id) { <option [value]="d.id">{{ d.fullName }}</option> }
+        </optgroup>
+      }
+    </select>
+  }
+  @if (auth.can('appointments.book')) { <a routerLink="/appointments/new" class="btn"><span aria-hidden="true">+</span> New Appointment</a> }
+</div>
+
+@if (scope.unlinked) { <div class="error-banner" role="alert">Your account is not linked to a profile yet, so no appointments can be shown. Ask an administrator to link it.</div> }
+@if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+@if (loading()) { <p class="muted">Loading…</p> }
+
+<div class="scroller">
+  <div class="tgrid" [style.--rows]="grid().rows.length">
+    <div class="corner"></div>
+    @for (d of grid().days; track d.key) {
+      <div class="colhead" [class.today]="d.today">{{ d.weekday }} {{ d.date }} @if (d.today) { <span class="tag">Today</span> }</div>
+    }
+    <div class="gutter" [style.height.px]="grid().height">
+      @for (r of grid().rows; track $index) { <span [style.top.px]="$index * 60 + 30">{{ r }}</span> }
+    </div>
+    @for (d of grid().days; track d.key) {
+      <div class="col" [class.today]="d.today" [style.height.px]="grid().height" [attr.aria-label]="d.weekday + ' ' + d.date">
+        @if (!d.events.length) { <p class="none">No appointments</p> }
+        @for (e of d.events; track e.a.id) {
+          <a class="evt" [routerLink]="['/appointments', e.a.id]" [attr.data-status]="e.a.status"
+             [style.top.px]="e.top" [style.height.px]="e.height" [style.left.%]="e.left" [style.width.%]="e.width">
+            <span class="who">{{ e.a.patientName }}</span>
+            <span class="doc">{{ e.a.doctorName }}</span>
+            <span class="l3"><span class="time">{{ e.range }}</span><span class="status"><i aria-hidden="true">{{ statusIcon(e.a.status) }}</i>{{ statusLabel(e.a.status) }}</span></span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</div>
+<p class="hint">Times are in Cairo time. Clinic days are Sunday to Thursday.</p>

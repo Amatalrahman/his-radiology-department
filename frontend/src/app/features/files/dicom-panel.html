@@ -1,0 +1,64 @@
+<section class="card">
+  <div class="card-head"><h2>Imaging (DICOM)</h2></div>
+
+  @if (canUpload()) {
+    <div class="upload">
+      <label class="field grow"><span>DICOM files (.dcm, up to 500 MB)</span>
+        <input name="photo" #dcm type="file" accept=".dcm,.dicom" multiple (change)="onPick($event)" /></label>
+      <button type="button" class="btn" [disabled]="uploading() || !picked().length" (click)="upload(dcm)">
+        {{ uploading() ? 'Uploading…' : picked().length ? 'Upload ' + picked().length + ' file(s)' : 'Upload' }}</button>
+    </div>
+    @if (pickError()) { <div class="error-banner" role="alert">{{ pickError() }}</div> }
+  }
+
+  @if (uploadSummary(); as u) {
+    <div class="info-banner" role="status" data-testid="upload-summary">
+      <strong>Upload grouped into {{ u.studies }} {{ u.studies === 1 ? 'study' : 'studies' }}, {{ u.series }} series, {{ u.instances }} {{ u.instances === 1 ? 'image' : 'images' }}.</strong>
+      @for (x of u.perSeries; track x.seriesId) { <div class="small">{{ x.label }}: {{ x.instances }} {{ x.instances === 1 ? 'image' : 'images' }}@if (x.twoDOnly) { · 2D-only }</div> }
+      @for (f of lastUpload()!.failed; track f.name) { <div class="small danger-text">{{ f.name }}: {{ f.message }}</div> }
+    </div>
+  }
+
+  @if (patientLevelOnly()) {
+    <p class="muted small">Imaging is linked to the patient, not to a single exam, so every study of this patient is listed here.</p>
+  }
+
+  @if (loading()) { <p class="muted">Loading…</p> }
+  @else if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @else if (studies().length === 0) { <p class="muted">No imaging studies yet.</p> }
+  @else {
+    <p class="muted small" data-testid="grouping-summary">{{ summary().studies }} {{ summary().studies === 1 ? 'study' : 'studies' }} · {{ summary().series }} series · {{ summary().instances }} images</p>
+    <ul class="file-list">
+      @for (s of studies(); track s.id) {
+        <li>
+          <div class="meta">
+            <strong>{{ s.studyDescription }}</strong>
+            <span class="muted small">{{ s.modality }} · {{ s.series.length }} series · {{ total(s) }} images · {{ s.uploadedByName }} · {{ s.uploadedAtUtc | cairoDate: 'datetime' }}</span>
+            @for (x of s.series; track x.id) { <span class="muted small series-line">{{ label(x) }}</span> }
+            @for (w of warningsOf(s); track w) { <span class="small danger-text" role="alert">⚠ {{ w }}</span> }
+          </div>
+          <div class="actions-row">
+            @if (hasViewer) { <button type="button" class="btn btn-light btn-small" (click)="open(s)">View</button> }
+            @if (canDelete()) { <button type="button" class="btn btn-light btn-small danger-text" (click)="toDelete.set(s)">Delete</button> }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (viewing(); as s) {
+  <app-modal title="Imaging study" [wide]="true" [expandable]="true" (closed)="viewing.set(null)">
+    <app-study-viewer [study]="s" />
+  </app-modal>
+}
+
+@if (toDelete(); as s) {
+  <app-modal title="Delete this study?" (closed)="toDelete.set(null)">
+    <p>"{{ s.studyDescription }}" and all of its images will be permanently deleted.</p>
+    <div class="form-footer">
+      <button type="button" class="btn btn-light" (click)="toDelete.set(null)">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="remove()">Delete</button>
+    </div>
+  </app-modal>
+}

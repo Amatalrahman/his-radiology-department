@@ -55,11 +55,15 @@ export interface PagedResult<T> {
   totalPages: number;
 }
 
+export type PatientSort = 'newest' | 'oldest' | 'name';
+
 export interface PatientQuery {
   page: number;
   pageSize: number;
-  /** Matches full name or phone. */
+  /** Matches full name or phone (case-insensitive). */
   search?: string;
+  /** Server-side order; default newest first. */
+  sort?: PatientSort;
 }
 
 export interface PatientInput {
@@ -86,6 +90,12 @@ export interface Doctor {
    * (omitted for everyone else); null when the doctor has no linked account.
    */
   role?: Role | null;
+  /**
+   * Public classification: Radiologist = imaging specialist, ReferringPhysician = any non-radiology specialty that
+   * refers patients for imaging. Unlike `role` this is returned to every signed-in caller (and the public list),
+   * so directories and pickers can group correctly. Older backends omit it; the UI then falls back to the specialty.
+   */
+  kind?: 'Radiologist' | 'ReferringPhysician' | null;
 }
 
 export interface DoctorInput {

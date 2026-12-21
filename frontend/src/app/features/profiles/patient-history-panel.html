@@ -1,0 +1,59 @@
+<section class="card">
+  <div class="card-head">
+    <h2>Medical history</h2>
+    @if (canManage()) { <button type="button" class="btn btn-light btn-small" (click)="openNew()">Add entry</button> }
+  </div>
+
+  @if (loading()) { <p class="muted">Loading…</p> }
+  @else if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @else if (entries().length === 0) { <p class="muted">No history recorded yet.</p> }
+  @else {
+    <ol class="timeline">
+      @for (e of entries(); track e.id) {
+        <li>
+          <div class="when">{{ e.date | cairoDate: 'date' }} · {{ e.type }}</div>
+          <strong>{{ e.title }}</strong>
+          @if (e.details) { <p class="details">{{ e.details }}</p> }
+          <div class="muted small">{{ e.authorName }}</div>
+          @if (canManage()) {
+            <div class="actions-row">
+              <button type="button" class="link-btn" (click)="openEdit(e)">Edit</button>
+              <button type="button" class="link-btn danger" (click)="confirmDelete.set(e)">Delete</button>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>
+
+@if (editing(); as target) {
+  <app-modal [title]="target === 'new' ? 'Add history entry' : 'Edit history entry'" (closed)="editing.set(null)">
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="stack">
+      @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
+      <div class="field-inline">
+        <label class="field"><span>Date *</span><input name="date" type="date" formControlName="date" [max]="today" />
+          @if (err('date'); as e) { <small class="error">{{ e }}</small> }</label>
+        <label class="field"><span>Type *</span>
+          <select name="type" formControlName="type">@for (t of types; track t) { <option [value]="t">{{ t }}</option> }</select></label>
+      </div>
+      <label class="field"><span>Title *</span><input name="title" type="text" formControlName="title" maxlength="200" />
+        @if (err('title'); as e) { <small class="error">{{ e }}</small> }</label>
+      <label class="field"><span>Details</span><textarea name="details" formControlName="details" rows="4" maxlength="4000"></textarea></label>
+      <div class="form-footer">
+        <button type="button" class="btn btn-light" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (confirmDelete(); as e) {
+  <app-modal title="Delete this entry?" (closed)="confirmDelete.set(null)">
+    <p>"{{ e.title }}" will be permanently removed from the history.</p>
+    <div class="form-footer">
+      <button type="button" class="btn btn-light" (click)="confirmDelete.set(null)">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="remove()">Delete</button>
+    </div>
+  </app-modal>
+}

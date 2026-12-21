@@ -1,11 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { errorMessage } from '../../../core/http-errors';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { DoctorsService } from '../../../core/doctors/doctors.service';
+import { DOCTOR_KIND_HINT, DOCTOR_KIND_LABEL, DOCTOR_KIND_PLURAL, DoctorKind, doctorKind } from '../../../core/doctors/doctor-kind';
 import { Doctor } from '../../../core/models';
 import { NoticeService } from '../../../core/notice.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
+
+const initialTab = (v: string | null): DoctorKind => (v === 'Radiologist' ? 'Radiologist' : 'ReferringPhysician');
 
 @Component({
   selector: 'app-doctor-list',
@@ -22,20 +26,34 @@ export class DoctorList {
   protected readonly failed = signal(false);
   protected readonly search = signal('');
   protected readonly specialty = signal('');
+  /** Referring physicians and radiologists are two separate directories (tabs), not one mixed list. */
+  protected readonly tab = signal<DoctorKind>(initialTab(inject(ActivatedRoute).snapshot.queryParamMap.get('tab')));
+  protected readonly kinds: readonly DoctorKind[] = ['ReferringPhysician', 'Radiologist'];
+  protected readonly kindHint = DOCTOR_KIND_HINT;
+  protected readonly kindLabel = DOCTOR_KIND_LABEL;
+  protected readonly kindPlural = DOCTOR_KIND_PLURAL;
+  protected readonly kindOf = doctorKind;
   protected readonly toDelete = signal<Doctor | null>(null);
   protected readonly deleting = signal(false);
   protected readonly actionError = signal<string | null>(null);
 
   protected readonly loading = computed(() => this.doctors() === null && !this.failed());
   protected readonly specialties = computed(() =>
-    [...new Set((this.doctors() ?? []).map((d) => d.specialty))].sort(),
+    [...new Set((this.doctors() ?? []).filter((d) => doctorKind(d) === this.tab()).map((d) => d.specialty))].sort(),
   );
   protected readonly filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
     const sp = this.specialty();
+    const k = this.tab();
     return (this.doctors() ?? []).filter(
-      (d) => (!sp || d.specialty === sp) && (!term || d.fullName.toLowerCase().includes(term)),
+      (d) => doctorKind(d) === k && (!sp || d.specialty === sp) && (!term || d.fullName.toLowerCase().includes(term)),
     );
+  });
+  /** Tab badges count the whole directory of that kind, not the filtered view. */
+  protected readonly counts = computed(() => {
+    const c: Record<DoctorKind, number> = { Radiologist: 0, ReferringPhysician: 0 };
+    for (const d of this.doctors() ?? []) c[doctorKind(d)]++;
+    return c;
   });
 
   constructor() {
@@ -51,6 +69,11 @@ export class DoctorList {
 
   protected onSearch(ev: Event) {
     this.search.set((ev.target as HTMLInputElement).value);
+  }
+
+  protected selectTab(k: DoctorKind) {
+    this.tab.set(k);
+    this.specialty.set(''); // a specialty from the other tab would match nobody
   }
 
   protected onSpecialty(ev: Event) {
@@ -82,7 +105,7 @@ export class DoctorList {
         this.toDelete.set(null);
         // 401 / 403 are already handled globally (sign-out / toast)
         if (err?.status !== 401 && err?.status !== 403) {
-          this.actionError.set(err?.error?.title ?? 'Could not delete the doctor.');
+          this.actionError.set(errorMessage(err, 'Could not delete the doctor.'));
         }
       },
     });

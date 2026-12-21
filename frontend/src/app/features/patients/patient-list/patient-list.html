@@ -7,8 +7,18 @@
   }
 </div>
 
-<input type="search" class="search" placeholder="Search by name or phone" aria-label="Search patients"
-       [formControl]="searchCtrl" />
+<div class="toolbar">
+  <input name="search-patients" type="search" class="search" placeholder="Search by name or phone" aria-label="Search patients"
+         [formControl]="searchCtrl" />
+  <label class="sort">
+    <span class="muted">Sort</span>
+    <select name="sort-patients" [formControl]="sortCtrl" aria-label="Sort patients">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </label>
+</div>
 
 @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
 

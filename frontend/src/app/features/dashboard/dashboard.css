@@ -1,0 +1,18 @@
+.range { display: flex; align-items: center; gap: var(--s-2); font-size: 0.875rem; color: var(--muted); }
+.range select { padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--glass-strong); color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+.tile {
+  --c: var(--navy); position: relative; display: grid; gap: 2px; padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 6px); overflow: hidden;
+  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--r-lg); color: var(--ink-2); text-decoration: none; font-size: 0.875rem;
+  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+.tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.tile:nth-child(2) { --c: var(--cyan); }
+.tile:nth-child(3) { --c: var(--green); }
+.tile:nth-child(4) { --c: var(--orange); }
+.tile:nth-child(5) { --c: var(--red); }
+a.tile:hover { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--c); }
+.n { font: 700 2rem/1.1 var(--font-display); color: var(--navy); font-variant-numeric: tabular-nums; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.charts h2 { margin: 0 0 var(--s-2); font-size: 1rem; }
+@media (max-width: 800px) { .charts { grid-template-columns: 1fr; } }

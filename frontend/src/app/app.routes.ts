@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { features } from './core/features';
 import { featureGuard } from './core/feature.guard';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { capabilityGuard, inboxReadersToInboxGuard } from './core/auth/capability.guard';
 import { roleGuard } from './core/auth/role.guard';
 import { DOCTOR_WRITE_ROLES, PATIENT_VIEW_ROLES } from './core/roles';
 import { MainLayout } from './layout/main-layout/main-layout';
@@ -47,7 +48,7 @@ export const routes: Routes = [
       },
       {
         path: 'contact',
-        canActivate: [featureGuard(features.inquiries)],
+        canActivate: [featureGuard(features.inquiries), inboxReadersToInboxGuard],
         title: 'Contact us',
         loadComponent: () => import('./features/contact/contact').then((m) => m.Contact),
       },
@@ -77,6 +78,57 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles: PATIENT_VIEW_ROLES },
         loadChildren: () => import('./features/patients/patients.routes').then((m) => m.PATIENT_ROUTES),
+      },
+
+      // ---- appointments (static segments before ':id') ----
+      {
+        path: 'appointments',
+        title: 'Appointments',
+        canActivate: [featureGuard(features.appointments), capabilityGuard('appointments.view')],
+        children: [
+          { path: '', loadComponent: () => import('./features/appointments/appointment-list').then((m) => m.AppointmentList) },
+          { path: 'calendar', title: 'Calendar', loadComponent: () => import('./features/appointments/appointment-calendar').then((m) => m.AppointmentCalendar) },
+          {
+            path: 'new', title: 'Book appointment', canActivate: [capabilityGuard('appointments.book')],
+            loadComponent: () => import('./features/appointments/appointment-book').then((m) => m.AppointmentBook),
+          },
+          { path: ':id', title: 'Appointment', loadComponent: () => import('./features/appointments/appointment-detail').then((m) => m.AppointmentDetail) },
+        ],
+      },
+
+      // ---- imaging exams ----
+      {
+        path: 'exams',
+        title: 'Imaging exams',
+        canActivate: [featureGuard(features.exams), capabilityGuard('exams.view')],
+        children: [
+          { path: '', loadComponent: () => import('./features/exams/exam-list').then((m) => m.ExamList) },
+          {
+            path: 'new', title: 'Request exam', canActivate: [capabilityGuard('exams.request')],
+            loadComponent: () => import('./features/exams/exam-request').then((m) => m.ExamRequest),
+          },
+          { path: ':id', title: 'Exam', loadComponent: () => import('./features/exams/exam-detail').then((m) => m.ExamDetail) },
+        ],
+      },
+      {
+        path: 'dashboard',
+        title: 'Dashboard',
+        canActivate: [featureGuard(features.dashboard), capabilityGuard('dashboard.view')],
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+
+      // ---- administration ----
+      {
+        path: 'admin/inquiries',
+        title: 'Inquiries',
+        canActivate: [featureGuard(features.inquiries), capabilityGuard('inquiries.manage')],
+        loadComponent: () => import('./features/inquiries/inquiry-inbox').then((m) => m.InquiryInbox),
+      },
+      {
+        path: 'admin/users',
+        title: 'User accounts',
+        canActivate: [featureGuard(features.users), capabilityGuard('users.manage')],
+        loadComponent: () => import('./features/users/user-list').then((m) => m.UserList),
       },
 
       // ---- errors ----

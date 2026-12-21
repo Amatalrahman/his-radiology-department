@@ -15,34 +15,63 @@
     </section>
 
     @if (isPatient()) {
+      @if (record(); as p) {
+        <app-patient-contact-card [record]="p" (saved)="record.set($event)" />
+      } @else {
+        <section class="card">
+          <h2>Patient record</h2>
+          @if (recordError()) {
+            <div class="error-banner">{{ recordError() }}</div>
+          } @else if (u.patientId) {
+            <p class="muted">Loading…</p>
+          } @else {
+            <p class="muted">Your account is not linked to a patient record yet.</p>
+          }
+        </section>
+      }
+    }
+
+    @if (isPatient() && u.patientId; as pid) {
+      @if (features.profiles) { <app-patient-profile-panel [patientId]="pid" /><app-patient-history-panel [patientId]="pid" /> }
+      @if (features.exams) { <app-patient-imaging-history [patientId]="pid" /> }
+      @if (features.appointments) { <app-patient-visits [patientId]="pid" /> }
+      @if (features.appointments) { <app-patient-appointments-panel [patientId]="pid" /> }
+      @if (features.exams) { <app-patient-exams-panel [patientId]="pid" /> }
+      @if (features.files) { <app-files-panel [patientId]="pid" /> }
+    }
+
+    @if (isDoctor() && features.appointments && auth.can('appointments.view')) {
       <section class="card">
-        <h2>Patient record</h2>
-        @if (!mockPatientRecords) {
-          <p class="muted">Patient self-service records are not available in the connected backend yet.</p>
-        } @else if (record(); as p) {
-          <dl class="dl">
-            <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'mediumDate' }}</dd>
-            <dt>Gender</dt><dd>{{ p.gender }}</dd>
-            <dt>Phone</dt><dd>{{ p.phone }}</dd>
-            <dt>Email</dt><dd>{{ p.email || '—' }}</dd>
-            <dt>Address</dt><dd>{{ p.address || '—' }}</dd>
-          </dl>
-        } @else if (recordError()) {
-          <div class="error-banner">{{ recordError() }}</div>
-        } @else if (u.patientId) {
-          <p class="muted">Loading…</p>
-        } @else {
-          <p class="muted">Your account is not linked to a patient record yet.</p>
-        }
+        <h2>My appointments</h2>
+        @if (scope.unlinked) {
+          <p class="muted">Your account is not linked to a doctor profile yet, so no appointments can be shown. Ask an administrator to link it.</p>
+        } @else if (myAppointments(); as rows) {
+          @if (rows.length) {
+            <div class="table-wrap"><table>
+              <thead><tr><th>When (Cairo)</th><th>Patient</th><th>Reason</th><th>Status</th><th class="actions"></th></tr></thead>
+              <tbody>
+                @for (a of rows; track a.id) {
+                  <tr>
+                    <td>{{ a.startUtc | cairoDate: 'datetime' }}</td><td>{{ a.patientName }}</td><td>{{ a.reason }}</td>
+                    <td><app-status-badge [value]="a.status" /></td>
+                    <td class="actions"><a [routerLink]="['/appointments', a.id]" class="btn btn-light btn-small">Open</a></td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+          } @else { <p class="muted">No upcoming appointments.</p> }
+        } @else { <p class="muted">Loading…</p> }
       </section>
     }
 
     <section class="card">
-      <h2>Coming soon</h2>
-      <p class="muted">Appointments and imaging reports will appear here in a later phase.</p>
-      @if (auth.canViewPatients()) {
-        <a routerLink="/patients" class="btn btn-light">Go to patients</a>
-      }
+      <h2>Quick links</h2>
+      <div class="actions-row">
+        @if (auth.canViewPatients()) { <a routerLink="/patients" class="btn btn-light">Patients</a> }
+        @if (features.appointments && auth.can('appointments.view')) { <a routerLink="/appointments" class="btn btn-light">Appointments</a> }
+        @if (features.appointments && auth.can('appointments.book')) { <a routerLink="/appointments/new" class="btn">Book appointment</a> }
+        @if (features.exams && auth.can('exams.view')) { <a routerLink="/exams" class="btn btn-light">Imaging exams</a> }
+      </div>
     </section>
   </div>
 }

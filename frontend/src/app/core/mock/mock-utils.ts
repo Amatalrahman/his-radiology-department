@@ -93,3 +93,22 @@ export const fakePhoto = (color: string) =>
 /** Deterministic Guid-shaped id for seed data (real ids are Guids from the backend). */
 export const seedGuid = (group: string, n: number) =>
   `${group.padEnd(8, '0').slice(0, 8)}-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+/**
+ * Mock stand-in for foreign keys: modules register a check ("does this patient still have
+ * appointments / exams?") so deleting a linked patient returns 409 in mock mode, like the real API.
+ */
+const linkChecks: ((patientId: string) => string | null)[] = [];
+export const mockLinks = {
+  register(check: (patientId: string) => string | null) {
+    linkChecks.push(check);
+  },
+  /** First blocking reason (e.g. "2 appointments"), or null if the patient can be deleted. */
+  blocking(patientId: string): string | null {
+    for (const check of linkChecks) {
+      const r = check(patientId);
+      if (r) return r;
+    }
+    return null;
+  },
+};

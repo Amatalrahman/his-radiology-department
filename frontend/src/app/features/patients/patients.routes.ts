@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { patientAccessGuard } from '../../core/auth/capability.guard';
 import { roleGuard } from '../../core/auth/role.guard';
 import { PATIENT_VIEW_ROLES, PATIENT_WRITE_ROLES } from '../../core/roles';
 
@@ -32,7 +33,7 @@ export const PATIENT_ROUTES: Routes = [
   {
     path: ':id',
     title: 'Patient',
-    canActivate: [roleGuard],
+    canActivate: [roleGuard, patientAccessGuard],
     data: view,
     loadComponent: () => import('./patient-detail/patient-detail').then((m) => m.PatientDetail),
   },

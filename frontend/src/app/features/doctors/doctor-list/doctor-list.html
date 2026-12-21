@@ -5,10 +5,19 @@
   }
 </div>
 
+<div class="tabs" role="tablist" aria-label="Doctor directory">
+  @for (k of kinds; track k) {
+    <button type="button" role="tab" [class.active]="tab() === k" [attr.aria-selected]="tab() === k" [attr.data-tab]="k" (click)="selectTab(k)">
+      {{ kindPlural[k] }} ({{ counts()[k] }})
+    </button>
+  }
+</div>
+<p class="muted tab-hint">{{ kindHint[tab()] }}</p>
+
 <div class="filters">
-  <input type="search" placeholder="Search by name" aria-label="Search doctors by name"
+  <input name="search-doctors-by-name" type="search" placeholder="Search by name" aria-label="Search doctors by name"
          [value]="search()" (input)="onSearch($event)" />
-  <select aria-label="Filter by specialty" [value]="specialty()" (change)="onSpecialty($event)">
+  <select name="filter-by-specialty" aria-label="Filter by specialty" [value]="specialty()" (change)="onSpecialty($event)">
     <option value="">All specialties</option>
     @for (s of specialties(); track s) { <option [value]="s">{{ s }}</option> }
   </select>
@@ -21,7 +30,7 @@
 } @else if (loading()) {
   <p class="muted">Loading…</p>
 } @else {
-  <div class="grid-cards">
+  <div class="grid-cards" role="tabpanel" [attr.data-kind]="tab()">
     @for (d of filtered(); track d.id) {
       <article class="card doctor">
         <app-patient-avatar [name]="d.fullName" [photoUrl]="d.photoUrl" [size]="72" />
@@ -40,7 +49,7 @@
         </div>
       </article>
     } @empty {
-      <p class="muted">No doctors match your search.</p>
+      <p class="muted">No {{ kindPlural[tab()].toLowerCase() }} match your search.</p>
     }
   </div>
 }

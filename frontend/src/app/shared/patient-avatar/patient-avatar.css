@@ -3,5 +3,5 @@ img, .initials { border-radius: 50%; }
 img { object-fit: cover; }
 .initials {
   display: grid; place-items: center; line-height: 1;
-  background: #d6e8f0; color: var(--primary); font-weight: 600; font-size: 0.85rem;
+  background: linear-gradient(135deg, #cfe7f7, #c9f5ee); color: var(--navy); font-family: var(--font-display); font-weight: 700; box-shadow: 0 0 0 2px rgba(255,255,255,.85); font-size: 0.85rem;
 }

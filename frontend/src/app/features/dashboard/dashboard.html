@@ -1,0 +1,31 @@
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <label class="range">Period
+    <select name="period" [formControl]="window" aria-label="Period">
+      <option value="all">All time</option>
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">Last 12 months</option>
+    </select>
+  </label>
+</div>
+
+@if (error()) { <div class="error-banner" role="alert">{{ error() }} <button type="button" class="link-btn" (click)="load()">Retry</button></div> }
+
+@if (stats(); as s) {
+  <div class="tiles">
+    <a class="tile" routerLink="/patients"><span class="n">{{ s.totals.patients }}</span><span>Patients</span></a>
+    <div class="tile"><span class="n">{{ s.totals.doctors }}</span><span>Doctors</span></div>
+    <a class="tile" routerLink="/appointments"><span class="n">{{ s.totals.appointmentsToday }}</span><span>Appointments today</span></a>
+    <a class="tile" routerLink="/exams"><span class="n">{{ s.totals.pendingExams }}</span><span>Exams in progress</span></a>
+    <a class="tile" routerLink="/admin/inquiries"><span class="n">{{ s.totals.openInquiries }}</span><span>Open inquiries</span></a>
+  </div>
+
+  <div class="charts">
+    <section class="card"><h2>Completed visits per month</h2><app-bar-chart [bars]="visits()" title="Completed visits per month" /></section>
+    <section class="card"><h2>Appointments by status</h2><app-bar-chart [bars]="apptStatus()" title="Appointments by status" /></section>
+    <section class="card"><h2>Exams by stage</h2><app-bar-chart [bars]="examStatus()" title="Exams by workflow stage" /></section>
+    <section class="card"><h2>Exams by modality</h2><app-bar-chart [bars]="modality()" title="Exams by modality" /></section>
+  </div>
+  <p class="hint">Updated {{ s.generatedAtUtc | cairoDate: 'datetime' }} (Cairo time). Months are Cairo calendar months.</p>
+} @else if (loading()) { <p class="muted">Loading…</p> }

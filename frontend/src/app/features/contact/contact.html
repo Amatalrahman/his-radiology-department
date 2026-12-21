@@ -19,31 +19,31 @@
     <div class="form-grid">
       <label class="field">
         <span>Full name *</span>
-        <input type="text" formControlName="fullName" autocomplete="name" />
+        <input name="fullName" type="text" formControlName="fullName" autocomplete="name" />
         @if (fieldError('fullName'); as e) { <small class="error">{{ e }}</small> }
       </label>
 
       <label class="field">
         <span>Email *</span>
-        <input type="email" formControlName="email" autocomplete="email" />
+        <input name="email" type="email" formControlName="email" autocomplete="email" />
         @if (fieldError('email'); as e) { <small class="error">{{ e }}</small> }
       </label>
 
       <label class="field">
         <span>Phone</span>
-        <input type="tel" formControlName="phone" autocomplete="tel" />
+        <input name="phone" type="tel" formControlName="phone" autocomplete="tel" />
         @if (fieldError('phone'); as e) { <small class="error">{{ e }}</small> }
       </label>
 
       <label class="field">
         <span>Subject *</span>
-        <input type="text" formControlName="subject" />
+        <input name="subject" type="text" formControlName="subject" />
         @if (fieldError('subject'); as e) { <small class="error">{{ e }}</small> }
       </label>
 
       <label class="field span-2">
         <span>Message *</span>
-        <textarea formControlName="message" rows="6"></textarea>
+        <textarea name="message" formControlName="message" rows="6"></textarea>
         @if (fieldError('message'); as e) { <small class="error">{{ e }}</small> }
       </label>
     </div>

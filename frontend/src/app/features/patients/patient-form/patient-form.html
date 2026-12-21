@@ -7,7 +7,7 @@
     <div class="photo-actions">
       <label class="btn btn-light btn-small">
         Choose photo
-        <input type="file" accept="image/jpeg,image/png" hidden (change)="onFile($event)" />
+        <input name="photo" type="file" accept="image/jpeg,image/png" hidden (change)="onFile($event)" />
       </label>
       @if (canClearPhoto()) {
         <button type="button" class="btn btn-light btn-small" (click)="clearPhoto()">{{ features.photoRemoval ? 'Remove' : 'Undo selection' }}</button>
@@ -24,19 +24,19 @@
   <div class="form-grid">
     <label class="field span-2">
       <span>Full name *</span>
-      <input type="text" formControlName="fullName" autocomplete="off" />
+      <input name="fullName" type="text" formControlName="fullName" autocomplete="off" />
       @if (error('fullName'); as e) { <small class="error">{{ e }}</small> }
     </label>
 
     <label class="field">
       <span>Date of birth *</span>
-      <input type="date" formControlName="dateOfBirth" [max]="today" min="1900-01-01" />
+      <input name="dateOfBirth" type="date" formControlName="dateOfBirth" [max]="today" min="1900-01-01" />
       @if (error('dateOfBirth'); as e) { <small class="error">{{ e }}</small> }
     </label>
 
     <label class="field">
       <span>Gender *</span>
-      <select formControlName="gender">
+      <select name="gender" formControlName="gender">
         <option value="" disabled>Select…</option>
         @for (g of genders; track g) { <option [value]="g">{{ g }}</option> }
       </select>
@@ -45,19 +45,19 @@
 
     <label class="field span-2">
       <span>Phone *</span>
-      <input type="tel" maxlength="20" formControlName="phone" placeholder="+971 50 123 4567" />
+      <input name="phone" type="tel" maxlength="20" formControlName="phone" placeholder="+971 50 123 4567" />
       @if (error('phone'); as e) { <small class="error">{{ e }}</small> }
     </label>
 
     <label class="field span-2">
       <span>Email</span>
-      <input type="email" formControlName="email" />
+      <input name="email" type="email" formControlName="email" />
       @if (error('email'); as e) { <small class="error">{{ e }}</small> }
     </label>
 
     <label class="field span-2">
       <span>Address</span>
-      <input type="text" formControlName="address" />
+      <input name="address" type="text" formControlName="address" />
       @if (error('address'); as e) { <small class="error">{{ e }}</small> }
     </label>
   </div>

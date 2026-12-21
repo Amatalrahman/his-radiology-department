@@ -1,13 +1,29 @@
 import type { AppEnvironment } from './environment.model';
 
-/** Production build: always the real backend. Swapped in by angular.json fileReplacements. */
+/**
+ * Production build: zero mocks. Every module talks to the real API. Set a module to 'off'
+ * only if its backend is not deployed (its routes and nav entries then disappear).
+ */
 export const environment: AppEnvironment = {
   production: true,
   apiBaseUrl: '/api',
-  mocks: {
-    auth: false,
-    patients: false,
-    doctors: false,
-    inquiries: false,
+  modes: {
+    auth: 'http',
+    registration: 'http',
+    patients: 'http',
+    doctors: 'http',
+    inquiries: 'http',
+    users: 'http',
+    profiles: 'http',
+    appointments: 'http',
+    exams: 'http',
+    files: 'http',
+    dashboard: 'http',
+    dicomViewer: 'http',
+  },
+  /** Temporary integration switches (see DevBypass). */
+  devBypass: {
+    // Must stay false (checked at startup).
+    unscopedPatientAccess: false,
   },
 };

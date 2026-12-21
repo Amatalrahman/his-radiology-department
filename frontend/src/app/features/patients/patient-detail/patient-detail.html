@@ -22,14 +22,33 @@
         }
       </div>
       <dl class="dl">
-        <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'mediumDate' }}</dd>
+        <dt>Date of birth</dt><dd>{{ p.dateOfBirth | cairoDate: 'date' }}</dd>
         <dt>Gender</dt><dd>{{ p.gender }}</dd>
         <dt>Phone</dt><dd>{{ p.phone }}</dd>
         <dt>Email</dt><dd>{{ p.email || '—' }}</dd>
         <dt>Address</dt><dd>{{ p.address || '—' }}</dd>
-        @if (p.createdAt) { <dt>Registered</dt><dd>{{ p.createdAt | date: 'medium' }}</dd> }
-        @if (p.updatedAt) { <dt>Last updated</dt><dd>{{ p.updatedAt | date: 'medium' }}</dd> }
+        @if (p.createdAt) { <dt>Registered</dt><dd>{{ p.createdAt | cairoDate: 'datetime' }}</dd> }
+        @if (p.updatedAt) { <dt>Last updated</dt><dd>{{ p.updatedAt | cairoDate: 'datetime' }}</dd> }
       </dl>
     </div>
   </article>
+
+  @if (tabs().length > 1) {
+    <div class="tabs" role="tablist" aria-label="Patient sections">
+      @for (t of tabs(); track t.id) {
+        <button type="button" role="tab" [class.active]="tab() === t.id" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">{{ t.label }}</button>
+      }
+    </div>
+    <div class="stack" role="tabpanel">
+      @switch (tab()) {
+        @case ('history') { <app-patient-profile-panel [patientId]="p.id" /><app-patient-history-panel [patientId]="p.id" />
+          @if (showImaging()) { <app-patient-imaging-history [patientId]="p.id" /> }
+          @if (showVisits()) { <app-patient-visits [patientId]="p.id" /> }
+        }
+        @case ('appointments') { <app-patient-appointments-panel [patientId]="p.id" /> }
+        @case ('exams') { <app-patient-exams-panel [patientId]="p.id" /> }
+        @case ('files') { <app-dicom-panel [patientId]="p.id" /><app-files-panel [patientId]="p.id" /> }
+      }
+    </div>
+  }
 }
