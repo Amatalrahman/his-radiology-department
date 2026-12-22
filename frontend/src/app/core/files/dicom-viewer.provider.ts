@@ -6,7 +6,7 @@ import { InjectionToken, Type } from '@angular/core';
  * `environment.modes.dicomViewer` picks the provider (core/providers.ts is the only file that names a viewer):
  *   'mock' → built-in placeholder stack viewer (features/files/viewers/mock). Works on `renderedUrl` slices,
  *            including the synthetic frames of the mock files service. Delete the folder when the real viewer lands.
- *   'http' → the real viewer, embedded from `DicomStudy.viewerUrl` (features/files/viewers/external).
+ *   'http' → the internal stack viewer, using authenticated PNG frames rendered by the backend.
  *   'off'  → no viewer; the "View" button is hidden.
  *
  * Contract for any viewer component: standalone, one required input `study: DicomStudy`, no outputs,

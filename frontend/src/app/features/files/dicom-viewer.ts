@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DicomInstanceRef, DicomStudy } from '../../core/files/file.models';
-import { FilesService } from '../../core/files/files.service';
+import { DicomAccess } from '../../core/files/dicom-access.service';
 import { errorMessage } from '../../core/http-errors';
 import { AuthImage } from '../../shared/auth-image/auth-image';
 
 /**
  * Stack viewer for one DICOM study. The backend renders each instance to an image
- * (GET /dicom/instances/{id}/rendered), so the browser needs no DICOM decoder.
+ * (GET /radiology-scans/{id}/frames/{index}/rendered), so the browser needs no DICOM decoder.
  * Controls: scroll wheel / arrow keys / slider to change slice, zoom, brightness and contrast.
  * `study.viewerUrl` (when the backend provides one) adds an "Open in full viewer" link: the hook for OHIF.
  */
@@ -17,7 +17,7 @@ import { AuthImage } from '../../shared/auth-image/auth-image';
   styleUrl: './dicom-viewer.css',
 })
 export class DicomViewer {
-  private readonly api = inject(FilesService);
+  private readonly api = inject(DicomAccess);
 
   readonly study = input.required<DicomStudy>();
 
@@ -26,6 +26,7 @@ export class DicomViewer {
   protected readonly index = signal(0);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly frameError = signal<string | null>(null);
   protected readonly zoom = signal(1);
   protected readonly brightness = signal(100);
   protected readonly contrast = signal(100);
@@ -46,12 +47,19 @@ export class DicomViewer {
       this.error.set(null);
       if (!id) return;
       this.loading.set(true);
-      const sub = this.api.instances(id).subscribe({
-        next: (r) => { this.instances.set([...r].sort((a, b) => a.instanceNumber - b.instanceNumber)); this.loading.set(false); },
+      const sub = this.api.instances(this.study(), id).subscribe({
+        next: (r) => { this.instances.set(r); this.loading.set(false); },
         error: (e) => { this.error.set(errorMessage(e, 'Could not load the images.')); this.loading.set(false); },
       });
       onCleanup(() => sub.unsubscribe());
     });
+    effect(() => { this.current(); this.frameError.set(null); });
+  }
+
+  protected imageFailed(error: unknown) {
+    this.frameError.set((error as { status?: number })?.status === 415
+      ? 'This image uses a DICOM format the server cannot render.'
+      : errorMessage(error, 'This frame could not be displayed. Try another frame or reopen the series.'));
   }
 
   protected setSeries(e: Event) { this.seriesId.set((e.target as HTMLSelectElement).value); }

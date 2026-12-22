@@ -8,18 +8,8 @@ import { AuthBlobService } from '../../core/blob/auth-blob.service';
  */
 @Component({
   selector: 'app-auth-image',
-  template: `
-    @if (url() && !failed()) {
-      <img [src]="url()!" [alt]="alt()" [class.round]="round()" [style.object-fit]="fit()" (error)="failed.set(true)" />
-    } @else {
-      <ng-content />
-    }
-  `,
-  styles: [`
-    :host { display: block; }
-    img { display: block; width: 100%; height: 100%; }
-    img.round { border-radius: 50%; }
-  `],
+  templateUrl: './auth-image.html',
+  styleUrl: './auth-image.css',
   host: {
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
@@ -35,6 +25,7 @@ export class AuthImage {
   readonly round = input(false);
   /** Emits true when the image failed to load (e.g. 404 = nothing stored). */
   readonly failedChange = output<boolean>();
+  readonly loadError = output<unknown>();
 
   private readonly blobs = inject(AuthBlobService);
   protected readonly url = signal<string | null>(null);
@@ -56,9 +47,10 @@ export class AuthImage {
           objectUrl = u;
           this.url.set(u);
         },
-        error: () => {
+        error: (error) => {
           this.failed.set(true);
           this.failedChange.emit(true);
+          this.loadError.emit(error);
         },
       });
       onCleanup(() => {
@@ -66,5 +58,10 @@ export class AuthImage {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
       });
     });
+  }
+
+  protected imageFailed() {
+    this.failed.set(true); this.failedChange.emit(true);
+    this.loadError.emit(new Error('The image could not be decoded.'));
   }
 }

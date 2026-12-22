@@ -22,5 +22,6 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.8.6" />
+    <PackageVersion Include="StbImageWriteSharp" Version="1.16.7" />
   </ItemGroup>
 </Project>

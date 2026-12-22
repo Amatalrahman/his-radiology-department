@@ -1,19 +1,16 @@
-export type InquiryStatus = 'New' | 'InProgress' | 'Resolved';
-export const INQUIRY_STATUSES: readonly InquiryStatus[] = ['New', 'InProgress', 'Resolved'];
+export type InquiryStatus = 'Pending' | 'Resolved' | 'Rejected';
+export const INQUIRY_STATUSES: readonly InquiryStatus[] = ['Pending', 'Resolved', 'Rejected'];
 
-/** Inbox row (administrator / staff). */
+/** Contact message detail; list projections may omit message/response until opened. */
 export interface InquiryRecord {
   id: string;
   fullName: string;
   email: string;
-  phone: string | null;
   subject: string;
   message: string;
   status: InquiryStatus;
   createdAtUtc: string;
-  updatedAtUtc: string | null;
-  internalNote: string | null;
-  handledByName: string | null;
+  adminResponse: string | null;
 }
 
 export interface InquiryQuery {
@@ -21,9 +18,9 @@ export interface InquiryQuery {
   pageSize: number;
   status?: InquiryStatus | '';
   search?: string;
+  searchField?: 'fullName' | 'email' | 'subject' | 'message';
 }
 
 export interface InquiryUpdate {
   status: InquiryStatus;
-  internalNote: string | null;
 }

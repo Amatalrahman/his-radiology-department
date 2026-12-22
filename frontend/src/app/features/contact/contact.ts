@@ -3,6 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { InquiriesService } from '../../core/inquiries/inquiries.service';
 import { firstMessage, phoneValidator } from '../../shared/validators';
+import { isMock } from '../../core/modes';
+import { errorMessage } from '../../core/http-errors';
 
 type Field = 'fullName' | 'email' | 'phone' | 'subject' | 'message';
 
@@ -33,6 +35,7 @@ export class Contact {
   private readonly doctor = inject(ActivatedRoute).snapshot.queryParamMap.get('doctor');
 
   protected readonly sending = signal(false);
+  protected readonly collectsPhone = isMock('inquiries');
   protected readonly sent = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
@@ -76,7 +79,7 @@ export class Contact {
         error: (err) => {
           this.sending.set(false);
           if (err?.status === 400 && err.error?.errors) this.serverErrors.set(err.error.errors);
-          else this.error.set(err?.error?.title ?? 'Something went wrong. Try again.');
+          else this.error.set(errorMessage(err, 'Something went wrong. Try again.'));
         },
       });
   }

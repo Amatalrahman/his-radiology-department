@@ -1,0 +1,30 @@
+@baseUrl = https://localhost:7277/api/radiology-scans
+@staffToken = REPLACE_WITH_CLINICAL_JWT
+@patientToken = REPLACE_WITH_PATIENT_JWT
+@scanId = 00000000-0000-0000-0000-000000000001
+@patientId = 00000000-0000-0000-0000-000000000002
+@seriesUid = 1.2.840.100.2
+
+### Inspect frame count and dimensions.
+GET {{baseUrl}}/{{scanId}}/frames
+Authorization: Bearer {{staffToken}}
+
+### PNG preview of the first frame (zero-based).
+GET {{baseUrl}}/{{scanId}}/frames/0/rendered
+Authorization: Bearer {{staffToken}}
+
+### Ordered series manifest; use patientId/studyUid to disambiguate duplicate UIDs.
+GET {{baseUrl}}/series/{{seriesUid}}/instances?patientId={{patientId}}
+Authorization: Bearer {{staffToken}}
+
+### Patients can only inspect/render their own scans.
+GET {{baseUrl}}/my/{{scanId}}/frames
+Authorization: Bearer {{patientToken}}
+
+### Patient PNG preview.
+GET {{baseUrl}}/my/{{scanId}}/frames/0/rendered
+Authorization: Bearer {{patientToken}}
+
+### Patient series manifest.
+GET {{baseUrl}}/my/series/{{seriesUid}}/instances
+Authorization: Bearer {{patientToken}}

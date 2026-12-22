@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, concatMap, from, map, of, switchMap, throwError, toArray } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -8,6 +8,7 @@ import { queryRecord } from '../paging';
 import { GroupedStudy, groupScans, ScanWire } from './dicom-wire';
 import { DicomInstanceRef, DicomStudy, DicomUpload, DicomUploadResult, FileQuery, FileRecord, FileUpload } from './file.models';
 import { FilesService } from './files.service';
+import { renderedFrames, ScanFramesWire, SeriesManifestWire } from './dicom-rendering-wire';
 
 interface Paged<T> { items: T[]; page: number; pageSize: number; totalCount: number; totalPages: number }
 const PAGE_SIZE = 100;
@@ -107,16 +108,28 @@ export class HttpFilesService extends FilesService {
     return throwError(() => ({ status: 405, error: { detail: 'Deleting scans is not supported by the server yet.' } }));
   }
 
-  /**
-   * Instances are the uploaded files. `renderedUrl` is the raw DICOM download: only an external viewer can show it.
-   * `downloadUrl` is expected to start with the API prefix (`/api/...`), so the result stays under `apiBaseUrl`
-   * and AuthBlobService / the interceptor still attach the token.
-   */
-  instances(seriesId: string): Observable<DicomInstanceRef[]> {
-    for (const g of this.grouped.values()) {
-      const rows = g.instances[seriesId];
-      if (rows) return of(rows.map((r, i) => ({ id: r.id, instanceNumber: i + 1, renderedUrl: `${environment.apiBaseUrl.replace(/\/api$/, '')}${r.downloadUrl}` })));
-    }
-    return of([]);
+  /** Fetch ordering/frame counts once; actual PNGs load on demand through AuthBlobService. */
+  instances(seriesId: string, context?: DicomStudy): Observable<DicomInstanceRef[]> {
+    const matches = [...this.grouped.values()].filter(g => g.instances[seriesId]
+      && (!context || g.study.id === context.id && g.study.patientId === context.patientId));
+    if (!context && matches.length !== 1) return throwError(() => new HttpErrorResponse({ status: 409, error: { title: 'Choose a study before opening its series.' } }));
+    const study = context ?? matches[0]?.study;
+    const series = study?.series.find(s => s.id === seriesId);
+    if (!study || !series) return throwError(() => new HttpErrorResponse({ status: 404, error: { title: 'Series not found.' } }));
+    const prefix = this.isPatient() ? `${this.scans}/my` : this.scans;
+    const frames = series.seriesInstanceUid
+      ? this.http.get<SeriesManifestWire>(`${prefix}/series/${this.enc(series.seriesInstanceUid)}/instances`, {
+          params: new HttpParams({ fromObject: queryRecord({ patientId: study.patientId, studyUid: study.studyInstanceUid }) }),
+        }).pipe(map(manifest => {
+          if (manifest.patientId !== study.patientId || study.studyInstanceUid && manifest.studyInstanceUid !== study.studyInstanceUid
+              || manifest.seriesInstanceUid !== series.seriesInstanceUid) throw new Error('The returned images do not belong to this study.');
+          return manifest.instances;
+        }))
+      : from(matches[0]?.instances[seriesId] ?? []).pipe(
+          concatMap(row => this.http.get<ScanFramesWire>(`${prefix}/${this.enc(row.id)}/frames`)), toArray(),
+        );
+    return frames.pipe(map(rows => renderedFrames(rows, environment.apiBaseUrl)),
+      catchError(error => throwError(() => error instanceof HttpErrorResponse ? error
+        : new HttpErrorResponse({ status: 422, error: { title: error instanceof Error ? error.message : 'Could not load the rendered frames.' } }))));
   }
 }

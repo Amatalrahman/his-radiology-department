@@ -2,6 +2,7 @@
 using AppCore.Interfaces.IServices;
 using AppCore.Options;
 using Infrastructure.Calendar;
+using Infrastructure.Imaging;
 using Microsoft.AspNetCore.DataProtection;
 using Domain.Identity;
 using Infrastructure.Identity;
@@ -77,6 +78,7 @@ namespace Infrastructure.Extensions
             //Storage
             services.AddSingleton<IPatientPhotoStorage, LocalPatientPhotoStorage>();
             services.AddScoped<IScanStorage, ScanStorage>();
+            services.AddScoped<IDicomFrameRenderer, DicomFrameRenderer>();
 
             return services;
         }

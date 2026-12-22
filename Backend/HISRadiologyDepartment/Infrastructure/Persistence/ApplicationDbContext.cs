@@ -17,6 +17,7 @@ namespace Infrastructure.Persistence
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<Domain.Contact_Message.ContactMessage> ContactMessages => Set<Domain.Contact_Message.ContactMessage>();
         public DbSet<AppointmentHistory> AppointmentHistory => Set<AppointmentHistory>();
         public DbSet<DoctorWorkingHours> DoctorWorkingHours => Set<DoctorWorkingHours>();
         public DbSet<DoctorTimeOff> DoctorTimeOff => Set<DoctorTimeOff>();

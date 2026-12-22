@@ -2,7 +2,7 @@
   <div class="bar">
     <strong>{{ study().studyDescription }}</strong>
     @if (study().series.length > 1) {
-      <select (change)="setSeries($event)" aria-label="Series">
+      <select [value]="seriesId()" (change)="setSeries($event)" aria-label="Series">
         @for (s of study().series; track s.id) { <option [value]="s.id">#{{ s.seriesNumber }} {{ s.description }} ({{ s.instanceCount }})</option> }
       </select>
     }
@@ -11,13 +11,16 @@
   </div>
 
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (frameError()) { <div class="error-banner" role="alert">{{ frameError() }}</div> }
 
   <div class="stage" tabindex="0" role="application" aria-label="DICOM image stack. Use arrow keys to change slice, plus and minus to zoom."
        (wheel)="onWheel($event)" (keydown)="onKey($event)">
     @if (loading()) { <p class="overlay">Loading…</p> }
     @else if (current(); as c) {
       <div class="frame" [style.transform]="'scale(' + zoom() + ')'" [style.filter]="filter()">
-        <app-auth-image [src]="c.renderedUrl" [alt]="'Slice ' + c.instanceNumber" fit="contain" />
+        <app-auth-image [src]="c.renderedUrl" [alt]="'Frame ' + (index() + 1)" fit="contain" (loadError)="imageFailed($event)">
+          <span class="overlay">{{ frameError() ? 'Frame unavailable' : 'Loading frame…' }}</span>
+        </app-auth-image>
       </div>
       <span class="tag">{{ index() + 1 }} / {{ instances().length }}</span>
     } @else if (!error()) { <p class="overlay">No images in this series.</p> }

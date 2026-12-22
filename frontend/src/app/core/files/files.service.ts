@@ -25,5 +25,5 @@ export abstract class FilesService {
   abstract uploadStudy(input: DicomUpload): Observable<DicomUploadResult>;
   abstract deleteStudy(id: string): Observable<void>;
   /** Instances of one series (by its id in the grouped study). */
-  abstract instances(seriesId: string): Observable<DicomInstanceRef[]>;
+  abstract instances(seriesId: string, study?: DicomStudy): Observable<DicomInstanceRef[]>;
 }

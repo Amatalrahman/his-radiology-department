@@ -47,7 +47,7 @@ function dicomViewerProvider(): DicomViewerProvider | null {
     case 'mock':
       return { kind: 'builtin', load: () => import('../features/files/viewers/mock/mock-dicom-viewer').then((m) => m.MockDicomViewer) };
     case 'http':
-      return { kind: 'external', load: () => import('../features/files/viewers/external/external-dicom-viewer').then((m) => m.ExternalDicomViewer) };
+      return { kind: 'builtin', load: () => import('../features/files/dicom-viewer').then((m) => m.DicomViewer) };
     default:
       return null;
   }

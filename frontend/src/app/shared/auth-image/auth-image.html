@@ -1,0 +1,5 @@
+@if (url() && !failed()) {
+  <img [src]="url()!" [alt]="alt()" [class.round]="round()" [style.object-fit]="fit()" (error)="imageFailed()" />
+} @else {
+  <ng-content />
+}

@@ -2,7 +2,7 @@
 
 @if (sent()) {
   <div class="card card-wide">
-    <div class="success-banner" role="status">Thank you. Your message was sent and our team will reply by email.</div>
+    <div class="success-banner" role="status">Thank you. Your message has been received by the clinic team.</div>
     <div class="form-footer">
       <a routerLink="/" class="btn btn-light">Back to home</a>
       <button type="button" class="btn" (click)="another()">Send another message</button>
@@ -29,11 +29,13 @@
         @if (fieldError('email'); as e) { <small class="error">{{ e }}</small> }
       </label>
 
+      @if (collectsPhone) {
       <label class="field">
         <span>Phone</span>
         <input name="phone" type="tel" formControlName="phone" autocomplete="tel" />
         @if (fieldError('phone'); as e) { <small class="error">{{ e }}</small> }
       </label>
+      }
 
       <label class="field">
         <span>Subject *</span>

@@ -45,7 +45,7 @@ export class MockDashboardService extends DashboardService {
           patients: pat.totalCount, doctors: docs.length,
           appointmentsToday: appointmentStore.all().filter((a) => cairoDateKey(a.startUtc) === today && a.status !== 'Cancelled').length,
           pendingExams: examStore.all().filter((e) => e.status !== 'ReportFinalized').length,
-          openInquiries: inquiryStore.all().filter((i) => i.status !== 'Resolved').length,
+          openInquiries: inquiryStore.all().filter((i) => i.status === 'Pending').length,
         },
         appointmentsByStatus: APPOINTMENT_STATUSES.map((s) => ({ key: s, count: appts.filter((a) => a.status === s).length })),
         completedVisitsByMonth: months.map((k) => ({

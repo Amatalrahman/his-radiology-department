@@ -5,8 +5,8 @@ import { InquiryQuery, InquiryRecord, InquiryUpdate } from './inquiry.models';
 
 /**
  * Inquiries.
- *  - submit: public, POST /api/inquiries
- *  - list / get / update: Administrator or Staff (inbox)
+ *  - submit: public, POST /api/contactmessages
+ *  - inbox, status, and responses: Administrator only.
  */
 @Injectable()
 export abstract class InquiriesService {
@@ -14,4 +14,5 @@ export abstract class InquiriesService {
   abstract list(q: InquiryQuery): Observable<PagedResult<InquiryRecord>>;
   abstract get(id: string): Observable<InquiryRecord>;
   abstract update(id: string, input: InquiryUpdate): Observable<InquiryRecord>;
+  abstract respond(id: string, response: string): Observable<InquiryRecord>;
 }

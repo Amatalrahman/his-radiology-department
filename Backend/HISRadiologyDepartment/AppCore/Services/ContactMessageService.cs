@@ -107,6 +107,8 @@ namespace AppCore.Services
         {
             if (string.IsNullOrWhiteSpace(response))
                 throw new ArgumentException("Response cannot be empty.");
+            if (response.Trim().Length > 2000)
+                throw new ArgumentException("Response cannot exceed 2000 characters.");
 
             var message = await _unitOfWork.Repository<ContactMessage>()
                 .GetByIdAsync(id);

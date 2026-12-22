@@ -17,6 +17,7 @@ namespace AppCore.Extensions
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IContactMessageService, ContactMessageService>();
             services.AddScoped<IRadiologyScansService, RadiologyScansService>();
+            services.AddScoped<IScanRenderingService, ScanRenderingService>();
             services.AddScoped<IRadiologyExamService, RadiologyExamService>();
             services.AddSingleton(TimeProvider.System);
             services.AddOptions<AppointmentOptions>();

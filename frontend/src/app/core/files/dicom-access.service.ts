@@ -46,7 +46,7 @@ export class DicomAccess {
   /** Instances of a series of `study`; refuses unless the user may open that study's patient and exam. */
   instances(study: DicomStudy, seriesId: string): Observable<DicomInstanceRef[]> {
     if (!study.series.some((s) => s.id === seriesId)) return forbidden('That series is not part of this study.');
-    return this.canOpen(study.patientId, study.examId).pipe(switchMap((ok) => (ok ? this.api.instances(seriesId) : forbidden('You do not have access to this series.'))));
+    return this.canOpen(study.patientId, study.examId).pipe(switchMap((ok) => (ok ? this.api.instances(seriesId, study) : forbidden('You do not have access to this series.'))));
   }
 
   upload(input: DicomUpload): Observable<DicomUploadResult> {
