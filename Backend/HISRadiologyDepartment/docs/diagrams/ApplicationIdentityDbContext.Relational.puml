@@ -1,0 +1,88 @@
+@startuml ApplicationIdentityDbContext_Relational
+title ApplicationIdentityDbContext - Relational Model
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam classBackgroundColor #E4F0DA
+skinparam classBorderColor #4D6643
+skinparam backgroundColor White
+
+entity "AspNetUsers" as AspNetUsers {
+  * Id : uuid <<PK>>
+  * AccessFailedCount : integer
+    ConcurrencyStamp : text <<Concurrency>>
+  * CreatedAtUtc : timestamptz
+    Email : varchar(256)
+  * EmailConfirmed : boolean
+  * FullName : varchar(200)
+  * IsActive : boolean
+  * LockoutEnabled : boolean
+    LockoutEnd : timestamptz
+    NormalizedEmail : varchar(256)
+    NormalizedUserName : varchar(256) <<UK>>
+    PasswordHash : text
+    PhoneNumber : text
+  * PhoneNumberConfirmed : boolean
+    SecurityStamp : text
+  * TwoFactorEnabled : boolean
+    UserName : varchar(256)
+}
+
+entity "AspNetRoles" as AspNetRoles {
+  * Id : uuid <<PK>>
+    ConcurrencyStamp : text <<Concurrency>>
+    Name : varchar(256)
+    NormalizedName : varchar(256) <<UK>>
+}
+
+entity "AspNetRoleClaims" as AspNetRoleClaims {
+  * Id : integer <<PK>>
+    ClaimType : text
+    ClaimValue : text
+  * RoleId : uuid <<FK>>
+}
+
+entity "AspNetUserClaims" as AspNetUserClaims {
+  * Id : integer <<PK>>
+    ClaimType : text
+    ClaimValue : text
+  * UserId : uuid <<FK>>
+}
+
+entity "AspNetUserLogins" as AspNetUserLogins {
+  * LoginProvider : text <<PK>>
+  * ProviderKey : text <<PK>>
+    ProviderDisplayName : text
+  * UserId : uuid <<FK>>
+}
+
+entity "AspNetUserRoles" as AspNetUserRoles {
+  * UserId : uuid <<PK, FK>>
+  * RoleId : uuid <<PK, FK>>
+}
+
+entity "AspNetUserTokens" as AspNetUserTokens {
+  * UserId : uuid <<PK, FK>>
+  * LoginProvider : text <<PK>>
+  * Name : text <<PK>>
+    Value : text
+}
+
+AspNetRoles ||--o{ AspNetRoleClaims : "RoleId\nON DELETE CASCADE"
+AspNetUsers ||--o{ AspNetUserClaims : "UserId\nON DELETE CASCADE"
+AspNetUsers ||--o{ AspNetUserLogins : "UserId\nON DELETE CASCADE"
+AspNetRoles ||--o{ AspNetUserRoles : "RoleId\nON DELETE CASCADE"
+AspNetUsers ||--o{ AspNetUserRoles : "UserId\nON DELETE CASCADE"
+AspNetUsers ||--o{ AspNetUserTokens : "UserId\nON DELETE CASCADE"
+
+legend bottom
+  PK = primary key (multiple PK fields form one composite key)
+  FK = enforced foreign key; UK = single-column unique index
+  * = NOT NULL; unmarked fields allow NULL
+  IdentityRef = logical reference to AspNetUsers.Id in the Identity database
+  LogicalRef = stored identifier without a configured foreign key
+  Concurrency = optimistic concurrency token
+  All relationships allow zero dependent rows
+endlegend
+@enduml
+

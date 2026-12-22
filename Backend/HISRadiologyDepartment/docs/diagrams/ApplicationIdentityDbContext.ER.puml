@@ -1,0 +1,110 @@
+@startchen ApplicationIdentityDbContext_ER
+' Chen notation: rectangles = entities, ovals = attributes, diamonds = relationships.
+' FK attributes are retained for traceability to the implemented schema.
+left to right direction
+skinparam backgroundColor White
+<style>
+entity {
+  BackGroundColor #D8EBCB
+  LineColor #4D6643
+}
+attribute {
+  BackGroundColor #E4F0DA
+  LineColor #4D6643
+}
+relationship {
+  BackGroundColor #D8EBCB
+  LineColor #4D6643
+}
+</style>
+
+entity "AspNetUsers" as AspNetUsers {
+  Id <<key>>
+  AccessFailedCount
+  ConcurrencyStamp
+  CreatedAtUtc
+  Email
+  EmailConfirmed
+  FullName
+  IsActive
+  LockoutEnabled
+  LockoutEnd
+  NormalizedEmail
+  NormalizedUserName
+  PasswordHash
+  PhoneNumber
+  PhoneNumberConfirmed
+  SecurityStamp
+  TwoFactorEnabled
+  UserName
+}
+
+entity "AspNetRoles" as AspNetRoles {
+  Id <<key>>
+  ConcurrencyStamp
+  Name
+  NormalizedName
+}
+
+entity "AspNetRoleClaims" as AspNetRoleClaims {
+  Id <<key>>
+  ClaimType
+  ClaimValue
+  RoleId
+}
+
+entity "AspNetUserClaims" as AspNetUserClaims {
+  Id <<key>>
+  ClaimType
+  ClaimValue
+  UserId
+}
+
+entity "AspNetUserLogins" as AspNetUserLogins {
+  LoginProvider <<key>>
+  ProviderKey <<key>>
+  ProviderDisplayName
+  UserId
+}
+
+entity "AspNetUserRoles" as AspNetUserRoles {
+  UserId <<key>>
+  RoleId <<key>>
+}
+
+entity "AspNetUserTokens" as AspNetUserTokens {
+  UserId <<key>>
+  LoginProvider <<key>>
+  Name <<key>>
+  Value
+}
+
+relationship "AspNetRoles / AspNetRoleClaims" as R1 {}
+R1 -1- AspNetRoles
+R1 =N= AspNetRoleClaims
+
+relationship "AspNetUsers / AspNetUserClaims" as R2 {}
+R2 -1- AspNetUsers
+R2 =N= AspNetUserClaims
+
+relationship "AspNetUsers / AspNetUserLogins" as R3 {}
+R3 -1- AspNetUsers
+R3 =N= AspNetUserLogins
+
+relationship "AspNetRoles / AspNetUserRoles" as R4 {}
+R4 -1- AspNetRoles
+R4 =N= AspNetUserRoles
+
+relationship "AspNetUsers / AspNetUserRoles" as R5 {}
+R5 -1- AspNetUsers
+R5 =N= AspNetUserRoles
+
+relationship "AspNetUsers / AspNetUserTokens" as R6 {}
+R6 -1- AspNetUsers
+R6 =N= AspNetUserTokens
+
+' 1/N = maximum cardinality; double lines = mandatory participation.
+' Parents may have zero related rows; UNIQUE FKs limit child rows to at most one.
+' See README.md for nullability, logical references, and rendering instructions.
+@endchen
+

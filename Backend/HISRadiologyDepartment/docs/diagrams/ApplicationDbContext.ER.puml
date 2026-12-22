@@ -1,0 +1,278 @@
+@startchen ApplicationDbContext_ER
+' Chen notation: rectangles = entities, ovals = attributes, diamonds = relationships.
+' FK attributes are retained for traceability to the implemented schema.
+left to right direction
+skinparam backgroundColor White
+<style>
+entity {
+  BackGroundColor #D8EBCB
+  LineColor #4D6643
+}
+attribute {
+  BackGroundColor #E4F0DA
+  LineColor #4D6643
+}
+relationship {
+  BackGroundColor #D8EBCB
+  LineColor #4D6643
+}
+</style>
+
+entity "Appointments" as Appointments {
+  Id <<key>>
+  CalendarRevision
+  CancellationReason
+  CreatedAtUtc
+  CreatedByUserId
+  DoctorId
+  EndUtc
+  Notes
+  PatientId
+  Reason
+  StartUtc
+  Status
+  UpdatedAtUtc
+}
+
+entity "AppointmentCalendarSync" as AppointmentCalendarSync {
+  Id <<key>>
+  AppointmentId
+  ConnectionId
+  Error
+  EventId
+  EventUrl
+  LastAction
+  LastSyncedAtUtc
+  LeaseId
+  LeaseUntilUtc
+  Status
+  SyncedRevision
+}
+
+entity "AppointmentHistory" as AppointmentHistory {
+  Id <<key>>
+  AppointmentId
+  ChangedAtUtc
+  ChangedByUserId
+  Note
+  Status
+}
+
+entity "CalendarOutbox" as CalendarOutbox {
+  Id <<key>>
+  AppointmentId
+  Attempts
+  CreatedAtUtc
+  Error
+  NextAttemptAtUtc
+  ProcessedAtUtc
+  Revision
+}
+
+entity "DoctorTimeOff" as DoctorTimeOff {
+  Id <<key>>
+  DoctorId
+  EndUtc
+  Reason
+  StartUtc
+}
+
+entity "DoctorWorkingHours" as DoctorWorkingHours {
+  Id <<key>>
+  DayOfWeek
+  DoctorId
+  EndLocal
+  StartLocal
+}
+
+entity "GoogleCalendarAuthorizations" as GoogleCalendarAuthorizations {
+  Id <<key>>
+  ConsumedAtUtc
+  DoctorId
+  ExpiresAtUtc
+  ProtectedCodeVerifier
+  StateDigest
+}
+
+entity "GoogleCalendarConnections" as GoogleCalendarConnections {
+  Id <<key>>
+  AccessTokenExpiresAtUtc
+  CalendarId
+  ConnectedAtUtc
+  DoctorId
+  ProtectedAccessToken
+  ProtectedRefreshToken
+  RequiresReconnection
+}
+
+entity "ContactMessages" as ContactMessages {
+  Id <<key>>
+  AdminResponse
+  CreatedAtUtc
+  Email
+  FullName
+  Message
+  RespondedAtUtc
+  RespondedByUserId
+  Status
+  Subject
+}
+
+entity "Doctors" as Doctors {
+  Id <<key>>
+  ApplicationUserId
+  Bio
+  CreatedAtUtc
+  Email
+  FullName
+  PhotoStorageKey
+  Specialty
+  UpdatedAtUtc
+  YearsOfExperience
+}
+
+entity "ExamReports" as ExamReports {
+  Id <<key>>
+  AuthorId
+  ExamId
+  FinalizedAtUtc
+  Findings
+  FollowUpInDays
+  FollowUpRecommendation
+  FollowUpRecommended
+  Impression
+  Outcome
+  UpdatedAtUtc
+}
+
+entity "ExamStatusHistory" as ExamStatusHistory {
+  Id <<key>>
+  ChangedAtUtc
+  ChangedByUserId
+  ExamId
+  Note
+  Status
+}
+
+entity "RadiologyExams" as RadiologyExams {
+  Id <<key>>
+  AssignedRadiologistId
+  BodyPart
+  ClinicalIndication
+  ConcurrencyStamp
+  Modality
+  PatientId
+  Priority
+  RequestedAtUtc
+  RequestedById
+  ScheduledAtUtc
+  SourceAppointmentId
+  Status
+}
+
+entity "Patients" as Patients {
+  Id <<key>>
+  Address
+  ApplicationUserId
+  CreatedAtUtc
+  CreatedByUserId
+  DateOfBirth
+  Email
+  FullName
+  Gender
+  PhoneNumber
+  PhotoStorageKey
+  UpdatedAtUtc
+}
+
+entity "PatientMedicalHistory" as PatientMedicalHistory {
+  Id <<key>>
+  CreatedAtUtc
+  EntryDate
+  Notes
+  PatientId
+  RecordedByUserId
+  Title
+  UpdatedAtUtc
+}
+
+entity "RadiologyScans" as RadiologyScans {
+  Id <<key>>
+  Modality
+  PatientId
+  SeriesInstanceUID
+  StorageKey
+  StudyInstanceUID
+  UploadedAtUtc
+  UploadedByUserId
+}
+
+relationship "Doctors / Appointments" as R1 {}
+R1 -1- Doctors
+R1 =N= Appointments
+
+relationship "Patients / Appointments" as R2 {}
+R2 -1- Patients
+R2 =N= Appointments
+
+relationship "Appointments / AppointmentCalendarSync" as R3 {}
+R3 -1- Appointments
+R3 =1= AppointmentCalendarSync
+
+relationship "Appointments / AppointmentHistory" as R4 {}
+R4 -1- Appointments
+R4 =N= AppointmentHistory
+
+relationship "Appointments / CalendarOutbox" as R5 {}
+R5 -1- Appointments
+R5 =N= CalendarOutbox
+
+relationship "Doctors / DoctorTimeOff" as R6 {}
+R6 -1- Doctors
+R6 =N= DoctorTimeOff
+
+relationship "Doctors / DoctorWorkingHours" as R7 {}
+R7 -1- Doctors
+R7 =N= DoctorWorkingHours
+
+relationship "Doctors / GoogleCalendarAuthorizations" as R8 {}
+R8 -1- Doctors
+R8 =N= GoogleCalendarAuthorizations
+
+relationship "Doctors / GoogleCalendarConnections" as R9 {}
+R9 -1- Doctors
+R9 =1= GoogleCalendarConnections
+
+relationship "RadiologyExams / ExamReports" as R10 {}
+R10 -1- RadiologyExams
+R10 =1= ExamReports
+
+relationship "RadiologyExams / ExamStatusHistory" as R11 {}
+R11 -1- RadiologyExams
+R11 =N= ExamStatusHistory
+
+relationship "Assigned radiologist" as R12 {}
+R12 -1- Doctors
+R12 -N- RadiologyExams
+
+relationship "Patients / RadiologyExams" as R13 {}
+R13 -1- Patients
+R13 =N= RadiologyExams
+
+relationship "Source appointment" as R14 {}
+R14 -1- Appointments
+R14 -N- RadiologyExams
+
+relationship "Patients / PatientMedicalHistory" as R15 {}
+R15 -1- Patients
+R15 =N= PatientMedicalHistory
+
+relationship "Patients / RadiologyScans" as R16 {}
+R16 -1- Patients
+R16 =N= RadiologyScans
+
+' 1/N = maximum cardinality; double lines = mandatory participation.
+' Parents may have zero related rows; UNIQUE FKs limit child rows to at most one.
+' See README.md for nullability, logical references, and rendering instructions.
+@endchen
+

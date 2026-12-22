@@ -1,0 +1,226 @@
+@startuml ApplicationDbContext_Relational
+title ApplicationDbContext - Relational Model
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam classBackgroundColor #E4F0DA
+skinparam classBorderColor #4D6643
+skinparam backgroundColor White
+
+entity "Appointments" as Appointments {
+  * Id : uuid <<PK>>
+  * CalendarRevision : bigint
+    CancellationReason : varchar(500)
+  * CreatedAtUtc : timestamptz
+    CreatedByUserId : uuid <<IdentityRef>>
+  * DoctorId : uuid <<FK>>
+  * EndUtc : timestamptz
+    Notes : varchar(1000)
+  * PatientId : uuid <<FK>>
+  * Reason : varchar(300)
+  * StartUtc : timestamptz
+  * Status : integer
+    UpdatedAtUtc : timestamptz
+}
+
+entity "AppointmentCalendarSync" as AppointmentCalendarSync {
+  * Id : uuid <<PK>>
+  * AppointmentId : uuid <<FK, UK>>
+    ConnectionId : uuid <<LogicalRef>>
+    Error : varchar(500)
+    EventId : varchar(128)
+    EventUrl : varchar(2048)
+    LastAction : integer
+    LastSyncedAtUtc : timestamptz
+    LeaseId : uuid
+    LeaseUntilUtc : timestamptz
+  * Status : integer
+  * SyncedRevision : bigint
+}
+
+entity "AppointmentHistory" as AppointmentHistory {
+  * Id : uuid <<PK>>
+  * AppointmentId : uuid <<FK>>
+  * ChangedAtUtc : timestamptz
+    ChangedByUserId : uuid <<IdentityRef>>
+    Note : varchar(500)
+  * Status : integer
+}
+
+entity "CalendarOutbox" as CalendarOutbox {
+  * Id : uuid <<PK>>
+  * AppointmentId : uuid <<FK>>
+  * Attempts : integer
+  * CreatedAtUtc : timestamptz
+    Error : varchar(500)
+  * NextAttemptAtUtc : timestamptz
+    ProcessedAtUtc : timestamptz
+  * Revision : bigint
+}
+
+entity "DoctorTimeOff" as DoctorTimeOff {
+  * Id : uuid <<PK>>
+  * DoctorId : uuid <<FK>>
+  * EndUtc : timestamptz
+    Reason : varchar(500)
+  * StartUtc : timestamptz
+}
+
+entity "DoctorWorkingHours" as DoctorWorkingHours {
+  * Id : uuid <<PK>>
+  * DayOfWeek : integer
+  * DoctorId : uuid <<FK>>
+  * EndLocal : time
+  * StartLocal : time
+}
+
+entity "GoogleCalendarAuthorizations" as GoogleCalendarAuthorizations {
+  * Id : uuid <<PK>>
+    ConsumedAtUtc : timestamptz <<Concurrency>>
+  * DoctorId : uuid <<FK>>
+  * ExpiresAtUtc : timestamptz
+  * ProtectedCodeVerifier : text
+  * StateDigest : varchar(64) <<UK>>
+}
+
+entity "GoogleCalendarConnections" as GoogleCalendarConnections {
+  * Id : uuid <<PK>>
+  * AccessTokenExpiresAtUtc : timestamptz
+  * CalendarId : varchar(1024)
+  * ConnectedAtUtc : timestamptz
+  * DoctorId : uuid <<FK, UK>>
+  * ProtectedAccessToken : text
+  * ProtectedRefreshToken : text
+  * RequiresReconnection : boolean
+}
+
+entity "ContactMessages" as ContactMessages {
+  * Id : uuid <<PK>>
+    AdminResponse : varchar(2000)
+  * CreatedAtUtc : timestamptz
+  * Email : varchar(256)
+  * FullName : varchar(200)
+  * Message : varchar(2000)
+    RespondedAtUtc : timestamptz
+    RespondedByUserId : uuid <<IdentityRef>>
+  * Status : integer
+  * Subject : varchar(200)
+}
+
+entity "Doctors" as Doctors {
+  * Id : uuid <<PK>>
+    ApplicationUserId : uuid <<UK, IdentityRef>>
+  * Bio : varchar(2000)
+  * CreatedAtUtc : timestamptz
+    Email : varchar(256) <<UK>>
+  * FullName : varchar(200)
+    PhotoStorageKey : text
+  * Specialty : varchar(200)
+    UpdatedAtUtc : timestamptz
+  * YearsOfExperience : integer
+}
+
+entity "ExamReports" as ExamReports {
+  * Id : uuid <<PK>>
+  * AuthorId : uuid <<IdentityRef>>
+  * ExamId : uuid <<FK, UK>>
+    FinalizedAtUtc : timestamptz
+  * Findings : varchar(8000)
+    FollowUpInDays : integer
+    FollowUpRecommendation : varchar(500)
+  * FollowUpRecommended : boolean
+  * Impression : varchar(4000)
+  * Outcome : varchar(32)
+  * UpdatedAtUtc : timestamptz
+}
+
+entity "ExamStatusHistory" as ExamStatusHistory {
+  * Id : uuid <<PK>>
+  * ChangedAtUtc : timestamptz
+  * ChangedByUserId : uuid <<IdentityRef>>
+  * ExamId : uuid <<FK>>
+    Note : varchar(500)
+  * Status : varchar(32)
+}
+
+entity "RadiologyExams" as RadiologyExams {
+  * Id : uuid <<PK>>
+    AssignedRadiologistId : uuid <<FK>>
+  * BodyPart : varchar(100)
+  * ClinicalIndication : varchar(1000)
+  * ConcurrencyStamp : uuid <<Concurrency>>
+  * Modality : varchar(32)
+  * PatientId : uuid <<FK>>
+  * Priority : varchar(32)
+  * RequestedAtUtc : timestamptz
+  * RequestedById : uuid <<IdentityRef>>
+    ScheduledAtUtc : timestamptz
+    SourceAppointmentId : uuid <<FK>>
+  * Status : varchar(32)
+}
+
+entity "Patients" as Patients {
+  * Id : uuid <<PK>>
+    Address : varchar(500)
+    ApplicationUserId : uuid <<UK, IdentityRef>>
+  * CreatedAtUtc : timestamptz
+    CreatedByUserId : uuid <<IdentityRef>>
+  * DateOfBirth : date
+    Email : varchar(256)
+  * FullName : varchar(200)
+  * Gender : integer
+  * PhoneNumber : varchar(20)
+    PhotoStorageKey : text
+    UpdatedAtUtc : timestamptz
+}
+
+entity "PatientMedicalHistory" as PatientMedicalHistory {
+  * Id : uuid <<PK>>
+  * CreatedAtUtc : timestamptz
+  * EntryDate : date
+    Notes : varchar(2000)
+  * PatientId : uuid <<FK>>
+    RecordedByUserId : uuid <<IdentityRef>>
+  * Title : varchar(200)
+    UpdatedAtUtc : timestamptz
+}
+
+entity "RadiologyScans" as RadiologyScans {
+  * Id : uuid <<PK>>
+    Modality : integer
+  * PatientId : uuid <<FK>>
+    SeriesInstanceUID : text
+  * StorageKey : text
+    StudyInstanceUID : text
+  * UploadedAtUtc : timestamptz
+  * UploadedByUserId : uuid <<IdentityRef>>
+}
+
+Doctors ||--o{ Appointments : "DoctorId\nON DELETE RESTRICT"
+Patients ||--o{ Appointments : "PatientId\nON DELETE RESTRICT"
+Appointments ||--o| AppointmentCalendarSync : "AppointmentId\nON DELETE CASCADE"
+Appointments ||--o{ AppointmentHistory : "AppointmentId\nON DELETE CASCADE"
+Appointments ||--o{ CalendarOutbox : "AppointmentId\nON DELETE CASCADE"
+Doctors ||--o{ DoctorTimeOff : "DoctorId\nON DELETE CASCADE"
+Doctors ||--o{ DoctorWorkingHours : "DoctorId\nON DELETE CASCADE"
+Doctors ||--o{ GoogleCalendarAuthorizations : "DoctorId\nON DELETE CASCADE"
+Doctors ||--o| GoogleCalendarConnections : "DoctorId\nON DELETE CASCADE"
+RadiologyExams ||--o| ExamReports : "ExamId\nON DELETE RESTRICT"
+RadiologyExams ||--o{ ExamStatusHistory : "ExamId\nON DELETE RESTRICT"
+Doctors |o--o{ RadiologyExams : "AssignedRadiologistId\nON DELETE RESTRICT"
+Patients ||--o{ RadiologyExams : "PatientId\nON DELETE RESTRICT"
+Appointments |o--o{ RadiologyExams : "SourceAppointmentId\nON DELETE RESTRICT"
+Patients ||--o{ PatientMedicalHistory : "PatientId\nON DELETE CASCADE"
+Patients ||--o{ RadiologyScans : "PatientId\nON DELETE CASCADE"
+
+legend bottom
+  PK = primary key (multiple PK fields form one composite key)
+  FK = enforced foreign key; UK = single-column unique index
+  * = NOT NULL; unmarked fields allow NULL
+  IdentityRef = logical reference to AspNetUsers.Id in the Identity database
+  LogicalRef = stored identifier without a configured foreign key
+  Concurrency = optimistic concurrency token
+  All relationships allow zero dependent rows
+endlegend
+@enduml
+
