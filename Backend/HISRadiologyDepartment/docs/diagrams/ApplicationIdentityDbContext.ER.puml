@@ -79,27 +79,33 @@ entity "AspNetUserTokens" as AspNetUserTokens {
   Value
 }
 
-relationship "AspNetRoles / AspNetRoleClaims" as R1 {}
+relationship "AspNetRoles / AspNetRoleClaims" as R1 {
+}
 R1 -1- AspNetRoles
 R1 =N= AspNetRoleClaims
 
-relationship "AspNetUsers / AspNetUserClaims" as R2 {}
+relationship "AspNetUsers / AspNetUserClaims" as R2 {
+}
 R2 -1- AspNetUsers
 R2 =N= AspNetUserClaims
 
-relationship "AspNetUsers / AspNetUserLogins" as R3 {}
+relationship "AspNetUsers / AspNetUserLogins" as R3 {
+}
 R3 -1- AspNetUsers
 R3 =N= AspNetUserLogins
 
-relationship "AspNetRoles / AspNetUserRoles" as R4 {}
+relationship "AspNetRoles / AspNetUserRoles" as R4 {
+}
 R4 -1- AspNetRoles
 R4 =N= AspNetUserRoles
 
-relationship "AspNetUsers / AspNetUserRoles" as R5 {}
+relationship "AspNetUsers / AspNetUserRoles" as R5 {
+}
 R5 -1- AspNetUsers
 R5 =N= AspNetUserRoles
 
-relationship "AspNetUsers / AspNetUserTokens" as R6 {}
+relationship "AspNetUsers / AspNetUserTokens" as R6 {
+}
 R6 -1- AspNetUsers
 R6 =N= AspNetUserTokens
 

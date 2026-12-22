@@ -19,4 +19,6 @@ public interface IRadiologyExamService
     Task<ExamResponseDto> SaveReportAsync(Guid id, SaveExamReportRequestDto dto, ExamCallerContext caller);
 
     Task<ExamResponseDto> FinalizeReportAsync(Guid id, string? note, ExamCallerContext caller);
+
+    Task<int> Count();
 }

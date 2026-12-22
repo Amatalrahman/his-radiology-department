@@ -1,6 +1,7 @@
 using AppCore.DTOs.RequestDto.Appointment;
 using AppCore.DTOs.ResponseDto;
 using AppCore.DTOs.ResponseDto.Appointment;
+using Domain.Enums;
 
 namespace AppCore.Interfaces.IServices;
 
@@ -15,6 +16,9 @@ public interface IAppointmentService
     Task<AppointmentResponse> CancelAsync(Guid id, CancelAppointmentRequest request, AppointmentCallerContext caller);
     Task<AppointmentResponse> UpdateStatusAsync(Guid id, UpdateAppointmentStatusRequest request, AppointmentCallerContext caller);
     Task<AppointmentResponse> RetryCalendarSyncAsync(Guid id, AppointmentCallerContext caller);
+
+    Task<int> CountAsync(AppointmentStatus status);
+    Task<int> CountAsync(AppointmentStatus status,DateTime from, DateTime to);
 }
 
 public interface IDoctorAvailabilityService

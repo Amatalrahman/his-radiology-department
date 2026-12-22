@@ -122,6 +122,13 @@ public class ExamsController : ControllerBase
         }
     }
 
+
+    [HttpGet("count")]
+    public async Task<IActionResult> Count()
+    {
+        return Ok(await _examService.Count());
+    }
+
     private ExamCallerContext? GetCaller()
     {
         var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);

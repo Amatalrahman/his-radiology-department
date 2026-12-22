@@ -4,7 +4,12 @@ using AppCore.DTOs.ResponseDto.Patient;
 using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
 using AppCore.Specifications;
+using Domain.Constants;
 using Domain.Patients;
+using Domain.Radiology_Scans;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics.Metrics;
 using System.Linq.Expressions;
 
 namespace AppCore.Services
@@ -132,6 +137,9 @@ namespace AppCore.Services
 
             await _unitOfWork.SaveChangesAsync();
         }
+
+       
+
 
         //Helper Methods
         private Patient MapToEntity(CreatePatientRequestDto dto, Guid createdByUserId)

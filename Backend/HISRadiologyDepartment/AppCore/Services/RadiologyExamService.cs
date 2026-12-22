@@ -5,12 +5,15 @@ using AppCore.DTOs.ResponseDto.Exam;
 using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
 using AppCore.Specifications;
-using Domain.Constants;
 using Domain.Appointments;
+using Domain.Constants;
 using Domain.Doctors;
 using Domain.Enums;
 using Domain.Exams;
 using Domain.Patients;
+using Domain.Radiology_Scans;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AppCore.Services;
 
@@ -360,6 +363,12 @@ public class RadiologyExamService : IRadiologyExamService
             Status = ExamStatus.ReportFinalized,
             Note = note
         }, caller);
+
+  
+    public async Task<int> Count()
+    {
+        return await _unitOfWork.Repository<RadiologyExam>().CountAsync(e=>e.Status==ExamStatus.InProgress);
+    }
 
     private async Task<(Guid? DoctorId, Guid? PatientId)> ResolveLinkedIdsAsync(ExamCallerContext caller)
     {

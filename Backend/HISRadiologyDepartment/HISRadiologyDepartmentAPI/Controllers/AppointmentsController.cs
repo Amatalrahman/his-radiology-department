@@ -2,6 +2,9 @@ using AppCore.DTOs.RequestDto.Appointment;
 using AppCore.DTOs.ResponseDto;
 using AppCore.DTOs.ResponseDto.Appointment;
 using AppCore.Interfaces.IServices;
+using Domain.Constants;
+using Domain.Doctors;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,8 +13,12 @@ namespace HISRadiologyDepartmentAPI.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/appointments")]
+
 public sealed class AppointmentsController(IAppointmentService service) : AppointmentControllerBase
 {
+
+
+
     [HttpGet]
     public Task<ActionResult<PagedResponse<AppointmentResponse>>> List([FromQuery] AppointmentSearchRequest query) =>
         ExecuteAsync(() => service.GetPagedAsync(query, Caller()));
@@ -41,4 +48,18 @@ public sealed class AppointmentsController(IAppointmentService service) : Appoin
 
     [HttpPost("{id:guid}/calendar-sync")]
     public Task<ActionResult<AppointmentResponse>> RetrySync(Guid id) => ExecuteAsync(() => service.RetryCalendarSyncAsync(id, Caller()));
+
+    [HttpGet("count")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> Count(AppointmentStatus status)
+    {
+        return Ok(service.CountAsync(status));
+    }
+
+    [HttpGet("count/date")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> Count(AppointmentStatus status,DateTime from,DateTime to)
+    {
+        return Ok(service.CountAsync(status,from, to));
+    }
 }

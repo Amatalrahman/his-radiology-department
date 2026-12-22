@@ -240,5 +240,10 @@ namespace Infrastructure.Repositories
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize);
         }
+
+        public IQueryable<T> QuerySync()
+        {
+            return _dbSet.AsNoTracking();
+        }
     }
 }

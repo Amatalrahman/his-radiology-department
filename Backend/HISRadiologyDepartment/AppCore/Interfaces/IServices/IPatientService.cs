@@ -14,5 +14,6 @@ namespace AppCore.Interfaces.IServices
         Task DeleteAsync(Guid id);
         Task<(Stream Content, string ContentType)> GetPhotoAsync(Guid id);
         Task UpdatePhotoAsync(Guid id, Stream content, long length);
+        Task<int> Counter();
     }
 }

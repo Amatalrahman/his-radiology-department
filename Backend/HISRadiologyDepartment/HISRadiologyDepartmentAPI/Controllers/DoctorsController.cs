@@ -174,6 +174,13 @@ public class DoctorsController : ControllerBase
         return Ok(await ToResponseAsync(doctor, includeRole: true));
     }
 
+    [HttpGet ("count")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> Count()
+    {
+        return Ok( await _unitOfWork.Repository<Doctor>().CountAsync());
+    }
+
     [HttpDelete("{id:guid}")]
     [Authorize(Roles = Roles.Administrator)]
     public async Task<IActionResult> Delete(Guid id)

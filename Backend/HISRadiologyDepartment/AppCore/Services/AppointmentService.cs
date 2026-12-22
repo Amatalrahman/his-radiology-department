@@ -11,6 +11,7 @@ using Domain.Constants;
 using Domain.Doctors;
 using Domain.Enums;
 using Domain.Patients;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace AppCore.Services;
@@ -148,6 +149,43 @@ public sealed class AppointmentService(
         return (await MapAsync([appointment], caller)).Single();
     }
 
+    public async Task<int>  CountAsync(AppointmentStatus status)
+    {
+        return await unitOfWork.Repository<Appointment>().CountAsync(a=>a.Status==status);
+    }
+
+    public class CountGraphResponseDto
+    {
+        public string Date { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public async Task<List<CountGraphResponseDto>> CountAsync(
+        AppointmentStatus status, DateTime from, DateTime to)
+    {
+        var fromDate = from.Date;
+        var toDate = to.Date.AddDays(1);
+
+        var result = await unitOfWork.Repository<Appointment>()
+            .QuerySync()
+            .Where(a => a.Status == status
+                && a.StartUtc >= fromDate
+                && a.StartUtc <= toDate)
+            .GroupBy(a => a.StartUtc.Date)
+            .Select(group => new
+            {
+                Date = group.Key,
+                Count = group.Count()
+            })
+            .OrderBy(group => group.Date)
+            .ToListAsync();
+
+        return result.Select(group => new CountGraphResponseDto
+        {
+            Date = group.Date.ToString("yyyy-MM-dd"),
+            Count = group.Count
+        }).ToList();
+    }
     private async Task<Appointment> LoadVisibleAsync(Guid id, AppointmentCallerContext caller)
     {
         AppointmentAccess.RequireKnownRole(caller);

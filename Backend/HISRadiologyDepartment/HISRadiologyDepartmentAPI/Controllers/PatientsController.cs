@@ -1,11 +1,13 @@
 ﻿using AppCore.DTOs.RequestDto;
 using AppCore.DTOs.RequestDto.Patient;
 using AppCore.DTOs.ResponseDto.Patient;
-using AppCore.Interfaces.IServices;
 using AppCore.Interfaces.IRepositories;
+using AppCore.Interfaces.IServices;
 using Domain.Appointments;
 using Domain.Constants;
+using Domain.Doctors;
 using Domain.Exams;
+using Domain.Patients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -130,6 +132,15 @@ namespace HISRadiologyDepartmentAPI.Controllers
                 ModelState.AddModelError(nameof(request.Photo), exception.Message);
                 return ValidationProblem(ModelState);
             }
+        }
+
+        [HttpGet("count")]
+
+        [Authorize(Roles = Roles.Administrator)]
+        public async Task<IActionResult> Counter()
+        {
+
+            return Ok(await _unitOfWork.Repository<Patient>().CountAsync());
         }
 
         [HttpGet("{id:guid}/photo")]

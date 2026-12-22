@@ -207,67 +207,83 @@ entity "RadiologyScans" as RadiologyScans {
   UploadedByUserId
 }
 
-relationship "Doctors / Appointments" as R1 {}
+relationship "Doctors / Appointments" as R1 {
+}
 R1 -1- Doctors
 R1 =N= Appointments
 
-relationship "Patients / Appointments" as R2 {}
+relationship "Patients / Appointments" as R2 {
+}
 R2 -1- Patients
 R2 =N= Appointments
 
-relationship "Appointments / AppointmentCalendarSync" as R3 {}
+relationship "Appointments / AppointmentCalendarSync" as R3 {
+}
 R3 -1- Appointments
 R3 =1= AppointmentCalendarSync
 
-relationship "Appointments / AppointmentHistory" as R4 {}
+relationship "Appointments / AppointmentHistory" as R4 {
+}
 R4 -1- Appointments
 R4 =N= AppointmentHistory
 
-relationship "Appointments / CalendarOutbox" as R5 {}
+relationship "Appointments / CalendarOutbox" as R5 {
+}
 R5 -1- Appointments
 R5 =N= CalendarOutbox
 
-relationship "Doctors / DoctorTimeOff" as R6 {}
+relationship "Doctors / DoctorTimeOff" as R6 {
+}
 R6 -1- Doctors
 R6 =N= DoctorTimeOff
 
-relationship "Doctors / DoctorWorkingHours" as R7 {}
+relationship "Doctors / DoctorWorkingHours" as R7 {
+}
 R7 -1- Doctors
 R7 =N= DoctorWorkingHours
 
-relationship "Doctors / GoogleCalendarAuthorizations" as R8 {}
+relationship "Doctors / GoogleCalendarAuthorizations" as R8 {
+}
 R8 -1- Doctors
 R8 =N= GoogleCalendarAuthorizations
 
-relationship "Doctors / GoogleCalendarConnections" as R9 {}
+relationship "Doctors / GoogleCalendarConnections" as R9 {
+}
 R9 -1- Doctors
 R9 =1= GoogleCalendarConnections
 
-relationship "RadiologyExams / ExamReports" as R10 {}
+relationship "RadiologyExams / ExamReports" as R10 {
+}
 R10 -1- RadiologyExams
 R10 =1= ExamReports
 
-relationship "RadiologyExams / ExamStatusHistory" as R11 {}
+relationship "RadiologyExams / ExamStatusHistory" as R11 {
+}
 R11 -1- RadiologyExams
 R11 =N= ExamStatusHistory
 
-relationship "Assigned radiologist" as R12 {}
+relationship "Assigned radiologist" as R12 {
+}
 R12 -1- Doctors
 R12 -N- RadiologyExams
 
-relationship "Patients / RadiologyExams" as R13 {}
+relationship "Patients / RadiologyExams" as R13 {
+}
 R13 -1- Patients
 R13 =N= RadiologyExams
 
-relationship "Source appointment" as R14 {}
+relationship "Source appointment" as R14 {
+}
 R14 -1- Appointments
 R14 -N- RadiologyExams
 
-relationship "Patients / PatientMedicalHistory" as R15 {}
+relationship "Patients / PatientMedicalHistory" as R15 {
+}
 R15 -1- Patients
 R15 =N= PatientMedicalHistory
 
-relationship "Patients / RadiologyScans" as R16 {}
+relationship "Patients / RadiologyScans" as R16 {
+}
 R16 -1- Patients
 R16 =N= RadiologyScans
 

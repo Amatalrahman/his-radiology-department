@@ -32,8 +32,8 @@ public interface IGenericRepository<T> where T : class
         Expression<Func<T, TResult>> selector,
         Expression<Func<T, bool>>? criteria = null);
 
-   
 
+    IQueryable<T> QuerySync();
 
     //Specifications 
 

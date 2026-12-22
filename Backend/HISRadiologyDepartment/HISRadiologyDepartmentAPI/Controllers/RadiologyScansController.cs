@@ -1,5 +1,9 @@
 ﻿using AppCore.DTOs.RequestDto.RadiologyScans;
+using AppCore.Interfaces.IRepositories;
 using AppCore.Interfaces.IServices;
+using Domain.Constants;
+using Domain.Doctors;
+using Domain.Radiology_Scans;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -12,10 +16,12 @@ namespace HISRadiologyDepartmentAPI.Controllers
     public class RadiologyScansController : ControllerBase
     {
         private readonly IRadiologyScansService _scansService;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RadiologyScansController(IRadiologyScansService scansService)
+        public RadiologyScansController(IRadiologyScansService scansService,IUnitOfWork unitOfWork)
         {
             _scansService = scansService;
+            _unitOfWork = unitOfWork;
         }
 
   
@@ -138,6 +144,8 @@ namespace HISRadiologyDepartmentAPI.Controllers
                 result.ContentType,
                 enableRangeProcessing: true);
         }
+
+  
 
         // Helper method
 
