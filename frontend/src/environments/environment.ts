@@ -10,21 +10,21 @@ export const environment: AppEnvironment = {
   apiBaseUrl: 'https://localhost:7277/api',
   modes: {
     auth: 'http',
-    registration: 'off',
+    registration: 'http',
     patients: 'http',
     doctors: 'http',
-    inquiries: 'mock',
-    users: 'mock',
-    profiles: 'mock',
+    inquiries: 'http',
+    users: 'http',
+    profiles: 'http',
     appointments: 'http',
-    exams: 'mock',
-    files: 'mock',
-    dashboard: 'mock',
-    dicomViewer: 'mock',
+    exams: 'http',
+    files: 'http',
+    dashboard: 'http',
+    dicomViewer: 'http',
   },
   /** Temporary integration switches (see DevBypass). */
   devBypass: {
     // Exams still use synthetic patient IDs. Disable this once the remaining exam integration uses HTTP.
-    unscopedPatientAccess: true,
+    unscopedPatientAccess: false,
   },
 };
