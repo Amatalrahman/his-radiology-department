@@ -15,6 +15,8 @@ namespace Domain.Specifications
 
         Expression<Func<T, object>>? OrderByDescending { get; }
 
+        Expression<Func<T, object>>? ThenBy => null;
+
         int? Skip { get; }
 
         int? Take { get; }

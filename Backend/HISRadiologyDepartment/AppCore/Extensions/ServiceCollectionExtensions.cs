@@ -18,6 +18,13 @@ namespace AppCore.Extensions
             services.AddScoped<IContactMessageService, ContactMessageService>();
             services.AddScoped<IRadiologyScansService, RadiologyScansService>();
             services.AddScoped<IRadiologyExamService, RadiologyExamService>();
+            services.AddSingleton(TimeProvider.System);
+            services.AddOptions<AppointmentOptions>();
+            services.AddOptions<GoogleCalendarOptions>();
+            services.AddScoped<AppointmentAccess>();
+            services.AddScoped<AppointmentCalendarQueue>();
+            services.AddScoped<IDoctorAvailabilityService, DoctorAvailabilityService>();
+            services.AddScoped<IAppointmentService, AppointmentService>();
             return services;
         }
 

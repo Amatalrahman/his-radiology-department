@@ -17,6 +17,13 @@ namespace Infrastructure.Persistence
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<AppointmentHistory> AppointmentHistory => Set<AppointmentHistory>();
+        public DbSet<DoctorWorkingHours> DoctorWorkingHours => Set<DoctorWorkingHours>();
+        public DbSet<DoctorTimeOff> DoctorTimeOff => Set<DoctorTimeOff>();
+        public DbSet<AppointmentCalendarSync> AppointmentCalendarSync => Set<AppointmentCalendarSync>();
+        public DbSet<CalendarOutboxMessage> CalendarOutbox => Set<CalendarOutboxMessage>();
+        public DbSet<GoogleCalendarConnection> GoogleCalendarConnections => Set<GoogleCalendarConnection>();
+        public DbSet<GoogleCalendarAuthorization> GoogleCalendarAuthorizations => Set<GoogleCalendarAuthorization>();
         public DbSet<PatientMedicalHistoryEntry> PatientMedicalHistory => Set<PatientMedicalHistoryEntry>();
         public DbSet<RadiologyExam> RadiologyExams => Set<RadiologyExam>();
         public DbSet<ExamReport> ExamReports => Set<ExamReport>();

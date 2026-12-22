@@ -14,5 +14,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="fo-dicom.NetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- Pin patched versions of transitive JWT and DICOM dependencies. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="System.Data.SqlClient" />
   </ItemGroup>
 </Project>

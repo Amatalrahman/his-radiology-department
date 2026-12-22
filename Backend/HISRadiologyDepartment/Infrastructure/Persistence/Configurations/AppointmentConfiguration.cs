@@ -14,6 +14,11 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.PatientId).IsRequired();
         builder.Property(a => a.DoctorId).IsRequired();
         builder.Property(a => a.StartUtc).IsRequired();
+        builder.Property(a => a.Reason).HasMaxLength(300);
+        builder.Property(a => a.Notes).HasMaxLength(1000);
+        builder.Property(a => a.CancellationReason).HasMaxLength(500);
+        builder.HasIndex(a => new { a.DoctorId, a.StartUtc });
+        builder.HasIndex(a => new { a.PatientId, a.StartUtc });
 
         builder.HasOne(a => a.Patient)
             .WithMany()

@@ -33,6 +33,9 @@ public static class SpecificationEvaluator
                 specification.OrderByDescending);
         }
 
+        if (specification.ThenBy != null && query is IOrderedQueryable<T> ordered)
+            query = ordered.ThenBy(specification.ThenBy);
+
         // PAGINATION
         if (applyPaging)
         {

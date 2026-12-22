@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("AddAppointmentsAndExamSourceAppointmentRelationship")]
+    [Migration("20261221221632_AddAppointmentsAndExamSourceAppointmentRelationship")]
     public partial class AddAppointmentsAndExamSourceAppointmentRelationship : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
