@@ -40,6 +40,8 @@
       @if (features.files) { <app-files-panel [patientId]="pid" /> }
     }
 
+    @if (isDoctor() && liveAppointments && !scope.unlinked) { <app-google-calendar-panel /> }
+
     @if (isDoctor() && features.appointments && auth.can('appointments.view')) {
       <section class="card">
         <h2>My appointments</h2>

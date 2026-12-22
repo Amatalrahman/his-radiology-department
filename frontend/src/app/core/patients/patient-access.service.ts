@@ -50,7 +50,7 @@ export class PatientAccess {
     if (!u) return of(new Set<string>());
     if (!this.cache || this.cache.key !== u.id || Date.now() - this.cache.at > TTL_MS) {
       const ids$ = forkJoin({
-        // Radiologists have no appointment book (`appointments.view`), so their links come from exams alone.
+        // The API scopes both appointment and exam lists to the signed-in doctor.
         appointments: features.appointments && hasCapability(u.role, 'appointments.view') ? this.allPages((page) => this.appointments.list({ page, pageSize: PAGE })) : of([]),
         exams: features.exams ? this.allPages((page) => this.exams.list({ page, pageSize: PAGE })) : of([]),
       }).pipe(map(({ appointments, exams }) => linkedPatientIds(u, appointments, exams)), shareReplay(1));

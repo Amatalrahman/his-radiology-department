@@ -65,14 +65,15 @@
           <p class="muted">The doctor's calendar is up to date{{ a.calendarSync.lastSyncedAtUtc ? ' (' + (a.calendarSync.lastSyncedAtUtc | cairoDate: 'datetime') + ')' : '' }}.</p>
           @if (a.calendarSync.eventUrl; as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">Open the calendar event</a> }
         }
-        @case ('Pending') { <p class="muted">Syncing to the doctor's calendar…</p> }
+        @case ('Pending') { <p class="muted" aria-live="polite">Syncing to the doctor's calendar…</p> }
         @case ('Failed') {
           <div class="error-banner" role="alert">{{ a.calendarSync.error || 'The calendar update failed.' }}</div>
           @if (canSync()) { <button type="button" class="btn btn-light" [disabled]="busy()" (click)="retrySync()">Retry sync</button> }
-          @else { <p class="muted">The clinic team has been notified and will retry.</p> }
+          @else { <p class="muted">Contact the clinic team if this update needs to be retried.</p> }
         }
         @default { <p class="muted">This appointment is not on a calendar.</p> }
       }
+      @if (pollError()) { <p class="error" role="status">{{ pollError() }}</p> }
     </section>
   </div>
 
@@ -85,7 +86,7 @@
           <select name="newDuration" [formControl]="newDuration">@for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }</select></label>
       </div>
       <app-slot-picker [doctorId]="a.doctorId" [date]="newDateValue()" [durationMinutes]="newDurationValue()"
-                       [selected]="newSlot()" [ignoreAppointmentId]="a.id" (picked)="newSlot.set($event)" />
+                       [selected]="newSlot()" [ignoreAppointmentId]="a.id" [reloadKey]="slotsRevision()" (picked)="newSlot.set($event)" />
       <div class="form-footer">
         <button type="button" class="btn btn-light" (click)="dialog.set(null)">Keep current time</button>
         <button type="button" class="btn" [disabled]="busy()" (click)="confirmReschedule()">{{ busy() ? 'Saving…' : 'Confirm new time' }}</button>
@@ -108,7 +109,7 @@
   @if (dialog() === 'reopen') {
     <app-modal title="Reopen this appointment?" (closed)="dialog.set(null)">
       @if (dialogError()) { <div class="error-banner" role="alert">{{ dialogError() }}</div> }
-      <p>The status goes back to <strong>Scheduled</strong> at the same time, as long as the slot is still free. Afterwards you can check the patient in or reschedule.</p>
+      <p>The status goes back to <strong>Scheduled</strong> at the same time, as long as the slot is still free. The correction is recorded in the history.</p>
       <label class="field"><span>Reason for the correction *</span><input type="text" name="note" [formControl]="note" maxlength="300" />
         @if (noteError(); as m) { <small class="error">{{ m }}</small> }</label>
       <div class="form-footer">

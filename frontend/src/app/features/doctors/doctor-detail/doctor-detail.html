@@ -27,6 +27,9 @@
         @if (auth.canManageDoctors() && d.role) { <dt>Account role</dt><dd>{{ d.role }}</dd> }
       </dl>
       <div class="actions">
+        @if (liveAppointments && auth.can('appointments.manage') && kindOf(d) === 'ReferringPhysician') {
+          <a routerLink="/appointments/schedules" class="btn btn-light">Manage schedules</a>
+        }
         @if (features.inquiries && !auth.can('inquiries.manage')) { <a routerLink="/contact" [queryParams]="{ doctor: d.fullName }" class="btn">Contact about {{ d.fullName }}</a> }
         @if (auth.canManageDoctors()) {
           <a [routerLink]="['/doctors', d.id, 'edit']" class="btn btn-light">Edit</a>

@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { EMPTY, expand, reduce } from 'rxjs';
 import { AppointmentsService } from '../../core/appointments/appointments.service';
 import { Appointment } from '../../core/appointments/appointment.models';
 import { appointmentScope } from '../../core/appointments/appointment-scope';
@@ -9,7 +10,7 @@ import { DoctorsService } from '../../core/doctors/doctors.service';
 import { humanize } from '../../core/format';
 import { errorMessage } from '../../core/http-errors';
 import { Doctor } from '../../core/models';
-import { addDays, cairoDateKey, cairoLocalToUtc, cairoTimeKey, cairoToday, formatDateKey, weekStart } from '../../core/time';
+import { addDays, cairoDateKey, cairoDayStartUtc, cairoTimeKey, cairoToday, formatDateKey, weekStart } from '../../core/time';
 
 interface Day { key: string; label: string; today: boolean; items: Appointment[]; }
 
@@ -101,14 +102,18 @@ export class AppointmentCalendar {
   constructor() {
     if (!this.scope.locked) this.doctorsApi.list().subscribe({ next: (d) => this.doctors.set(d), error: () => undefined });
     effect((onCleanup) => {
-      const from = cairoLocalToUtc(this.start(), '00:00');
-      const to = cairoLocalToUtc(addDays(this.start(), 7), '00:00');
+      const from = cairoDayStartUtc(this.start());
+      const to = cairoDayStartUtc(addDays(this.start(), 7));
       const doctorId = this.scope.doctorId ?? this.doctorId();
       const patientId = this.scope.patientId ?? '';
       this.loading.set(true);
       this.error.set(null);
-      const sub = this.api.list({ page: 1, pageSize: 200, from, to, doctorId, patientId }).subscribe({
-        next: (r) => { this.items.set(r.items); this.loading.set(false); },
+      const query = { pageSize: 100, from, to, doctorId, patientId };
+      const sub = this.api.list({ ...query, page: 1 }).pipe(
+        expand(page => page.page < page.totalPages ? this.api.list({ ...query, page: page.page + 1 }) : EMPTY),
+        reduce((items, page) => [...items, ...page.items], [] as Appointment[]),
+      ).subscribe({
+        next: (items) => { this.items.set(items); this.loading.set(false); },
         error: (e) => { this.error.set(errorMessage(e, 'Could not load the calendar.')); this.loading.set(false); },
       });
       onCleanup(() => sub.unsubscribe());

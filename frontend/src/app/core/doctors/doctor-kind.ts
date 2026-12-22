@@ -26,6 +26,9 @@ export function doctorKind(d: KindedDoctor): DoctorKind {
 
 export const isRadiologist = (d: KindedDoctor) => doctorKind(d) === 'Radiologist';
 
+/** Use the linked role when returned; the service remains authoritative for public doctor listings. */
+export const isBookableDoctor = (d: KindedDoctor) => d.role != null ? d.role === 'ReferringPhysician' : !isRadiologist(d);
+
 /** Only imaging specialists can be assigned to an exam. */
 export const assignableRadiologists = <T extends KindedDoctor>(list: readonly T[]): T[] => list.filter(isRadiologist);
 

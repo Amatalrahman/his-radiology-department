@@ -9,6 +9,7 @@ import { DoctorsService } from '../../../core/doctors/doctors.service';
 import { DOCTOR_KIND_LABEL, doctorKind } from '../../../core/doctors/doctor-kind';
 import { Doctor } from '../../../core/models';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
+import { modes } from '../../../core/modes';
 
 @Component({
   selector: 'app-doctor-detail',
@@ -24,6 +25,7 @@ export class DoctorDetail {
   private readonly notices = inject(NoticeService);
   protected readonly auth = inject(AuthService);
   protected readonly features = features;
+  protected readonly liveAppointments = modes.appointments === 'http';
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly doctor = signal<Doctor | null>(null);

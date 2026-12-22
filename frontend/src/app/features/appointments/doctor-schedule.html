@@ -1,0 +1,67 @@
+<p><a routerLink="/appointments">Back to appointments</a></p>
+<div class="page-head"><h1>Doctor schedules</h1></div>
+@if (!live) {
+  <section class="card"><p>Schedule management is available when appointments use the clinic server.</p></section>
+} @else {
+  <section class="card">
+    <label class="field"><span>Referring physician</span>
+      <select name="schedule-doctor" [value]="doctorId()" [disabled]="busy() || loading()" (change)="chooseDoctor($event)">
+        <option value="">Choose a doctor</option>
+        @for (doctor of doctors(); track doctor.id) { <option [value]="doctor.id">{{ doctor.fullName }} · {{ doctor.specialty }}</option> }
+      </select>
+    </label>
+    <button type="button" class="btn btn-light btn-small" [disabled]="busy() || loading() || !doctorId()" (click)="reload.update(value => value + 1)">Refresh schedule</button>
+    @if (!doctors().length && !error()) { <p class="muted">No referring physicians are available. Add a doctor before configuring their schedule.</p> }
+  </section>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p role="status">Loading schedule…</p> }
+  @if (schedule(); as current) {
+    <div class="stack">
+      <form class="card" [formGroup]="hoursForm" (ngSubmit)="saveHours()">
+        <div class="card-head"><h2>Weekly working hours</h2><span class="muted">{{ current.slotDurationMinutes }} minute appointments · {{ current.timeZoneId }}</span></div>
+        @if (!hasHours()) { <p class="muted">This doctor has no bookable times yet. Add working hours to open appointment slots.</p> }
+        <fieldset class="schedule-fields" [disabled]="busy()">
+          <div formArrayName="hours">
+            @for (window of hours.controls; track window; let i = $index) {
+              <div class="form-grid" [formGroupName]="i">
+                <label class="field"><span>Day</span><select formControlName="dayOfWeek">@for (day of weekdays; track day) { <option [value]="day">{{ day }}</option> }</select></label>
+                <label class="field"><span>Opens (Cairo)</span><input type="time" formControlName="startLocal" required /></label>
+                <label class="field"><span>Closes (Cairo)</span><input type="time" formControlName="endLocal" required /></label>
+                <div class="actions-row"><button type="button" class="btn btn-light" (click)="removeWindow(i)" [attr.aria-label]="'Remove working window ' + (i + 1)">Remove</button></div>
+              </div>
+            }
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-light" [disabled]="hours.length >= 35" (click)="addWindow()">Add working window</button>
+            <button type="submit" class="btn">{{ busy() ? 'Saving…' : 'Save working hours' }}</button>
+          </div>
+        </fieldset>
+        <p class="muted">Saving replaces all weekly hours. Changes that overlap existing appointments must be resolved by rescheduling those appointments first.</p>
+      </form>
+
+      <section class="card">
+        <h2>Time off</h2>
+        <p class="muted">All dates and times below use Cairo time.</p>
+        <form [formGroup]="timeOffForm" (ngSubmit)="addTimeOff()">
+          <fieldset class="schedule-fields" [disabled]="busy()">
+            <div class="form-grid">
+              <label class="field"><span>From *</span><input type="datetime-local" formControlName="start" required /></label>
+              <label class="field"><span>Until *</span><input type="datetime-local" formControlName="end" required /></label>
+              <label class="field"><span>Reason (optional)</span><input type="text" formControlName="reason" maxlength="500" /></label>
+            </div>
+            <button type="submit" class="btn">Add time off</button>
+          </fieldset>
+        </form>
+        <div class="table-wrap"><table>
+          <thead><tr><th>From (Cairo)</th><th>Until (Cairo)</th><th>Reason</th><th></th></tr></thead>
+          <tbody>
+            @for (entry of timeOff(); track entry.id) {
+              <tr><td>{{ entry.startUtc | cairoDate:'datetime' }}</td><td>{{ entry.endUtc | cairoDate:'datetime' }}</td><td>{{ entry.reason || '—' }}</td>
+                <td><button type="button" class="btn btn-light btn-small" [disabled]="busy()" (click)="removeTimeOff(entry.id)" [attr.aria-label]="'Remove time off starting ' + (entry.startUtc | cairoDate:'datetime')">Remove</button></td></tr>
+            } @empty { <tr><td colspan="4" class="empty-row">No time off has been added.</td></tr> }
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+  }
+}

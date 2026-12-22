@@ -1,0 +1,42 @@
+<section class="card">
+  <div class="card-head">
+    <h2>Google Calendar</h2>
+    <button type="button" class="btn btn-light btn-small" [disabled]="busy()" (click)="refresh()">
+      Refresh status
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="error-banner" role="alert">{{ error() }}</p>
+  }
+
+  @if (connection(); as state) {
+    @if (!state.enabled) {
+      <p class="muted">Calendar connection is currently unavailable. Contact the clinic team.</p>
+    } @else {
+      <p role="status">{{ state.requiresReconnection ? 'Reconnect your Google account to resume calendar updates.' : state.connected ? 'Your Google Calendar is connected.' : 'Connect your Google account to receive appointments on your primary calendar.' }}</p>
+      <p class="muted">Bookings, rescheduling, and cancellations update your calendar. Personal Google events do not change appointment availability.</p>
+
+      <div class="actions-row">
+        @if (!state.connected || state.requiresReconnection) {
+          <button type="button" class="btn" [disabled]="busy()" (click)="connect()">
+            {{ state.requiresReconnection ? 'Reconnect Google Calendar' : 'Connect Google Calendar' }}
+          </button>
+        }
+        @if (state.connected) {
+          <button type="button" class="btn btn-light" [disabled]="busy()" (click)="disconnect()">Disconnect</button>
+        }
+      </div>
+
+      @if (authorizationUrl(); as url) {
+        <p><a [href]="url" class="btn" target="_blank" rel="noopener noreferrer">Continue with Google</a></p>
+        <p class="muted" role="status">Complete authorization in the new tab. This page checks the connection automatically; you can close the Google tab once connected.</p>
+      }
+      @if (state.connected) {
+        <small class="muted">Disconnecting leaves existing exported appointments in Google.</small>
+      }
+    }
+  } @else if (busy()) {
+    <p role="status">Loading connection…</p>
+  }
+</section>

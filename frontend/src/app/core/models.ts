@@ -85,6 +85,8 @@ export interface Doctor {
   yearsOfExperience: number;
   photoUrl: string | null;
   email: string | null;
+  /** Returned only after account creation; never persisted in browser storage. */
+  temporaryPassword?: string;
   /**
    * Role of the account linked to this doctor. Only returned to an Administrator
    * (omitted for everyone else); null when the doctor has no linked account.

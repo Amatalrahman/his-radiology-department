@@ -1,8 +1,8 @@
 import type { AppEnvironment } from './environment.model';
 
 /**
- * Development default: real auth and patients (delivered in Phase 1); Phase 2 modules run on
- * in-memory mocks until their backend is ready. Switch a module to 'http' the day its API lands.
+ * Development uses real auth, patients, doctors, and appointments. Remaining modules run on
+ * in-memory mocks until their backend integration is ready.
  * For a fully offline demo use `ng serve -c mock` (every module mocked).
  */
 export const environment: AppEnvironment = {
@@ -12,11 +12,11 @@ export const environment: AppEnvironment = {
     auth: 'http',
     registration: 'off',
     patients: 'http',
-    doctors: 'mock',
+    doctors: 'http',
     inquiries: 'mock',
     users: 'mock',
     profiles: 'mock',
-    appointments: 'mock',
+    appointments: 'http',
     exams: 'mock',
     files: 'mock',
     dashboard: 'mock',
@@ -24,7 +24,7 @@ export const environment: AppEnvironment = {
   },
   /** Temporary integration switches (see DevBypass). */
   devBypass: {
-    // Patients are real but appointments/exams are still mock: linked ids cannot match real patients. Set false once M2 + M3 are 'http'.
+    // Exams still use synthetic patient IDs. Disable this once the remaining exam integration uses HTTP.
     unscopedPatientAccess: true,
   },
 };

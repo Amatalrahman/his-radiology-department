@@ -1,6 +1,6 @@
 import { Appointment, AppointmentStatus } from './appointment.models';
 
-export const DURATIONS = [15, 30, 45, 60] as const;
+export const DURATIONS = [30] as const;
 export const DEFAULT_DURATION = 30;
 
 export const canReschedule = (s: AppointmentStatus) => s === 'Scheduled' || s === 'Confirmed';
@@ -18,6 +18,16 @@ export function nextStatuses(s: AppointmentStatus): AppointmentStatus[] {
     case 'CheckedIn': return ['Completed'];
     default: return [];
   }
+}
+
+/** UI timing follows the service rules; the API rechecks every action. */
+export function canMoveAppointment(a: Pick<Appointment, 'status' | 'startUtc'>, now = Date.now()): boolean {
+  return canReschedule(a.status) && Date.parse(a.startUtc) > now;
+}
+
+export function availableStatusMoves(a: Pick<Appointment, 'status' | 'startUtc' | 'endUtc'>, now = Date.now()): AppointmentStatus[] {
+  return nextStatuses(a.status).filter(s =>
+    s === 'CheckedIn' ? Date.parse(a.startUtc) <= now : s === 'NoShow' ? Date.parse(a.endUtc) <= now : true);
 }
 
 export const STATUS_ACTION_LABEL: Partial<Record<AppointmentStatus, string>> = {

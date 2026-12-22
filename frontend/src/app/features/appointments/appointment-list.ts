@@ -6,11 +6,12 @@ import { AppointmentsService } from '../../core/appointments/appointments.servic
 import { APPOINTMENT_STATUSES, AppointmentStatus } from '../../core/appointments/appointment.models';
 import { appointmentScope } from '../../core/appointments/appointment-scope';
 import { AuthService } from '../../core/auth/auth.service';
+import { modes } from '../../core/modes';
 import { groupDoctors } from '../../core/doctors/doctor-kind';
 import { DoctorsService } from '../../core/doctors/doctors.service';
 import { humanize } from '../../core/format';
 import { Doctor } from '../../core/models';
-import { addDays, cairoLocalToUtc, cairoToday } from '../../core/time';
+import { addDays, cairoDayStartUtc, cairoToday } from '../../core/time';
 import { CairoDatePipe } from '../../shared/cairo-date.pipe';
 import { Pager } from '../../shared/pager/pager';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
@@ -31,6 +32,7 @@ export class AppointmentList {
   protected readonly statuses = APPOINTMENT_STATUSES;
   protected readonly humanize = humanize;
   protected readonly canBook = computed(() => this.auth.can('appointments.book'));
+  protected readonly canManageSchedules = computed(() => modes.appointments === 'http' && this.auth.can('appointments.manage'));
   /** Doctors and patients are locked to their own identity: no doctor picker, the filter is always theirs. */
   protected readonly scope = computed(() => appointmentScope(this.auth.user()));
   protected readonly doctors = signal<Doctor[]>([]);
@@ -56,7 +58,7 @@ export class AppointmentList {
   /** Date windows are Cairo days converted to UTC instants. */
   private bounds(r: Range): { from?: string; to?: string } {
     const today = cairoToday();
-    const start = (d: string) => cairoLocalToUtc(d, '00:00');
+    const start = cairoDayStartUtc;
     switch (r) {
       case 'today': return { from: start(today), to: start(addDays(today, 1)) };
       case 'week': return { from: start(today), to: start(addDays(today, 7)) };

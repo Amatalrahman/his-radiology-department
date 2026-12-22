@@ -80,10 +80,10 @@ test('appointments.book: Administrator, Staff and Patient only; ReferringPhysici
   for (const r of ['Administrator', 'Staff', 'Patient']) assert.equal(can(r, 'appointments.book'), true, r);
   for (const r of ['Radiologist', 'ReferringPhysician']) assert.equal(can(r, 'appointments.book'), false, r);
   assert.equal(can(null, 'appointments.book'), false);
-  // ReferringPhysician still sees their appointments and works them, but cannot create or administer them
+  // Doctors can read assigned appointments; all operational changes belong to the clinic team.
   assert.equal(can('ReferringPhysician', 'appointments.view'), true);
-  assert.equal(can('ReferringPhysician', 'appointments.manageOwn'), true);
-  assert.equal(can('ReferringPhysician', 'appointments.status'), true);
+  assert.equal(can('ReferringPhysician', 'appointments.manageOwn'), false);
+  assert.equal(can('ReferringPhysician', 'appointments.status'), false);
   assert.equal(can('ReferringPhysician', 'appointments.manage'), false);
   assert.equal(can('ReferringPhysician', 'appointments.sync'), false);
   // patient scoping is unchanged: linked patients only, never all
@@ -152,6 +152,49 @@ test('appointment rules: status moves and overlap', () => {
   // half-open intervals: back-to-back slots do not conflict
   assert.equal(apptRules.overlaps(0, 30, 30, 60), false);
   assert.equal(apptRules.overlaps(0, 30, 29, 60), true);
+});
+
+test('appointment permissions match backend: doctors read, patients manage own, staff change statuses', () => {
+  for (const role of ['Radiologist', 'ReferringPhysician']) {
+    assert.equal(caps.hasCapability(role, 'appointments.view'), true);
+    for (const capability of ['appointments.book', 'appointments.manageOwn', 'appointments.manage', 'appointments.status', 'appointments.sync'])
+      assert.equal(caps.hasCapability(role, capability), false, `${role}: ${capability}`);
+  }
+  assert.equal(caps.hasCapability('Patient', 'appointments.manageOwn'), true);
+  assert.equal(caps.hasCapability('Patient', 'appointments.status'), false);
+  for (const role of ['Administrator', 'Staff']) {
+    assert.equal(caps.hasCapability(role, 'appointments.manage'), true);
+    assert.equal(caps.hasCapability(role, 'appointments.status'), true);
+  }
+  assert.deepEqual(apptRules.DURATIONS, [30]);
+});
+
+test('appointment actions respect the exact start and end boundaries', () => {
+  const a = { status: 'Scheduled', startUtc: '2030-01-07T08:00:00Z', endUtc: '2030-01-07T08:30:00Z' };
+  const start = Date.parse(a.startUtc), end = Date.parse(a.endUtc);
+  assert.equal(apptRules.canMoveAppointment(a, start - 1), true);
+  assert.equal(apptRules.canMoveAppointment(a, start), false);
+  assert.equal(apptRules.canMoveAppointment({ ...a, status: 'CheckedIn' }, start - 1), false);
+  assert.deepEqual(apptRules.availableStatusMoves(a, start - 1), ['Confirmed']);
+  assert.deepEqual(apptRules.availableStatusMoves(a, start), ['Confirmed', 'CheckedIn']);
+  assert.deepEqual(apptRules.availableStatusMoves(a, end), ['Confirmed', 'CheckedIn', 'NoShow']);
+  assert.deepEqual(apptRules.availableStatusMoves({ ...a, status: 'Completed' }, end), []);
+});
+
+test('Cairo day boundaries include the full 23-hour spring and 25-hour autumn days', () => {
+  const hours = (date, next) => (Date.parse(time.cairoDayStartUtc(next)) - Date.parse(time.cairoDayStartUtc(date))) / 3600000;
+  assert.equal(hours('2026-04-24', '2026-04-25'), 23);
+  assert.equal(hours('2026-10-29', '2026-10-30'), 25);
+  assert.equal(time.cairoDateKey(time.cairoDayStartUtc('2026-04-24')), '2026-04-24');
+  assert.equal(time.cairoTimeKey(time.cairoDayStartUtc('2026-04-24')), '01:00');
+});
+
+test('time off inputs use Cairo rather than browser time and reject clock-change ambiguity', () => {
+  assert.equal(time.cairoDateTimeInputToUtc('2026-12-20T10:00'), '2026-12-20T08:00:00.000Z');
+  assert.equal(time.cairoDateTimeInputToUtc('2026-07-15T10:00'), '2026-07-15T07:00:00.000Z');
+  assert.throws(() => time.cairoDateTimeInputToUtc('2026-04-24T00:30'), /does not exist/);
+  assert.throws(() => time.cairoDateTimeInputToUtc('2026-10-29T23:30'), /occurs twice/);
+  assert.throws(() => time.cairoDateTimeInputToUtc(''), /Choose a date/);
 });
 
 // ---------------- exams ----------------

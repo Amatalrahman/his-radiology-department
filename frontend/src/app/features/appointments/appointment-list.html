@@ -2,6 +2,7 @@
   <h1>Appointments</h1>
   <div class="actions-row">
     <a routerLink="/appointments/calendar" class="btn btn-light">Calendar view</a>
+    @if (canManageSchedules()) { <a routerLink="/appointments/schedules" class="btn btn-light">Doctor schedules</a> }
     @if (canBook()) { <a routerLink="/appointments/new" class="btn">Book appointment</a> }
   </div>
 </div>

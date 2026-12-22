@@ -4,7 +4,7 @@ import { Appointment } from '../../core/appointments/appointment.models';
 import { appointmentScope } from '../../core/appointments/appointment-scope';
 import { AppointmentsService } from '../../core/appointments/appointments.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { cairoLocalToUtc, cairoToday } from '../../core/time';
+import { cairoDayStartUtc, cairoToday } from '../../core/time';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
 import { Patient } from '../../core/models';
 import { PatientsService } from '../../core/patients/patients.service';
@@ -16,11 +16,13 @@ import { PatientImagingHistory, PatientVisits } from '../profiles/patient-histor
 import { PatientContactCard } from './patient-contact-card';
 import { PatientAppointmentsPanel, PatientExamsPanel } from '../profiles/patient-activity-panels';
 import { PatientProfilePanel } from '../profiles/patient-profile-panel';
+import { GoogleCalendarPanel } from '../appointments/google-calendar-panel';
+import { modes } from '../../core/modes';
 
 /** Placeholder profile page for any signed-in user. Patients also see their own record. */
 @Component({
   selector: 'app-me',
-  imports: [CairoDatePipe, RouterLink, StatusBadge, PatientProfilePanel, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, FilesPanel, PatientContactCard, PatientImagingHistory, PatientVisits],
+  imports: [CairoDatePipe, RouterLink, StatusBadge, PatientProfilePanel, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, FilesPanel, PatientContactCard, PatientImagingHistory, PatientVisits, GoogleCalendarPanel],
   templateUrl: './me.html',
 })
 export class Me {
@@ -29,6 +31,7 @@ export class Me {
   private readonly appointments = inject(AppointmentsService);
 
   protected readonly features = features;
+  protected readonly liveAppointments = modes.appointments === 'http';
   protected readonly user = this.auth.user;
   protected readonly isPatient = computed(() => this.auth.role() === 'Patient');
   protected readonly record = signal<Patient | null>(null);
@@ -40,7 +43,7 @@ export class Me {
 
   constructor() {
     if (this.isDoctor() && features.appointments && this.auth.can('appointments.view') && this.scope.doctorId) {
-      this.appointments.list({ page: 1, pageSize: 5, doctorId: this.scope.doctorId, from: cairoLocalToUtc(cairoToday(), '00:00') }).subscribe({
+      this.appointments.list({ page: 1, pageSize: 5, doctorId: this.scope.doctorId, from: cairoDayStartUtc(cairoToday()) }).subscribe({
         next: (r) => this.myAppointments.set(r.items),
         error: () => this.myAppointments.set([]),
       });

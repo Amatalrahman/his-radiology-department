@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Doctor, DoctorInput } from '../models';
 import { DoctorsService } from './doctors.service';
@@ -11,19 +11,21 @@ export class HttpDoctorsService extends DoctorsService {
   private readonly url = `${environment.apiBaseUrl}/doctors`;
 
   list(): Observable<Doctor[]> {
-    return this.http.get<Doctor[]>(this.url);
+    return this.http.get<Doctor[]>(this.url).pipe(map(rows => rows.map(normalizeDoctor)));
   }
 
   get(id: string): Observable<Doctor> {
-    return this.http.get<Doctor>(`${this.url}/${encodeURIComponent(id)}`);
+    return this.http.get<Doctor>(`${this.url}/${encodeURIComponent(id)}`).pipe(map(normalizeDoctor));
   }
 
   create(input: DoctorInput): Observable<Doctor> {
-    return this.http.post<Doctor>(this.url, toFormData(input));
+    if (input.photo || input.removePhoto) return unsupportedPhoto();
+    return this.http.post<Doctor>(this.url, doctorBody(input)).pipe(map(normalizeDoctor));
   }
 
   update(id: string, input: DoctorInput): Observable<Doctor> {
-    return this.http.put<Doctor>(`${this.url}/${encodeURIComponent(id)}`, toFormData(input));
+    if (input.photo || input.removePhoto) return unsupportedPhoto();
+    return this.http.put<Doctor>(`${this.url}/${encodeURIComponent(id)}`, doctorBody(input)).pipe(map(normalizeDoctor));
   }
 
   delete(id: string): Observable<void> {
@@ -31,16 +33,12 @@ export class HttpDoctorsService extends DoctorsService {
   }
 }
 
-/** multipart/form-data, same convention as patients. */
-function toFormData(input: DoctorInput): FormData {
-  const fd = new FormData();
-  fd.append('fullName', input.fullName);
-  fd.append('specialty', input.specialty);
-  fd.append('bio', input.bio);
-  fd.append('yearsOfExperience', String(input.yearsOfExperience));
-  fd.append('email', input.email);
-  fd.append('role', input.role);
-  if (input.photo) fd.append('photo', input.photo, input.photo.name);
-  else if (input.removePhoto) fd.append('removePhoto', 'true');
-  return fd;
+function doctorBody(input: DoctorInput) {
+  return { fullName: input.fullName, specialty: input.specialty, bio: input.bio,
+    yearsOfExperience: input.yearsOfExperience, email: input.email, role: input.role };
+}
+
+function normalizeDoctor(doctor: Doctor): Doctor { return { ...doctor, photoUrl: doctor.photoUrl ?? null }; }
+function unsupportedPhoto(): Observable<never> {
+  return throwError(() => new HttpErrorResponse({ status: 400, error: { title: 'Doctor photo updates are not available.' } }));
 }

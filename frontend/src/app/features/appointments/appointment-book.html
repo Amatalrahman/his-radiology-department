@@ -22,11 +22,13 @@
           @for (d of doctors(); track d.id) { <option [value]="d.id">{{ d.fullName }} · {{ d.specialty }}</option> }
         </select>
         @if (form.controls.doctorId.touched && form.controls.doctorId.invalid) { <small class="error">Choose a referring physician.</small> }
+        @if (serverErrors()['doctorId']?.[0]; as message) { <small class="error">{{ message }}</small> }
       </label>
       <label class="field"><span>Length</span>
         <select name="duration" formControlName="duration" (change)="resetSlot()">
           @for (d of durations; track d) { <option [value]="d">{{ d }} minutes</option> }
         </select>
+        @if (serverErrors()['durationMinutes']?.[0]; as message) { <small class="error">{{ message }}</small> }
       </label>
       <label class="field"><span>Date *</span>
         <input name="date" type="date" formControlName="date" [min]="minDate" (change)="resetSlot()" />
@@ -36,8 +38,9 @@
     <div class="field">
       <span>Time * <small class="muted">(Cairo time)</small></span>
       <app-slot-picker [doctorId]="values().doctorId || null" [date]="values().date || null"
-                       [durationMinutes]="+values().duration" [selected]="slot()" (picked)="pickSlot($event)" />
+                       [durationMinutes]="+values().duration" [selected]="slot()" [reloadKey]="slotsRevision()" (picked)="pickSlot($event)" />
       @if (submitted() && !slot()) { <small class="error">Choose an available time.</small> }
+      @if (serverErrors()['startUtc']?.[0]; as message) { <small class="error">{{ message }}</small> }
       @if (chosenLabel(); as c) { <small class="hint">Selected: {{ c }}</small> }
     </div>
 

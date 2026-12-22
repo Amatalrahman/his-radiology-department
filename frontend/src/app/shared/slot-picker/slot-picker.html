@@ -1,0 +1,21 @@
+@if (!doctorId() || !date()) {
+  <p class="muted">Choose a doctor and a date to see available times.</p>
+} @else if (loading()) {
+  <p class="muted">Loading times…</p>
+} @else if (error()) {
+  <div class="error-banner" role="alert">{{ error() }}</div>
+} @else if (slots().length === 0) {
+  <p class="muted">The doctor does not work on this day. Try another date.</p>
+} @else {
+  <div class="slots" role="listbox" aria-label="Available times (Cairo time)">
+    @for (s of slots(); track s.startUtc) {
+      <button type="button" role="option" class="slot" [class.selected]="s.startUtc === selected()"
+              [attr.aria-selected]="s.startUtc === selected()" [disabled]="!s.available" (click)="picked.emit(s.startUtc)">
+        {{ label(s) }}
+      </button>
+    }
+  </div>
+  @if (!anyFree()) {
+    <p class="muted">Everything is booked on this day. Try another date.</p>
+  }
+}

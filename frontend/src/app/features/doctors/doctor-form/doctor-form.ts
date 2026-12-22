@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Doctor, DoctorInput } from '../../../core/models';
 import { DEFAULT_DOCTOR_ROLE, ROLE_OPTIONS, Role, isRole } from '../../../core/roles';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
+import { isMock } from '../../../core/modes';
 import { firstMessage } from '../../../shared/validators';
 
 type Field = 'fullName' | 'specialty' | 'email' | 'yearsOfExperience' | 'role' | 'bio';
@@ -50,7 +51,8 @@ export class DoctorForm implements OnInit, OnDestroy {
   readonly cancelled = output<void>();
 
   private readonly fb = inject(FormBuilder);
-  protected readonly roles = ROLE_OPTIONS;
+  protected readonly roles = ROLE_OPTIONS.filter(role => role.value !== 'Patient');
+  protected readonly canUploadPhoto = isMock('doctors');
 
   protected readonly form = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],

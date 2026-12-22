@@ -1,6 +1,13 @@
 <div class="page-head"><h1>{{ isEdit ? 'Edit doctor' : 'Add doctor' }}</h1></div>
 
-@if (loadError()) {
+@if (createdAccount(); as created) {
+  <section class="card">
+    <h2>Doctor account created</h2>
+    <p>Share these sign-in details securely with {{ created.fullName }}. The temporary password is shown only here.</p>
+    <dl class="dl"><dt>Username</dt><dd>{{ created.email }}</dd><dt>Temporary password</dt><dd><code>{{ created.temporaryPassword }}</code></dd></dl>
+    <a [routerLink]="['/doctors', created.id]" class="btn">Continue to doctor profile</a>
+  </section>
+} @else if (loadError()) {
   <div class="error-banner">{{ loadError() }}</div>
 } @else if (loading()) {
   <p class="muted">Loading…</p>

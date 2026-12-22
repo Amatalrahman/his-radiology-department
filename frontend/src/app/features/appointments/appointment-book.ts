@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AppointmentsService } from '../../core/appointments/appointments.service';
 import { DEFAULT_DURATION, DURATIONS } from '../../core/appointments/appointment.rules';
 import { AuthService } from '../../core/auth/auth.service';
-import { isRadiologist } from '../../core/doctors/doctor-kind';
+import { isBookableDoctor } from '../../core/doctors/doctor-kind';
 import { PatientAccess } from '../../core/patients/patient-access.service';
 import { DoctorsService } from '../../core/doctors/doctors.service';
 import { conflictAwareMessage, errorMessage, fieldErrors } from '../../core/http-errors';
@@ -38,6 +38,7 @@ export class AppointmentBook {
   protected readonly doctors = signal<Doctor[]>([]);
   protected readonly patient = signal<Patient | null>(null);
   protected readonly slot = signal<string | null>(null);
+  protected readonly slotsRevision = signal(0);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
@@ -55,7 +56,7 @@ export class AppointmentBook {
   protected readonly chosenLabel = computed(() => { const s = this.slot(); return s ? `${formatCairo(s, 'long')} (Cairo time)` : null; });
 
   constructor() {
-    this.doctorsApi.list().subscribe({ next: (d) => this.doctors.set(d.filter((x) => !isRadiologist(x))), error: (e) => this.error.set(errorMessage(e, 'Could not load doctors.')) });
+    this.doctorsApi.list().subscribe({ next: (d) => this.doctors.set(d.filter(isBookableDoctor)), error: (e) => this.error.set(errorMessage(e, 'Could not load doctors.')) });
     this.form.valueChanges.subscribe(() => this.values.set(this.form.getRawValue()));
   }
 
@@ -81,7 +82,7 @@ export class AppointmentBook {
         this.saving.set(false);
         this.serverErrors.set(fieldErrors(e));
         // 409 = the slot was taken meanwhile: ask for another time and refresh the grid
-        if (e?.status === 409) this.slot.set(null);
+        if (e?.status === 409) { this.slot.set(null); this.slotsRevision.update(v => v + 1); }
         this.error.set(conflictAwareMessage(e, 'Could not book the appointment.', 'That time is no longer available. Choose another time.'));
       },
     });

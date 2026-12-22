@@ -1,10 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, exhaustMap, timer } from 'rxjs';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AppointmentsService } from '../../core/appointments/appointments.service';
 import { Appointment, AppointmentStatus } from '../../core/appointments/appointment.models';
 import {
-  DURATIONS, MIN_NOTE, STATUS_ACTION_LABEL, canCancel, canReopen, canReschedule, durationOf, nextStatuses,
+  DEFAULT_DURATION, DURATIONS, MIN_NOTE, STATUS_ACTION_LABEL, canReopen, canMoveAppointment, availableStatusMoves,
 } from '../../core/appointments/appointment.rules';
 import { AuthService } from '../../core/auth/auth.service';
 import { conflictAwareMessage, errorMessage, fieldErrors, isNotFound } from '../../core/http-errors';
@@ -36,6 +38,9 @@ export class AppointmentDetail {
   protected readonly notFound = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly pollError = signal<string | null>(null);
+  protected readonly now = signal(Date.now());
+  protected readonly slotsRevision = signal(0);
 
   protected readonly humanize = humanize;
   protected readonly dialog = signal<'reschedule' | 'cancel' | 'noshow' | 'reopen' | null>(null);
@@ -59,11 +64,11 @@ export class AppointmentDetail {
     const u = this.auth.user();
     if (this.auth.can('appointments.manage')) return true;
     if (!this.auth.can('appointments.manageOwn') || !u) return false;
-    return u.role === 'Patient' ? u.patientId === a.patientId : (!!u.doctorId && u.doctorId === a.doctorId) || a.createdByName === u.fullName;
+    return u.role === 'Patient' && u.patientId === a.patientId;
   });
-  protected readonly reschedulable = computed(() => !!this.appt() && this.canManage() && canReschedule(this.appt()!.status));
-  protected readonly cancellable = computed(() => !!this.appt() && this.canManage() && canCancel(this.appt()!.status));
-  protected readonly moves = computed(() => (this.appt() && this.auth.can('appointments.status') ? nextStatuses(this.appt()!.status) : []));
+  protected readonly reschedulable = computed(() => !!this.appt() && this.canManage() && canMoveAppointment(this.appt()!, this.now()));
+  protected readonly cancellable = this.reschedulable;
+  protected readonly moves = computed(() => (this.appt() && this.auth.can('appointments.status') ? availableStatusMoves(this.appt()!, this.now()) : []));
   /** Administrator/Staff can undo an accidental No-show; everyone else just reads the status and its history. */
   protected readonly reopenable = computed(() => !!this.appt() && canReopen(this.appt()!.status) && this.auth.can('appointments.reopen'));
   protected readonly history = computed(() => (this.appt()?.statusHistory ?? []).slice().reverse());
@@ -71,15 +76,23 @@ export class AppointmentDetail {
   protected readonly canRequestExam = computed(() => this.auth.can('exams.request') && ['CheckedIn', 'Completed'].includes(this.appt()?.status ?? ''));
 
   constructor() {
-    this.newDate.valueChanges.subscribe((v) => { this.newDateValue.set(v); this.newSlot.set(null); });
-    this.newDuration.valueChanges.subscribe((v) => { this.newDurationValue.set(+v); this.newSlot.set(null); });
-    this.api.get(this.id).subscribe({
+    timer(0, 1000).pipe(takeUntilDestroyed()).subscribe(() => this.now.set(Date.now()));
+    this.newDate.valueChanges.pipe(takeUntilDestroyed()).subscribe((v) => { this.newDateValue.set(v); this.newSlot.set(null); });
+    this.newDuration.valueChanges.pipe(takeUntilDestroyed()).subscribe((v) => { this.newDurationValue.set(+v); this.newSlot.set(null); });
+    this.api.get(this.id).pipe(takeUntilDestroyed()).subscribe({
       next: (a) => { this.appt.set(a); this.loading.set(false); },
       error: (e) => {
         this.loading.set(false);
         if (isNotFound(e)) this.notFound.set(true);
         else this.error.set(errorMessage(e, 'Could not load the appointment.'));
       },
+    });
+    effect(onCleanup => {
+      if (this.appt()?.calendarSync.status !== 'Pending' || this.busy()) return;
+      const polling = timer(3000, 3000).pipe(exhaustMap(() => this.api.get(this.id).pipe(
+        catchError(e => { this.pollError.set(errorMessage(e, 'Could not refresh calendar status. Retrying shortly.')); return EMPTY; }),
+      ))).subscribe(a => { this.pollError.set(null); this.appt.set(a); });
+      onCleanup(() => polling.unsubscribe());
     });
   }
 
@@ -105,7 +118,7 @@ export class AppointmentDetail {
     this.api.setStatus(this.id, kind === 'noshow' ? 'NoShow' : 'Scheduled', text || null).subscribe({
       next: (a) => {
         this.busy.set(false); this.appt.set(a); this.dialog.set(null);
-        this.notice.show(kind === 'noshow' ? 'Marked as no-show.' : 'Reopened as scheduled. You can check the patient in, or reschedule.', 'success');
+        this.notice.show(kind === 'noshow' ? 'Marked as no-show.' : 'Reopened as scheduled. The correction is recorded in the history.', 'success');
       },
       error: (e) => {
         this.busy.set(false);
@@ -122,7 +135,7 @@ export class AppointmentDetail {
   protected openReschedule() {
     const a = this.appt()!;
     this.newDate.setValue(cairoDateKey(a.startUtc) >= cairoToday() ? cairoDateKey(a.startUtc) : addDays(cairoToday(), 1));
-    this.newDuration.setValue(durationOf(a));
+    this.newDuration.setValue(DEFAULT_DURATION);
     this.newSlot.set(null);
     this.dialogError.set(null);
     this.dialog.set('reschedule');
@@ -138,7 +151,7 @@ export class AppointmentDetail {
       next: (a) => { this.busy.set(false); this.appt.set(a); this.dialog.set(null); this.notice.show('Appointment rescheduled.', 'success'); },
       error: (e) => {
         this.busy.set(false);
-        if (e?.status === 409) this.newSlot.set(null);
+        if (e?.status === 409) { this.newSlot.set(null); this.slotsRevision.update(v => v + 1); }
         this.dialogError.set(conflictAwareMessage(e, 'Could not reschedule.', 'That time is no longer available. Choose another time.'));
       },
     });

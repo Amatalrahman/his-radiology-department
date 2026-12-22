@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { errorMessage } from '../../../core/http-errors';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DoctorsService } from '../../../core/doctors/doctors.service';
 import { Doctor, DoctorInput } from '../../../core/models';
 import { NoticeService } from '../../../core/notice.service';
@@ -9,7 +9,7 @@ import { DoctorForm } from '../doctor-form/doctor-form';
 /** Administrator page for both /doctors/new (no id) and /doctors/:id/edit. */
 @Component({
   selector: 'app-doctor-edit',
-  imports: [DoctorForm],
+  imports: [DoctorForm, RouterLink],
   templateUrl: './doctor-edit.html',
 })
 export class DoctorEdit {
@@ -25,6 +25,7 @@ export class DoctorEdit {
   protected readonly loadError = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly createdAccount = signal<Doctor | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
 
   constructor() {
@@ -55,6 +56,11 @@ export class DoctorEdit {
     const call = this.id ? this.api.update(this.id, input) : this.api.create(input);
     call.subscribe({
       next: (d) => {
+        if (!this.isEdit && d.temporaryPassword) {
+          this.saving.set(false);
+          this.createdAccount.set(d);
+          return;
+        }
         this.notices.show(this.isEdit ? `Saved changes to ${d.fullName}.` : `Added ${d.fullName}.`);
         this.router.navigate(['/doctors', d.id]);
       },

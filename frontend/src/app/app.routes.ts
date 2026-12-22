@@ -89,6 +89,10 @@ export const routes: Routes = [
           { path: '', loadComponent: () => import('./features/appointments/appointment-list').then((m) => m.AppointmentList) },
           { path: 'calendar', title: 'Calendar', loadComponent: () => import('./features/appointments/appointment-calendar').then((m) => m.AppointmentCalendar) },
           {
+            path: 'schedules', title: 'Doctor schedules', canActivate: [capabilityGuard('appointments.manage')],
+            loadComponent: () => import('./features/appointments/doctor-schedule').then((m) => m.DoctorSchedule),
+          },
+          {
             path: 'new', title: 'Book appointment', canActivate: [capabilityGuard('appointments.book')],
             loadComponent: () => import('./features/appointments/appointment-book').then((m) => m.AppointmentBook),
           },

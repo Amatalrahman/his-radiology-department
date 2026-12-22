@@ -42,6 +42,28 @@ export function cairoTimeKey(iso: string | Date): string {
 
 export const cairoToday = () => cairoDateKey(new Date());
 
+/** First valid instant of a Cairo day; the spring DST transition skips midnight. */
+export function cairoDayStartUtc(date: string): string {
+  for (let hour = 0; hour <= 3; hour++) {
+    const wall = `${String(hour).padStart(2, '0')}:00`;
+    const utc = cairoLocalToUtc(date, wall);
+    if (cairoDateKey(utc) === date && cairoTimeKey(utc) === wall) return utc;
+  }
+  throw new Error('Choose a valid Cairo calendar date.');
+}
+
+/** datetime-local inputs are Cairo wall time, independently of the browser time zone. */
+export function cairoDateTimeInputToUtc(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error('Choose a date and time.');
+  const date = value.slice(0, 10), time = value.slice(11);
+  const utc = cairoLocalToUtc(date, time);
+  const matches = (instant: string) => cairoDateKey(instant) === date && cairoTimeKey(instant) === time;
+  if (!matches(utc)) throw new Error('This Cairo time does not exist because the clocks change. Choose another time.');
+  if ([-60, 60].some(minutes => matches(new Date(Date.parse(utc) + minutes * 60_000).toISOString())))
+    throw new Error('This Cairo time occurs twice because the clocks change. Choose another time.');
+  return utc;
+}
+
 export function addDays(dateKey: string, n: number): string {
   const [y, m, d] = dateKey.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);

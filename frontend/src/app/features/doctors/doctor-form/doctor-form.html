@@ -1,6 +1,7 @@
 <form class="card card-wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <div class="photo-block">
     <app-patient-avatar [name]="form.controls.fullName.value || 'New doctor'" [photoUrl]="photoShown()" [size]="96" />
+    @if (canUploadPhoto) {
     <div class="photo-actions">
       <label class="btn btn-light btn-small">
         Choose photo
@@ -12,6 +13,7 @@
       <small class="hint">JPG, PNG or WEBP, up to 2 MB.</small>
       @if (photoMessage(); as m) { <small class="error">{{ m }}</small> }
     </div>
+    }
   </div>
 
   <div class="form-grid">
