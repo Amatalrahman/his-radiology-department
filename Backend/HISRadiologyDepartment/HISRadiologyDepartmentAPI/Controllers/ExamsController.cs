@@ -124,6 +124,8 @@ public class ExamsController : ControllerBase
 
 
     [HttpGet("count")]
+
+    [Authorize(Roles = Roles.Administrator)]
     public async Task<IActionResult> Count()
     {
         return Ok(await _examService.Count());
