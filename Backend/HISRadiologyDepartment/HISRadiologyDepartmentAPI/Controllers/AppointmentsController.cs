@@ -7,6 +7,7 @@ using Domain.Doctors;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace HISRadiologyDepartmentAPI.Controllers;
 
@@ -51,15 +52,23 @@ public sealed class AppointmentsController(IAppointmentService service) : Appoin
 
     [HttpGet("count")]
     [Authorize(Roles = Roles.Administrator)]
-    public async Task<IActionResult> Count(AppointmentStatus status)
+    public async Task<IActionResult> Count([FromQuery, BindRequired] AppointmentStatus status)
     {
-        return Ok(service.CountAsync(status));
+        return Ok(await service.CountAsync(status));
     }
 
+    /// from and to are clinic calendar dates (yyyy-MM-dd), both included.
     [HttpGet("count/date")]
     [Authorize(Roles = Roles.Administrator)]
-    public async Task<IActionResult> Count(AppointmentStatus status,DateTime from,DateTime to)
+    public Task<ActionResult<List<CountGraphResponseDto>>> Count(
+        [FromQuery, BindRequired] AppointmentStatus status, [FromQuery, BindRequired] DateOnly from, [FromQuery, BindRequired] DateOnly to) =>
+        ExecuteAsync(() => service.CountAsync(status, from, to));
+
+    /// from and to are UTC instants like in the list endpoint; leave them out to count everything.
+    [HttpGet("count/status")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> CountByStatus([FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to)
     {
-        return Ok(service.CountAsync(status,from, to));
+        return Ok(await service.CountByStatusAsync(from, to));
     }
 }

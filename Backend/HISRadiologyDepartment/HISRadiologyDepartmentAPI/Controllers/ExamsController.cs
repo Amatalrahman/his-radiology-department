@@ -131,6 +131,20 @@ public class ExamsController : ControllerBase
         return Ok(await _examService.Count());
     }
 
+    [HttpGet("count/status")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> CountByStatus([FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to)
+    {
+        return Ok(await _examService.CountByStatusAsync(from, to));
+    }
+
+    [HttpGet("count/modality")]
+    [Authorize(Roles = Roles.Administrator)]
+    public async Task<IActionResult> CountByModality([FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to)
+    {
+        return Ok(await _examService.CountByModalityAsync(from, to));
+    }
+
     private ExamCallerContext? GetCaller()
     {
         var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);

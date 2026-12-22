@@ -6,6 +6,6 @@ Medical history remains available at `patients/{patientId}/history`. Its form an
 
 Patients load their record with `GET patients/me` and save contact details with `PATCH patients/me`, followed by a fresh GET. Only phone and address can be edited; email remains managed by clinic staff.
 
-There are also no user administration or dashboard statistics routes. These screens remain available in mock mode only. HTTP mode hides their navigation and guards their routes, and their service implementations fail locally without issuing nonexistent requests. Environment settings are preserved.
+User administration uses `users` as described in [phase2-contract.md](phase2-contract.md), except that the server does not record `lastLoginUtc` yet, so "Last sign-in" stays empty. There is no single `dashboard/stats` route: the dashboard combines `patients/count`, `doctors/count`, `exams/count` (in progress), `exams/count/status`, `exams/count/modality`, `appointments/count/status`, `appointments/count/date` and the pending total from `contactmessages/search`. All of these are Administrator only. `appointments/count/date` takes Cairo calendar dates (both included); the other `from`/`to` filters are UTC instants (end excluded).
 
 Known existing backend differences outside this cleanup: the general patient list endpoint currently ignores search/sort parameters, and clinical roles cannot use the administrative patient detail endpoint. Those require separate API work; removing the old profile form does not expand backend access.

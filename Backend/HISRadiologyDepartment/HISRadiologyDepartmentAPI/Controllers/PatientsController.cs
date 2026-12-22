@@ -139,8 +139,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         [Authorize(Roles = Roles.Administrator)]
         public async Task<IActionResult> Counter()
         {
-
-            return Ok(await _unitOfWork.Repository<Patient>().CountAsync());
+            return Ok(await _patientService.Counter());
         }
 
         [HttpGet("{id:guid}/photo")]

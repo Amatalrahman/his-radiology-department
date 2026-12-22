@@ -17,6 +17,17 @@ public sealed class AppointmentTime
         Zone = TimeZoneInfo.FindSystemTimeZoneById(options.TimeZoneId);
     }
 
+    public DateOnly LocalDate(DateTime utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone));
+
+    /// First instant of a clinic day. Cairo's spring clock change skips midnight, so step to the first valid time.
+    public DateTime DayStartUtc(DateOnly day)
+    {
+        var local = day.ToDateTime(TimeOnly.MinValue);
+        while (Zone.IsInvalidTime(local)) local = local.AddMinutes(15);
+        return TimeZoneInfo.ConvertTimeToUtc(local, Zone);
+    }
+
     public void ValidateDuration(int minutes)
     {
         if (minutes != DurationMinutes)

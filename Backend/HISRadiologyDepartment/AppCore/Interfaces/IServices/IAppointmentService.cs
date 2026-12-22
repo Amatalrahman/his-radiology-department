@@ -18,7 +18,12 @@ public interface IAppointmentService
     Task<AppointmentResponse> RetryCalendarSyncAsync(Guid id, AppointmentCallerContext caller);
 
     Task<int> CountAsync(AppointmentStatus status);
-    Task<int> CountAsync(AppointmentStatus status,DateTime from, DateTime to);
+
+    /// Appointments with this status per clinic calendar day; both dates are included.
+    Task<List<CountGraphResponseDto>> CountAsync(AppointmentStatus status, DateOnly from, DateOnly to);
+
+    /// Appointments per status that start in [from, to). A missing bound is open.
+    Task<List<CountByResponseDto>> CountByStatusAsync(DateTimeOffset? from, DateTimeOffset? to);
 }
 
 public interface IDoctorAvailabilityService

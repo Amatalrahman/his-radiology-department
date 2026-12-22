@@ -8,7 +8,7 @@ import { examStore } from '../exams/mock-exams.service';
 import { inquiryStore } from '../inquiries/mock-inquiries.service';
 import { mockContext } from '../mock/mock-base';
 import { PatientsService } from '../patients/patients.service';
-import { cairoDateKey, cairoToday } from '../time';
+import { cairoDateKey, cairoToday, monthsUpTo } from '../time';
 import { DashboardQuery, DashboardStats } from './dashboard.models';
 import { DashboardService } from './dashboard.service';
 
@@ -34,17 +34,12 @@ export class MockDashboardService extends DashboardService {
       const today = cairoToday();
 
       // last 6 Cairo months, zero-filled, oldest first
-      const months: string[] = [];
-      const [y, m] = today.split('-').map(Number);
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(Date.UTC(y, m - 1 - i, 1));
-        months.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
-      }
+      const months = monthsUpTo(today, 6);
       return {
         totals: {
           patients: pat.totalCount, doctors: docs.length,
           appointmentsToday: appointmentStore.all().filter((a) => cairoDateKey(a.startUtc) === today && a.status !== 'Cancelled').length,
-          pendingExams: examStore.all().filter((e) => e.status !== 'ReportFinalized').length,
+          pendingExams: examStore.all().filter((e) => e.status === 'InProgress').length, // same rule as GET /exams/count
           openInquiries: inquiryStore.all().filter((i) => i.status === 'Pending').length,
         },
         appointmentsByStatus: APPOINTMENT_STATUSES.map((s) => ({ key: s, count: appts.filter((a) => a.status === s).length })),

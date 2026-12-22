@@ -7,7 +7,7 @@
   <input name="search-users" class="search" type="search" [formControl]="search" placeholder="Search name or email" aria-label="Search users" />
   <select name="filter-by-role" [formControl]="role" aria-label="Filter by role">
     <option value="">All roles</option>
-    @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+    @for (r of roles; track r.value) { <option [value]="r.value">{{ r.label }}</option> }
   </select>
   <select name="filter-by-status" [formControl]="active" aria-label="Filter by status">
     <option value="">Active and inactive</option>
@@ -58,12 +58,15 @@
       <label class="field"><span>Email *</span><input name="email" type="email" formControlName="email" />
         @if (err('email'); as e) { <small class="error">{{ e }}</small> }</label>
       <label class="field"><span>Role *</span>
-        <select name="role" formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }</select></label>
+        <select name="role" formControlName="role">@for (r of roles; track r.value) { <option [value]="r.value">{{ r.label }}</option> }</select>
+        @if (err('role'); as e) { <small class="error">{{ e }}</small> }</label>
       <div class="field-inline">
         <label class="field"><span>Patient record ID</span><input name="patientId" type="text" formControlName="patientId" placeholder="Optional" />
-          <small class="hint">Link a Patient account to its record.</small></label>
+          <small class="hint">Link a Patient account to its record.</small>
+          @if (err('patientId'); as e) { <small class="error">{{ e }}</small> }</label>
         <label class="field"><span>Doctor profile ID</span><input name="doctorId" type="text" formControlName="doctorId" placeholder="Optional" />
-          <small class="hint">Link a Radiologist or Referring Physician.</small></label>
+          <small class="hint">Link a Radiologist or Referring Physician.</small>
+          @if (err('doctorId'); as e) { <small class="error">{{ e }}</small> }</label>
       </div>
       @if (target !== 'new') {
         <label class="check"><input name="isActive" type="checkbox" formControlName="isActive" /> Account is active</label>

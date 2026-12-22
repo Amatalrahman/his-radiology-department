@@ -16,7 +16,7 @@ type Window = 'all' | '30' | '90' | '365';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Administrator overview: headline numbers and charts (GET /dashboard/stats). */
+/** Administrator overview: headline numbers and charts. */
 @Component({
   selector: 'app-dashboard',
   imports: [ReactiveFormsModule, RouterLink, BarChart, CairoDatePipe],

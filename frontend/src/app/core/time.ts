@@ -78,6 +78,12 @@ export function weekday(dateKey: string): number {
 /** First day (Sunday) of the week that contains `dateKey`. */
 export const weekStart = (dateKey: string) => addDays(dateKey, -weekday(dateKey));
 
+/** The `count` calendar months ending with the month of `dateKey`, as 'YYYY-MM', oldest first. */
+export function monthsUpTo(dateKey: string, count: number): string[] {
+  const [y, m] = dateKey.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => new Date(Date.UTC(y, m - count + i, 1)).toISOString().slice(0, 7));
+}
+
 export type CairoFormat = 'date' | 'time' | 'datetime' | 'long';
 
 const FORMATS: Record<CairoFormat, Intl.DateTimeFormatOptions> = {

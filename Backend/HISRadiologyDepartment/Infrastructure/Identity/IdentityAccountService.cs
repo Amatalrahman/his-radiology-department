@@ -90,7 +90,7 @@ public class IdentityAccountService : IIdentityAccountService
     }
 
     // 12 chars, guaranteed to satisfy the password rules (upper, lower, digit, symbol).
-    private static string GeneratePassword()
+    internal static string GeneratePassword()
     {
         const string upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
         const string lower = "abcdefghijkmnopqrstuvwxyz";

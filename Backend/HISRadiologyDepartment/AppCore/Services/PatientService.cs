@@ -185,5 +185,10 @@ namespace AppCore.Services
                 PhotoStorageKey = p.PhotoStorageKey
             };
         }
+
+        public Task<int> Counter()
+        {
+            return _unitOfWork.Repository<Patient>().CountAsync();
+        }
     }
 }

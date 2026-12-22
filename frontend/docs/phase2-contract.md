@@ -231,13 +231,13 @@ Access: same rule as the owning patient/exam. A Patient reads their own files on
 
 ## Dashboard (M4, Administrator)
 
-`GET /dashboard/stats?from=yyyy-MM-dd&to=yyyy-MM-dd` →
+There is no single stats route. `HttpDashboardService` builds the object below from the `count` endpoints listed in [endpoint-cleanup.md](endpoint-cleanup.md); `pendingExams` is the number of exams in progress:
 ```
 { totals: { patients, doctors, appointmentsToday, pendingExams, openInquiries },
   appointmentsByStatus: [ { key, count } ], completedVisitsByMonth: [ { key: "2026-11", count } ],
   examsByStatus: [ { key, count } ], examsByModality: [ { key, count } ], generatedAtUtc }
 ```
-Missing status/modality keys are fine; the charts show only what is returned.
+The API omits statuses and modalities without records; the service fills them in as 0.
 
 ## Per-module modes (frontend switch)
 

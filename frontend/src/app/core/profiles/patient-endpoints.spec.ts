@@ -4,8 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { HttpPatientsService } from '../patients/http-patients.service';
 import { HttpProfilesService } from './http-profiles.service';
-import { HttpUsersService } from '../users/http-users.service';
-import { HttpDashboardService } from '../dashboard/http-dashboard.service';
 
 describe('current patient API contracts', () => {
   let http: HttpTestingController;
@@ -15,7 +13,7 @@ describe('current patient API contracts', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      HttpPatientsService, HttpProfilesService, HttpUsersService, HttpDashboardService] });
+      HttpPatientsService, HttpProfilesService] });
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
@@ -57,14 +55,5 @@ describe('current patient API contracts', () => {
     api.deleteHistory('patient', 'entry').subscribe();
     const remove = http.expectOne(`${base}/patients/patient/history/entry`);
     expect(remove.request.method).toBe('DELETE'); remove.flush(null, { status: 204, statusText: 'No Content' });
-  });
-
-  it('does not issue requests for unavailable user and dashboard APIs', () => {
-    let failures = 0;
-    const error = (e: { status: number }) => { expect(e.status).toBe(501); failures++; };
-    TestBed.inject(HttpUsersService).get('user').subscribe({ error });
-    TestBed.inject(HttpDashboardService).stats({}).subscribe({ error });
-    expect(failures).toBe(2);
-    http.expectNone(() => true);
   });
 });

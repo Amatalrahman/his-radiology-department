@@ -20,5 +20,12 @@ public interface IRadiologyExamService
 
     Task<ExamResponseDto> FinalizeReportAsync(Guid id, string? note, ExamCallerContext caller);
 
+    /// Exams that are in progress right now.
     Task<int> Count();
+
+    /// Exams per workflow status requested in [from, to). A missing bound is open.
+    Task<List<CountByResponseDto>> CountByStatusAsync(DateTimeOffset? from, DateTimeOffset? to);
+
+    /// Exams per modality requested in [from, to). A missing bound is open.
+    Task<List<CountByResponseDto>> CountByModalityAsync(DateTimeOffset? from, DateTimeOffset? to);
 }

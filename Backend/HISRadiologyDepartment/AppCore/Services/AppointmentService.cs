@@ -1,3 +1,4 @@
+using System.Globalization;
 using AppCore.Common;
 using AppCore.DTOs.RequestDto.Appointment;
 using AppCore.DTOs.ResponseDto;
@@ -154,38 +155,54 @@ public sealed class AppointmentService(
         return await unitOfWork.Repository<Appointment>().CountAsync(a=>a.Status==status);
     }
 
-    public class CountGraphResponseDto
-    {
-        public string Date { get; set; } = string.Empty;
-        public int Count { get; set; }
-    }
-
     public async Task<List<CountGraphResponseDto>> CountAsync(
-        AppointmentStatus status, DateTime from, DateTime to)
+        AppointmentStatus status, DateOnly from, DateOnly to)
     {
-        var fromDate = from.Date;
-        var toDate = to.Date.AddDays(1);
+        if (to < from) throw new ValidationException("to", "The end date cannot be before the start date.");
+        var time = new AppointmentTime(options.Value);
+        var fromUtc = time.DayStartUtc(from);
+        var toUtc = time.DayStartUtc(to.AddDays(1));
 
-        var result = await unitOfWork.Repository<Appointment>()
+        var starts = await unitOfWork.Repository<Appointment>()
             .QuerySync()
             .Where(a => a.Status == status
-                && a.StartUtc >= fromDate
-                && a.StartUtc <= toDate)
-            .GroupBy(a => a.StartUtc.Date)
-            .Select(group => new
-            {
-                Date = group.Key,
-                Count = group.Count()
-            })
-            .OrderBy(group => group.Date)
+                && a.StartUtc >= fromUtc
+                && a.StartUtc < toUtc)
+            .Select(a => a.StartUtc)
             .ToListAsync();
 
-        return result.Select(group => new CountGraphResponseDto
-        {
-            Date = group.Date.ToString("yyyy-MM-dd"),
-            Count = group.Count
-        }).ToList();
+        // Grouped here rather than in SQL: a visit just after midnight in Cairo is still the previous day in UTC.
+        return starts
+            .GroupBy(time.LocalDate)
+            .OrderBy(group => group.Key)
+            .Select(group => new CountGraphResponseDto
+            {
+                Date = group.Key.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Count = group.Count()
+            }).ToList();
     }
+
+    public async Task<List<CountByResponseDto>> CountByStatusAsync(DateTimeOffset? from, DateTimeOffset? to)
+    {
+        var query = unitOfWork.Repository<Appointment>().QuerySync();
+        if (from.HasValue)
+        {
+            var fromUtc = from.Value.UtcDateTime;
+            query = query.Where(a => a.StartUtc >= fromUtc);
+        }
+        if (to.HasValue)
+        {
+            var toUtc = to.Value.UtcDateTime;
+            query = query.Where(a => a.StartUtc < toUtc);
+        }
+
+        var result = await query.GroupBy(a => a.Status)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync();
+        return result.OrderBy(group => group.Key)
+            .Select(group => new CountByResponseDto(group.Key.ToString(), group.Count)).ToList();
+    }
+
     private async Task<Appointment> LoadVisibleAsync(Guid id, AppointmentCallerContext caller)
     {
         AppointmentAccess.RequireKnownRole(caller);

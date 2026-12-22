@@ -14,6 +14,7 @@ using Domain.Patients;
 using Domain.Radiology_Scans;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AppCore.Services;
 
@@ -368,6 +369,40 @@ public class RadiologyExamService : IRadiologyExamService
     public async Task<int> Count()
     {
         return await _unitOfWork.Repository<RadiologyExam>().CountAsync(e=>e.Status==ExamStatus.InProgress);
+    }
+
+    public async Task<List<CountByResponseDto>> CountByStatusAsync(DateTimeOffset? from, DateTimeOffset? to)
+    {
+        var result = await RequestedBetween(from, to).GroupBy(e => e.Status)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync();
+        return result.OrderBy(group => group.Key)
+            .Select(group => new CountByResponseDto(group.Key.ToString(), group.Count)).ToList();
+    }
+
+    public async Task<List<CountByResponseDto>> CountByModalityAsync(DateTimeOffset? from, DateTimeOffset? to)
+    {
+        var result = await RequestedBetween(from, to).GroupBy(e => e.Modality)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync();
+        return result.OrderBy(group => group.Key)
+            .Select(group => new CountByResponseDto(group.Key.ToString(), group.Count)).ToList();
+    }
+
+    private IQueryable<RadiologyExam> RequestedBetween(DateTimeOffset? from, DateTimeOffset? to)
+    {
+        var query = _unitOfWork.Repository<RadiologyExam>().QuerySync();
+        if (from.HasValue)
+        {
+            var fromUtc = from.Value.UtcDateTime;
+            query = query.Where(e => e.RequestedAtUtc >= fromUtc);
+        }
+        if (to.HasValue)
+        {
+            var toUtc = to.Value.UtcDateTime;
+            query = query.Where(e => e.RequestedAtUtc < toUtc);
+        }
+        return query;
     }
 
     private async Task<(Guid? DoctorId, Guid? PatientId)> ResolveLinkedIdsAsync(ExamCallerContext caller)
