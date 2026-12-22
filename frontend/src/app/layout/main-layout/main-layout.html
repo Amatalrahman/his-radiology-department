@@ -17,7 +17,8 @@
       <div class="user">
         @if (auth.user(); as u) {
           @if (features.appointments && auth.can('appointments.book')) { <a routerLink="/appointments/new" class="btn btn-small cta">Book appointment</a> }
-          <a [routerLink]="home()" class="who" title="Open my area">{{ u.fullName }} · {{ u.role }}</a>
+          <a routerLink="/me" class="who" title="Open my profile">{{ u.fullName }} · {{ u.role }}</a>
+          <a routerLink="/me" class="btn btn-light btn-small">My profile</a>
           <button type="button" class="btn btn-outline btn-small" (click)="logout()">Logout</button>
         } @else {
           <a routerLink="/login" class="btn btn-outline btn-small">Sign in</a>

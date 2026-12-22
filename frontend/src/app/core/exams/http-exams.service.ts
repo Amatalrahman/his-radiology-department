@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PagedResult } from '../models';
 import { queryRecord } from '../paging';
-import { Exam, ExamCreate, ExamQuery, ExamReportInput, ExamStatus } from './exam.models';
+import { Exam, ExamCreate, ExamPrice, ExamQuery, ExamReportInput, ExamStatus } from './exam.models';
 import { ExamsService } from './exams.service';
 
 @Injectable()
@@ -17,6 +17,7 @@ export class HttpExamsService extends ExamsService {
     return this.http.get<PagedResult<Exam>>(this.url, { params: new HttpParams({ fromObject: queryRecord(q) }) });
   }
   get(id: string): Observable<Exam> { return this.http.get<Exam>(this.one(id)); }
+  prices(): Observable<ExamPrice[]> { return this.http.get<ExamPrice[]>(`${this.url}/prices`); }
   create(input: ExamCreate): Observable<Exam> { return this.http.post<Exam>(this.url, input); }
   advance(id: string, status: ExamStatus, note: string | null): Observable<Exam> {
     return this.http.post<Exam>(`${this.one(id)}/status`, { status, note });

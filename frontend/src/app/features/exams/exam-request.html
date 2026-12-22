@@ -35,6 +35,13 @@
       @if (serverErrors()['clinicalIndication']?.[0]; as e) { <small class="error">{{ e }}</small> }</label>
   </div>
 
+  <div class="info-banner" role="status" data-testid="estimated-cost">
+    @if (estimate(); as p) {
+      Estimated cost for {{ modalityLabel[p.modality] }}: <strong>{{ p.currency }} {{ p.estimatedPrice | number: '1.0-2' }}</strong>. The final price may differ.
+    } @else if (pricesLoading()) { Loading the estimated cost… }
+    @else { The estimated cost is not available right now. You can still request the exam. }
+  </div>
+
   <div class="form-footer">
     <a routerLink="/exams" class="btn btn-light">Cancel</a>
     <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Requesting…' : 'Request exam' }}</button>

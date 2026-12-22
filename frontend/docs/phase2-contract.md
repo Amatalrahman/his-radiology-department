@@ -157,6 +157,7 @@ statusHistory[] = { status, changedAtUtc, changedByName, note }
 `GET /exams?page&pageSize&status&modality&priority&patientId&search`, `GET /exams/{id}`,
 `POST /exams` `{ patientId, modality, bodyPart, clinicalIndication, priority, sourceAppointmentId, assignedRadiologistId, scheduledAtUtc }`
 (ReferringPhysician, Administrator, Staff may request; the requester is the caller).
+`GET /exams/prices` → `[ { modality, estimatedPrice, currency } ]` (same roles): estimates from the backend constants in `Domain/Constants/ExamPrices.cs`, shown on the request form and not stored on the exam.
 `POST /exams/{id}/status` `{ status, note }`: only the **next** status; `409` otherwise, and `409` when finalizing without a complete report.
 Who may move *to*: CheckedIn → Administrator, Staff; InProgress, AwaitingReview → Administrator, Staff, Radiologist; ReportFinalized → **Radiologist only**.
 `PUT /exams/{id}/report` `{ findings, impression, outcome, followUp }` (**Radiologist only**) while status is `AwaitingReview`; `409` afterwards. Findings, Impression, Outcome, Save draft and Finalize report are therefore shown only to a Radiologist; the Administrator reads the draft or final report on the exam page with a note that only the radiologist can write it. There is no administrator override in this phase (see backend-requests M3 if one is needed).

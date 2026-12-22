@@ -5,7 +5,6 @@ import { AuthService } from '../../core/auth/auth.service';
 import { features } from '../../core/features';
 import { NAV } from '../../core/nav';
 import { NoticeService } from '../../core/notice.service';
-import { homeFor } from '../../core/roles';
 
 @Component({
   selector: 'app-main-layout',
@@ -20,7 +19,6 @@ export class MainLayout {
   private readonly router = inject(Router);
 
   protected readonly year = new Date().getFullYear();
-  protected readonly home = computed(() => homeFor(this.auth.role()));
   protected readonly menuOpen = signal(false);
 
   /** Items for the current visitor: public ones, plus the ones their role allows. */

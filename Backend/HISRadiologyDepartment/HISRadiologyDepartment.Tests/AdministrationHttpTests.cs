@@ -165,6 +165,23 @@ public sealed class AdministrationHttpTests
     }
 
     [Fact]
+    public async Task EveryModalityHasAnEstimatedPriceForThoseWhoRequestExams()
+    {
+        await using var api = await Api.StartAsync();
+        foreach (var role in new[] { Roles.Administrator, Roles.Staff, Roles.ReferringPhysician })
+        {
+            api.SignIn(Guid.NewGuid(), role);
+            var prices = (await api.GetAsync("/api/exams/prices")).EnumerateArray().ToList();
+            Assert.Equal(Enum.GetNames<ExamModality>().Order(), prices.Select(p => p.GetProperty("modality").GetString()!).Order());
+            Assert.All(prices, p => Assert.True(p.GetProperty("estimatedPrice").GetDecimal() > 0));
+            Assert.All(prices, p => Assert.Equal(ExamPrices.Currency, p.GetProperty("currency").GetString()));
+            Assert.Equal(ExamPrices.Ct, prices.Single(p => p.GetProperty("modality").GetString() == "CT").GetProperty("estimatedPrice").GetDecimal());
+        }
+        api.SignIn(Guid.NewGuid(), Roles.Patient);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.Client.GetAsync("/api/exams/prices")).StatusCode);
+    }
+
+    [Fact]
     public async Task DayCountsHandleTheCairoClockChangeThatSkipsMidnight()
     {
         var time = new AppointmentTime(new AppCore.Options.AppointmentOptions());

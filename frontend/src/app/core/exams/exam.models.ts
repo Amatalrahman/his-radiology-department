@@ -78,6 +78,13 @@ export interface ExamCreate {
   scheduledAtUtc: string | null;
 }
 
+/** Estimate shown while requesting an exam; the amounts are defined by the backend. */
+export interface ExamPrice {
+  modality: Modality;
+  estimatedPrice: number;
+  currency: string;
+}
+
 export interface ExamReportInput {
   findings: string;
   impression: string;

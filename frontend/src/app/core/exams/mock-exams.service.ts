@@ -8,13 +8,20 @@ import { apiError, mockLinks, seedGuid } from '../mock/mock-utils';
 import { PagedResult } from '../models';
 import { paginate } from '../paging';
 import { PatientsService } from '../patients/patients.service';
-import { Exam, ExamCreate, ExamQuery, ExamReportInput, ExamStatus } from './exam.models';
+import { Exam, ExamCreate, ExamPrice, ExamQuery, ExamReportInput, ExamStatus } from './exam.models';
 import { canAdvance, inRadiologistQueue, nextStatus, reportErrors } from './exam.rules';
 import { ExamsService } from './exams.service';
 
 const RADS = ['Dr. Amira Haddad', 'Dr. Salma Rashid'];
 const PATS = ['Omar Hassan', 'Layla Ahmed', 'Youssef Ali', 'Mariam Khalil', 'Khalid Saeed', 'Nour Ibrahim'];
-const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+/** Sample values for mock mode only; the real ones are in the backend's Domain/Constants/ExamPrices.cs. */
+const MOCK_PRICES: ExamPrice[] = [
+  { modality: 'MRI', estimatedPrice: 3500, currency: 'EGP' },
+  { modality: 'CT', estimatedPrice: 2000, currency: 'EGP' },
+  { modality: 'XRay', estimatedPrice: 300, currency: 'EGP' },
+  { modality: 'Ultrasound', estimatedPrice: 500, currency: 'EGP' },
+];
+const hoursAgo =(h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 
 function seed(): Exam[] {
   const mk = (n: number, pat: number, modality: Exam['modality'], body: string, status: Exam['status'], priority: Exam['priority'], ageH: number): Exam => {
@@ -90,6 +97,13 @@ export class MockExamsService extends ExamsService {
   private forCaller(e: Exam): Exam {
     if (this.ctx.auth.user()?.role === 'Patient' && !e.report?.finalizedAtUtc) e.report = null;
     return e;
+  }
+
+  prices(): Observable<ExamPrice[]> {
+    return this.ctx.run(() => {
+      this.ctx.require('exams.request');
+      return structuredClone(MOCK_PRICES);
+    });
   }
 
   create(input: ExamCreate): Observable<Exam> {

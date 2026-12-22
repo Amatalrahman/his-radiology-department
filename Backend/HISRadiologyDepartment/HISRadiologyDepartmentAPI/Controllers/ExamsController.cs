@@ -68,6 +68,12 @@ public class ExamsController : ControllerBase
         }
     }
 
+    /// Estimated price per modality, for everyone who may request an exam.
+    [HttpGet("prices")]
+    [Authorize(Roles = RequestRoles)]
+    public ActionResult<IEnumerable<ExamPriceResponseDto>> GetPrices() =>
+        Ok(ExamPrices.All.Select(price => new ExamPriceResponseDto(price.Key, price.Value, ExamPrices.Currency)));
+
     [HttpPost]
     [Authorize(Roles = RequestRoles)]
     public async Task<ActionResult<ExamResponseDto>> Create([FromBody] CreateExamRequestDto request)

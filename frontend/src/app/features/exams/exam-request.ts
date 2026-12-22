@@ -1,10 +1,12 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AppointmentsService } from '../../core/appointments/appointments.service';
 import { Appointment } from '../../core/appointments/appointment.models';
 import { DoctorsService } from '../../core/doctors/doctors.service';
-import { MODALITIES, Modality, PRIORITIES, Priority } from '../../core/exams/exam.models';
+import { ExamPrice, MODALITIES, Modality, PRIORITIES, Priority } from '../../core/exams/exam.models';
 import { MODALITY_LABEL } from '../../core/exams/exam.rules';
 import { assignableRadiologists } from '../../core/doctors/doctor-kind';
 import { PatientAccess } from '../../core/patients/patient-access.service';
@@ -19,7 +21,7 @@ import { CairoDatePipe } from '../../shared/cairo-date.pipe';
 /** New exam request. Opened from an appointment (?appointmentId=…&patientId=…) it pre-fills the patient and links the visit. */
 @Component({
   selector: 'app-exam-request',
-  imports: [ReactiveFormsModule, RouterLink, PatientPicker, CairoDatePipe],
+  imports: [ReactiveFormsModule, RouterLink, PatientPicker, CairoDatePipe, DecimalPipe],
   templateUrl: './exam-request.html',
 })
 export class ExamRequest {
@@ -55,7 +57,14 @@ export class ExamRequest {
     assignedRadiologistId: [''],
   });
 
+  /** null while loading; an empty list when the prices could not be loaded, which never blocks the request. */
+  private readonly prices = signal<ExamPrice[] | null>(null);
+  private readonly modality = toSignal(this.form.controls.modality.valueChanges, { initialValue: this.form.controls.modality.value });
+  protected readonly pricesLoading = computed(() => this.prices() === null);
+  protected readonly estimate = computed(() => this.prices()?.find((p) => p.modality === this.modality()) ?? null);
+
   constructor() {
+    this.api.prices().subscribe({ next: (p) => this.prices.set(p), error: () => this.prices.set([]) });
     this.doctorsApi.list().subscribe({ next: (d) => this.doctors.set(assignableRadiologists(d)), error: () => undefined });
     const appointmentId = this.q.get('appointmentId');
     const patientId = this.q.get('patientId');
