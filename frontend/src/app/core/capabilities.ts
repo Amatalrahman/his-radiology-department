@@ -7,7 +7,7 @@ import { ROLES, Role } from './role-names';
  */
 export type Capability =
   | 'patients.view' | 'patients.viewAll' | 'patients.viewLinked' | 'patients.manage' | 'patients.delete' | 'patients.editOwnContact'
-  | 'profiles.view' | 'profiles.edit' | 'history.manage'
+  | 'profiles.view' | 'history.manage'
   | 'doctors.manage'
   | 'users.manage'
   | 'inquiries.manage'
@@ -25,13 +25,12 @@ export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
   'patients.viewLinked': [R, P], // only patients linked through their exams / referrals / appointments
   'patients.manage': [A, S],
   'patients.delete': [A, S],
-  'patients.editOwnContact': [T], // a Patient edits only Phone, Email and Address of their own record
+  'patients.editOwnContact': [T], // a Patient edits only Phone and Address of their own record
   'profiles.view': [A, S, R, P, T], // T = own profile only (API-scoped)
-  'profiles.edit': [A, S, R, P],
-  'history.manage': [A, S, R, P],
+  'history.manage': [A, R, P],
   'doctors.manage': [A],
   'users.manage': [A],
-  'inquiries.manage': [A, S],
+  'inquiries.manage': [A],
   'appointments.view': [A, S, R, P, T],
   'appointments.book': [A, S, T], // not ReferringPhysician: Staff create the first patient-doctor link
   'appointments.manage': [A, S],
@@ -44,7 +43,7 @@ export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
   'exams.progress': [A, S, R],
   'exams.report': [R], // sole report author: draft, save and finalize (Administrator reads only)
   'files.view': [A, S, R, P, T],
-  'files.upload': [A, S, R, P],
+  'files.upload': [A, S, R],
   'files.delete': [A, S],
   'dashboard.view': [A],
 };

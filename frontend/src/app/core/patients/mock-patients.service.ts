@@ -36,6 +36,10 @@ export class MockPatientsService extends PatientsService {
     });
   }
 
+  getMine(): Observable<Patient> {
+    return this.get(this.auth.user()?.patientId ?? '');
+  }
+
   get(id: string): Observable<Patient> {
     return this.run(() => {
       // a Patient account may read only its own record
@@ -71,12 +75,11 @@ export class MockPatientsService extends PatientsService {
       const errors: Record<string, string[]> = {};
       const digits = c.phone.replace(/\D/g, '').length;
       if (!/^\+?[\d\s-]+$/.test(c.phone.trim()) || digits < 7 || digits > 15) errors['phoneNumber'] = ['Enter a valid phone number (7–15 digits).'];
-      if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) errors['email'] = ['Enter a valid email address.'];
       if ((c.address ?? '').length > 500) errors['address'] = ['Address must be 500 characters or fewer.'];
       if (Object.keys(errors).length) throw apiError(400, 'One or more validation errors occurred.', errors);
       const p = this.find(id);
-      // keep every other field exactly as stored: only the three contact fields are written
-      return { ...store.update(id, { fullName: p.fullName, dateOfBirth: p.dateOfBirth, gender: p.gender, phone: c.phone.trim(), email: c.email?.trim() || null, address: c.address?.trim() || null, photo: null }, undefined)! };
+      // keep every other field exactly as stored: only phone and address are written
+      return { ...store.update(id, { fullName: p.fullName, dateOfBirth: p.dateOfBirth, gender: p.gender, phone: c.phone.trim(), email: p.email, address: c.address?.trim() || null, photo: null }, undefined)! };
     });
   }
 

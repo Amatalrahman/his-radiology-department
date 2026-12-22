@@ -11,10 +11,11 @@ import { PagedResult, Patient, PatientInput, PatientQuery } from '../models';
 @Injectable()
 export abstract class PatientsService {
   abstract list(q: PatientQuery): Observable<PagedResult<Patient>>;
+  abstract getMine(): Observable<Patient>;
   abstract get(id: string): Observable<Patient>;
   abstract create(input: PatientInput): Observable<Patient>;
   abstract update(id: string, input: PatientInput): Observable<Patient>;
-  /** Patient self-service: Phone, Email and Address of the caller's OWN record only. */
+  /** Patient self-service: Phone and Address of the caller's OWN record only. */
   abstract updateOwnContact(id: string, contact: PatientContactInput): Observable<Patient>;
   abstract delete(id: string): Observable<void>;
 }

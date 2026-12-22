@@ -13,14 +13,14 @@ export interface ModuleModes {
   doctors: ModuleMode;
   inquiries: ModuleMode; // public contact form + inquiry inbox
   users: ModuleMode; // administrator user management
-  profiles: ModuleMode; // extended patient profile + dated medical history
+  profiles: ModuleMode; // dated patient medical history
   appointments: ModuleMode; // appointments, availability, calendar sync status
   exams: ModuleMode; // exam requests + radiology workflow + reports
   files: ModuleMode; // file records + DICOM studies
   dashboard: ModuleMode; // administrator statistics
   /**
    * Which viewer opens a DICOM study (independent of `files`): 'mock' = built-in placeholder stack viewer,
-   * 'http' = the real viewer embedded from the study's `viewerUrl`, 'off' = no viewer. See core/files/dicom-viewer.provider.ts.
+   * 'http' = the built-in viewer using backend rendered frames, 'off' = no viewer. See core/files/dicom-viewer.provider.ts.
    */
   dicomViewer: ModuleMode;
 }

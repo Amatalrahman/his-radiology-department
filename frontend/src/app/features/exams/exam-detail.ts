@@ -14,11 +14,10 @@ import { CairoDatePipe } from '../../shared/cairo-date.pipe';
 import { Modal } from '../../shared/modal/modal';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
 import { DicomPanel } from '../files/dicom-panel';
-import { FilesPanel } from '../files/files-panel';
 
 @Component({
   selector: 'app-exam-detail',
-  imports: [ReactiveFormsModule, RouterLink, CairoDatePipe, Modal, StatusBadge, FilesPanel, DicomPanel],
+  imports: [ReactiveFormsModule, RouterLink, CairoDatePipe, Modal, StatusBadge, DicomPanel],
   templateUrl: './exam-detail.html',
 })
 export class ExamDetail {

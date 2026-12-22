@@ -3,15 +3,12 @@ import { Observable } from 'rxjs';
 import { examStore } from '../exams/mock-exams.service';
 import { JsonStore } from '../mock/json-store';
 import { mockContext } from '../mock/mock-base';
-import { apiError, fileToThumbnail, seedGuid } from '../mock/mock-utils';
+import { apiError, seedGuid } from '../mock/mock-utils';
 import {
-  DicomInstanceRef, DicomStudy, DicomUpload, DicomUploadResult, FileQuery, FileRecord, FileUpload, MAX_DICOM_BYTES, validateUpload,
+  DicomInstanceRef, DicomStudy, DicomUpload, DicomUploadResult, MAX_DICOM_BYTES,
 } from './file.models';
 import { readDicomHeader, studyWarnings, UNSUPPORTED_MODALITY } from './dicom-wire';
 import { FilesService } from './files.service';
-
-/** Tiny valid PDF (one blank page) used for seeded report files. */
-const SAMPLE_PDF = 'data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMzAwIDE0NF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G';
 
 /** Synthetic greyscale "slice" so the viewer has something real to scroll and zoom. */
 function frameSvg(label: string, n: number, total: number): string {
@@ -28,15 +25,6 @@ function frameSvg(label: string, n: number, total: number): string {
 }
 
 const MOCK_FRAMES = 24;
-
-export const fileStore = new JsonStore<FileRecord & { dataUrl: string }>('his.mock.files.v1', () => {
-  const ex = examStore.all().filter((e) => e.status === 'ReportFinalized')[0];
-  return ex ? [{
-    id: seedGuid('fil00000', 1), patientId: ex.patientId, examId: ex.id, kind: 'Report', fileName: 'radiology-report.pdf',
-    contentType: 'application/pdf', sizeBytes: 612, description: 'Signed report', uploadedByName: 'Dr. Amira Haddad',
-    uploadedAtUtc: new Date().toISOString(), dataUrl: SAMPLE_PDF,
-  }] : [];
-});
 
 /** Deterministic UIDs for the seed. Real ones come from the DICOM header (the backend reads them with fo-dicom). */
 const uid = (n: number) => `1.2.826.0.1.3680043.8.498.${n}`;
@@ -73,44 +61,6 @@ const MODALITY_FROM_ENUM: Record<string, string> = { MRI: 'MRI', CT: 'CT', XRAY:
 @Injectable()
 export class MockFilesService extends FilesService {
   private readonly ctx = mockContext();
-
-  list(q: FileQuery): Observable<FileRecord[]> {
-    return this.ctx.run(() => {
-      this.ctx.require('files.view');
-      return fileStore.all()
-        .filter((f) => this.visible(f.patientId))
-        .filter((f) => !q.patientId || f.patientId === q.patientId)
-        .filter((f) => !q.examId || f.examId === q.examId)
-        .filter((f) => !q.kind || f.kind === q.kind)
-        .sort((a, b) => b.uploadedAtUtc.localeCompare(a.uploadedAtUtc))
-        .map(({ dataUrl: _d, ...rest }) => ({ ...rest }));
-    });
-  }
-
-  upload(i: FileUpload): Observable<FileRecord> {
-    return this.ctx.runAsync(async () => {
-      this.ctx.require('files.upload');
-      const bad = validateUpload(i.file);
-      if (bad) throw apiError(i.file.size > 25 * 1024 * 1024 ? 413 : 400, bad);
-      const dataUrl = i.file.type.startsWith('image/') ? await fileToThumbnail(i.file, 1400) : await toDataUrl(i.file);
-      const rec = { id: crypto.randomUUID(), patientId: i.patientId, examId: i.examId, kind: i.kind, fileName: i.file.name,
-        contentType: i.file.type, sizeBytes: i.file.size, description: i.description, uploadedByName: this.ctx.auth.user()?.fullName ?? 'Unknown',
-        uploadedAtUtc: new Date().toISOString(), dataUrl };
-      fileStore.add(rec);
-      const { dataUrl: _d, ...out } = rec;
-      return out;
-    });
-  }
-
-  delete(id: string): Observable<void> {
-    return this.ctx.run(() => {
-      this.ctx.require('files.delete');
-      if (!fileStore.find(id)) throw apiError(404, 'File not found.');
-      fileStore.remove(id);
-    });
-  }
-
-  contentUrl(id: string): string { return fileStore.find(id)?.dataUrl ?? ''; }
 
   readonly studiesLinkedToExam = true;
   readonly canDeleteStudies = true;
@@ -199,13 +149,4 @@ export class MockFilesService extends FilesService {
     const u = this.ctx.auth.user();
     return !!u && (u.role !== 'Patient' || u.patientId === patientId);
   }
-}
-
-function toDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(file);
-  });
 }

@@ -6,7 +6,7 @@ import { AuthService } from '../auth/auth.service';
 import { errorMessage } from '../http-errors';
 import { queryRecord } from '../paging';
 import { GroupedStudy, groupScans, ScanWire } from './dicom-wire';
-import { DicomInstanceRef, DicomStudy, DicomUpload, DicomUploadResult, FileQuery, FileRecord, FileUpload } from './file.models';
+import { DicomInstanceRef, DicomStudy, DicomUpload, DicomUploadResult } from './file.models';
 import { FilesService } from './files.service';
 import { renderedFrames, ScanFramesWire, SeriesManifestWire } from './dicom-rendering-wire';
 
@@ -15,15 +15,13 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 
 /**
- * Files stay on `/files` (no backend endpoint yet, see backend-requests.md). DICOM talks to the backend's
- * `api/radiology-scans`: Staff/Radiologist/Referring physician use `GET search`, the Patient role uses `GET my/search`.
+ * DICOM uses `api/radiology-scans`: Staff/Radiologist/Referring physician use `GET search`, the Patient role uses `GET my/search`.
  * Each row is one uploaded .dcm instance; `groupScans` builds Study -> Series from the UIDs.
  */
 @Injectable()
 export class HttpFilesService extends FilesService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly files = `${environment.apiBaseUrl}/files`;
   private readonly scans = `${environment.apiBaseUrl}/radiology-scans`;
   private readonly enc = encodeURIComponent;
   /** Last grouping per study id, so getStudy / instances need no extra endpoint. */
@@ -31,23 +29,6 @@ export class HttpFilesService extends FilesService {
 
   readonly studiesLinkedToExam = false;
   readonly canDeleteStudies = false;
-
-  list(q: FileQuery): Observable<FileRecord[]> {
-    return this.http.get<FileRecord[]>(this.files, { params: new HttpParams({ fromObject: queryRecord(q) }) });
-  }
-
-  upload(i: FileUpload): Observable<FileRecord> {
-    const f = new FormData();
-    f.append('file', i.file, i.file.name);
-    f.append('patientId', i.patientId);
-    if (i.examId) f.append('examId', i.examId);
-    f.append('kind', i.kind);
-    if (i.description) f.append('description', i.description);
-    return this.http.post<FileRecord>(this.files, f);
-  }
-
-  delete(id: string): Observable<void> { return this.http.delete<void>(`${this.files}/${this.enc(id)}`); }
-  contentUrl(id: string): string { return `${this.files}/${this.enc(id)}/content`; }
 
   private isPatient() { return this.auth.role() === 'Patient'; }
 

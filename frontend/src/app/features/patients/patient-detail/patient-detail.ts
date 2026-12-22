@@ -7,18 +7,16 @@ import { features } from '../../../core/features';
 import { CairoDatePipe } from '../../../shared/cairo-date.pipe';
 import { PatientAvatar } from '../../../shared/patient-avatar/patient-avatar';
 import { DicomPanel } from '../../files/dicom-panel';
-import { FilesPanel } from '../../files/files-panel';
 import { PatientHistoryPanel } from '../../profiles/patient-history-panel';
 import { PatientAppointmentsPanel, PatientExamsPanel } from '../../profiles/patient-activity-panels';
 import { PatientImagingHistory, PatientVisits } from '../../profiles/patient-history-sections';
-import { PatientProfilePanel } from '../../profiles/patient-profile-panel';
 
 type Tab = 'overview' | 'history' | 'appointments' | 'exams' | 'files';
 
 /** Read-only view of one patient. Everyone who can open the list can open this. */
 @Component({
   selector: 'app-patient-detail',
-  imports: [CairoDatePipe, RouterLink, PatientAvatar, PatientProfilePanel, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, FilesPanel, DicomPanel, PatientImagingHistory, PatientVisits],
+  imports: [CairoDatePipe, RouterLink, PatientAvatar, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, DicomPanel, PatientImagingHistory, PatientVisits],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.css',
 })
@@ -33,10 +31,10 @@ export class PatientDetail {
   protected readonly showVisits = computed(() => features.appointments && this.auth.can('appointments.view'));
   protected readonly tabs = computed<{ id: Tab; label: string }[]>(() => [
     { id: 'overview' as Tab, label: 'Overview' },
-    ...(features.profiles && this.auth.can('profiles.view') ? [{ id: 'history' as Tab, label: 'Medical profile & history' }] : []),
+    ...(features.profiles && this.auth.can('profiles.view') ? [{ id: 'history' as Tab, label: 'Medical history' }] : []),
     ...(features.appointments && this.auth.can('appointments.view') ? [{ id: 'appointments' as Tab, label: 'Appointments' }] : []),
     ...(features.exams && this.auth.can('exams.view') ? [{ id: 'exams' as Tab, label: 'Exams' }] : []),
-    ...(features.files && this.auth.can('files.view') ? [{ id: 'files' as Tab, label: 'Files & imaging' }] : []),
+    ...(features.files && this.auth.can('files.view') ? [{ id: 'files' as Tab, label: 'DICOM imaging' }] : []),
   ]);
   protected readonly patient = signal<Patient | null>(null);
   protected readonly loading = signal(true);

@@ -65,14 +65,10 @@ export function patchBody(input: PatientInput) {
   };
 }
 
-/**
- * Patient self-service: the ONLY fields a Patient may change on their own record. The body carries just these three keys
- * (PATCH /patients/{id}); omitted fields mean "keep", so name, date of birth, gender and photo can never be touched from here.
- * A blank optional field is sent as "" (clear).
- */
-export interface PatientContactInput { phone: string; email: string | null; address: string | null }
+/** Patient self-service: PATCH /patients/me accepts phoneNumber and address. */
+export interface PatientContactInput { phone: string; address: string | null }
 export function contactPatchBody(c: PatientContactInput) {
-  return { phoneNumber: c.phone.trim(), email: (c.email ?? '').trim(), address: (c.address ?? '').trim() };
+  return { phoneNumber: c.phone.trim(), address: (c.address ?? '').trim() };
 }
 
 /** POST /patients multipart body: blank optional fields are left out. */

@@ -272,13 +272,6 @@ test('report validation', () => {
 
 // ---------------- files, paging, formatting ----------------
 
-test('upload validation', () => {
-  const f = (size, type) => ({ size, type });
-  assert.equal(fileModels.validateUpload(f(1000, 'application/pdf')), null);
-  assert.match(fileModels.validateUpload(f(0, 'application/pdf')), /empty/);
-  assert.match(fileModels.validateUpload(f(26 * 1024 * 1024, 'image/png')), /25 MB/);
-  assert.match(fileModels.validateUpload(f(10, 'application/zip')), /PDF, PNG/);
-});
 
 test('paginate and queryRecord', () => {
   const p = paging.paginate([1, 2, 3, 4, 5], 2, 2);
@@ -421,14 +414,14 @@ test('visit summary is compact and carries no free-text reason', () => {
   assert.ok(r.items[0].startUtc >= r.items[9].startUtc);
 });
 
-test('patient self-service edits only Phone, Email and Address', () => {
+test('patient self-service edits only Phone and Address', () => {
   const caps = out('capabilities');
   assert.equal(caps.hasCapability('Patient', 'patients.editOwnContact'), true);
   for (const r of ['Administrator', 'Staff', 'Radiologist', 'ReferringPhysician']) assert.equal(caps.hasCapability(r, 'patients.editOwnContact'), false);
   assert.equal(caps.hasCapability('Patient', 'patients.manage'), false);
   const body = out('patients/patient-wire').contactPatchBody({ phone: ' 0100 123 4567 ', email: null, address: '  ' });
-  assert.deepEqual(Object.keys(body).sort(), ['address', 'email', 'phoneNumber']);
-  assert.deepEqual(body, { phoneNumber: '0100 123 4567', email: '', address: '' });
+  assert.deepEqual(Object.keys(body).sort(), ['address', 'phoneNumber']);
+  assert.deepEqual(body, { phoneNumber: '0100 123 4567', address: '' });
 });
 
 // ---------------- DICOM grouping (backend api/radiology-scans: one row per uploaded .dcm) ----------------

@@ -72,7 +72,7 @@ export class PatientAccess {
     const scope = this.scope();
     if (scope === 'all' || this.bypassed()) return this.patients.list(q);
     const u = this.user();
-    if (scope === 'self' && u?.patientId) return this.patients.get(u.patientId).pipe(map((p) => this.page([p], q)));
+    if (scope === 'self' && u?.patientId) return this.patients.getMine().pipe(map((p) => this.page([p], q)));
     if (scope !== 'linked') return of(this.page([], q));
     return this.linkedIds().pipe(
       switchMap((ids) => (ids.size ? forkJoin([...ids].slice(0, PAGE).map((id) => this.patients.get(id).pipe(catchError(() => of(null))))) : of([]))),

@@ -1,15 +1,12 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { queryRecord } from '../paging';
+import { Injectable } from '@angular/core';
+import { Observable, throwError } from 'rxjs';
 import { DashboardQuery, DashboardStats } from './dashboard.models';
 import { DashboardService } from './dashboard.service';
 
+/** No dashboard statistics route exists in the current API. */
 @Injectable()
 export class HttpDashboardService extends DashboardService {
-  private readonly http = inject(HttpClient);
-  stats(q: DashboardQuery): Observable<DashboardStats> {
-    return this.http.get<DashboardStats>(`${environment.apiBaseUrl}/dashboard/stats`, { params: new HttpParams({ fromObject: queryRecord(q) }) });
+  stats(_query: DashboardQuery): Observable<DashboardStats> {
+    return throwError(() => ({ status: 501, error: { detail: 'Dashboard statistics are not available on this server.' } }));
   }
 }

@@ -4,7 +4,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { cairoToday } from '../../core/time';
 import { errorMessage, fieldErrors } from '../../core/http-errors';
 import { NoticeService } from '../../core/notice.service';
-import { HISTORY_TYPES, HistoryEntry, HistoryType } from '../../core/profiles/profile.models';
+import { HistoryEntry } from '../../core/profiles/profile.models';
 import { ProfilesService } from '../../core/profiles/profiles.service';
 import { CairoDatePipe } from '../../shared/cairo-date.pipe';
 import { Modal } from '../../shared/modal/modal';
@@ -23,7 +23,6 @@ export class PatientHistoryPanel {
 
   readonly patientId = input.required<string>();
   protected readonly canManage = computed(() => this.auth.can('history.manage'));
-  protected readonly types = HISTORY_TYPES;
   protected readonly today = cairoToday();
 
   protected readonly entries = signal<HistoryEntry[]>([]);
@@ -36,10 +35,9 @@ export class PatientHistoryPanel {
   protected readonly confirmDelete = signal<HistoryEntry | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
-    date: [cairoToday(), Validators.required],
-    type: ['Visit' as HistoryType, Validators.required],
-    title: ['', [Validators.required, Validators.maxLength(200)]],
-    details: ['', Validators.maxLength(4000)],
+    entryDate: [cairoToday(), Validators.required],
+    title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
+    notes: ['', Validators.maxLength(2000)],
   });
 
   constructor() {
@@ -56,22 +54,22 @@ export class PatientHistoryPanel {
   }
 
   protected openNew() {
-    this.form.reset({ date: cairoToday(), type: 'Visit', title: '', details: '' });
+    this.form.reset({ entryDate: cairoToday(), title: '', notes: '' });
     this.dialogError.set(null);
     this.serverErrors.set({});
     this.editing.set('new');
   }
 
   protected openEdit(e: HistoryEntry) {
-    this.form.reset({ date: e.date, type: e.type, title: e.title, details: e.details });
+    this.form.reset({ entryDate: e.entryDate, title: e.title, notes: e.notes ?? '' });
     this.dialogError.set(null);
     this.serverErrors.set({});
     this.editing.set(e);
   }
 
-  protected err(name: 'date' | 'title'): string | null {
+  protected err(name: 'entryDate' | 'title'): string | null {
     const c = this.form.controls[name];
-    return this.serverErrors()[name]?.[0] ?? (c.touched && c.errors ? (name === 'title' ? 'Title is required.' : 'Date is required.') : null);
+    return this.serverErrors()[name]?.[0] ?? (c.touched && c.errors ? (name === 'title' ? 'Enter a title between 2 and 200 characters.' : 'Date is required.') : null);
   }
 
   protected save() {
@@ -79,7 +77,7 @@ export class PatientHistoryPanel {
     if (!target) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
-    const body = { date: v.date, type: v.type, title: v.title.trim(), details: v.details.trim() };
+    const body = { entryDate: v.entryDate, title: v.title.trim(), notes: v.notes.trim() || null };
     this.saving.set(true);
     this.dialogError.set(null);
     const req = target === 'new' ? this.api.addHistory(this.patientId(), body) : this.api.updateHistory(this.patientId(), target.id, body);

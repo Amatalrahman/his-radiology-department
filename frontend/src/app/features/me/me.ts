@@ -10,19 +10,18 @@ import { Patient } from '../../core/models';
 import { PatientsService } from '../../core/patients/patients.service';
 import { features } from '../../core/features';
 import { CairoDatePipe } from '../../shared/cairo-date.pipe';
-import { FilesPanel } from '../files/files-panel';
 import { PatientHistoryPanel } from '../profiles/patient-history-panel';
 import { PatientImagingHistory, PatientVisits } from '../profiles/patient-history-sections';
+import { DicomPanel } from '../files/dicom-panel';
 import { PatientContactCard } from './patient-contact-card';
 import { PatientAppointmentsPanel, PatientExamsPanel } from '../profiles/patient-activity-panels';
-import { PatientProfilePanel } from '../profiles/patient-profile-panel';
 import { GoogleCalendarPanel } from '../appointments/google-calendar-panel';
 import { modes } from '../../core/modes';
 
 /** Placeholder profile page for any signed-in user. Patients also see their own record. */
 @Component({
   selector: 'app-me',
-  imports: [CairoDatePipe, RouterLink, StatusBadge, PatientProfilePanel, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, FilesPanel, PatientContactCard, PatientImagingHistory, PatientVisits, GoogleCalendarPanel],
+  imports: [CairoDatePipe, RouterLink, StatusBadge, PatientHistoryPanel, PatientAppointmentsPanel, PatientExamsPanel, PatientContactCard, DicomPanel, PatientImagingHistory, PatientVisits, GoogleCalendarPanel],
   templateUrl: './me.html',
 })
 export class Me {
@@ -50,7 +49,7 @@ export class Me {
     }
     const patientId = this.auth.user()?.patientId;
     if (this.isPatient() && patientId) {
-      this.patients.get(patientId).subscribe({
+      this.patients.getMine().subscribe({
         next: (p) => this.record.set(p),
         error: () => this.recordError.set('Your patient record could not be loaded.'),
       });

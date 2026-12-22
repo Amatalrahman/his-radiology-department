@@ -1,3 +1,5 @@
+> Current frontend behavior: see [endpoint-cleanup.md](endpoint-cleanup.md). Unsupported attachment and extended profile flows have been removed; users and dashboard are mock-only until backend routes exist. The proposals below are historical requests, not implemented endpoints.
+
 # Backend requests from the frontend (for Members 1–4 and the backend branch owner)
 
 The frontend does not edit backend files. This is everything it needs, grouped by owner, in the order it unblocks work.

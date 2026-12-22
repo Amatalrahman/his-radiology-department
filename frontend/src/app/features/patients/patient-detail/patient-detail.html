@@ -41,13 +41,13 @@
     </div>
     <div class="stack" role="tabpanel">
       @switch (tab()) {
-        @case ('history') { <app-patient-profile-panel [patientId]="p.id" /><app-patient-history-panel [patientId]="p.id" />
+        @case ('history') { <app-patient-history-panel [patientId]="p.id" />
           @if (showImaging()) { <app-patient-imaging-history [patientId]="p.id" /> }
           @if (showVisits()) { <app-patient-visits [patientId]="p.id" /> }
         }
         @case ('appointments') { <app-patient-appointments-panel [patientId]="p.id" /> }
         @case ('exams') { <app-patient-exams-panel [patientId]="p.id" /> }
-        @case ('files') { <app-dicom-panel [patientId]="p.id" /><app-files-panel [patientId]="p.id" /> }
+        @case ('files') { <app-dicom-panel [patientId]="p.id" /> }
       }
     </div>
   }

@@ -32,12 +32,12 @@
     }
 
     @if (isPatient() && u.patientId; as pid) {
-      @if (features.profiles) { <app-patient-profile-panel [patientId]="pid" /><app-patient-history-panel [patientId]="pid" /> }
+      @if (features.profiles) { <app-patient-history-panel [patientId]="pid" /> }
       @if (features.exams) { <app-patient-imaging-history [patientId]="pid" /> }
       @if (features.appointments) { <app-patient-visits [patientId]="pid" /> }
       @if (features.appointments) { <app-patient-appointments-panel [patientId]="pid" /> }
       @if (features.exams) { <app-patient-exams-panel [patientId]="pid" /> }
-      @if (features.files) { <app-files-panel [patientId]="pid" /> }
+      @if (features.files) { <app-dicom-panel [patientId]="pid" /> }
     }
 
     @if (isDoctor() && liveAppointments && !scope.unlinked) { <app-google-calendar-panel /> }

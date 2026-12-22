@@ -17,6 +17,10 @@ export class HttpPatientsService extends PatientsService {
     return this.http.get<PatientPageWire>(this.url, { params }).pipe(map(p => pageFromWire(p, this.url)));
   }
 
+  getMine(): Observable<Patient> {
+    return this.http.get<PatientWire>(`${this.url}/me`).pipe(map(p => patientFromWire(p, this.url)));
+  }
+
   get(id: string): Observable<Patient> {
     return this.http.get<PatientWire>(`${this.url}/${encodeURIComponent(id)}`)
       .pipe(map(p => patientFromWire(p, this.url)));
@@ -51,10 +55,10 @@ export class HttpPatientsService extends PatientsService {
     );
   }
 
-  /** PATCH /patients/{id} with only phoneNumber, email and address; the API must allow it for a Patient on their own id only. */
+  /** Patient self-service uses PATCH /patients/me; only phone and address are editable. */
   updateOwnContact(id: string, contact: PatientContactInput): Observable<Patient> {
-    const url = `${this.url}/${encodeURIComponent(id)}`;
-    return this.http.patch<void>(url, contactPatchBody(contact)).pipe(switchMap(() => this.get(id)));
+    const url = `${this.url}/me`;
+    return this.http.patch<void>(url, contactPatchBody(contact)).pipe(switchMap(() => this.getMine()));
   }
 
   /** DELETE /patients/{id}. 204 on success; 409 when appointments/exams still reference the patient. */
