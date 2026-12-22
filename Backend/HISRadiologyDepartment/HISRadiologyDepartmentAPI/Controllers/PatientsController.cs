@@ -2,7 +2,10 @@
 using AppCore.DTOs.RequestDto.Patient;
 using AppCore.DTOs.ResponseDto.Patient;
 using AppCore.Interfaces.IServices;
+using AppCore.Interfaces.IRepositories;
+using Domain.Appointments;
 using Domain.Constants;
+using Domain.Exams;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,17 +14,21 @@ namespace HISRadiologyDepartmentAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{Roles.Administrator} , {Roles.Staff}")]
+    [Authorize(Roles = $"{Roles.Administrator},{Roles.Staff},{Roles.ReferringPhysician}")]
     public class PatientsController : ControllerBase
     {
+        private const string ManageRoles = $"{Roles.Administrator},{Roles.Staff}";
         private readonly IPatientService _patientService;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public PatientsController(IPatientService patientService)
+        public PatientsController(IPatientService patientService, IUnitOfWork unitOfWork)
         {
             _patientService = patientService;
+            _unitOfWork = unitOfWork;
         }
 
         [HttpGet]
+        [Authorize(Roles = ManageRoles)]
         public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
             var result = await _patientService.GetAllAsync(request.Page, request.PageSize);
@@ -33,6 +40,18 @@ namespace HISRadiologyDepartmentAPI.Controllers
         {
             try
             {
+                if (User.IsInRole(Roles.ReferringPhysician))
+                {
+                    if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                        return Forbid();
+
+                    var hasAppointment = await _unitOfWork.Repository<Appointment>()
+                        .AnyAsync(a => a.PatientId == id && a.Doctor.ApplicationUserId == userId);
+                    var hasExam = hasAppointment || await _unitOfWork.Repository<RadiologyExam>()
+                        .AnyAsync(e => e.PatientId == id && e.RequestedById == userId);
+                    if (!hasExam) return Forbid();
+                }
+
                 var patient = await _patientService.GetByIdAsync(id);
                 return Ok(patient);
             }
@@ -43,6 +62,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpGet("search")]
+        [Authorize(Roles = ManageRoles)]
         public async Task<IActionResult> Search([FromQuery] string search)
         {
             PatientSearchDto searchDto = new PatientSearchDto { FullName = search };
@@ -51,6 +71,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpPatch("{id:guid}")]
+        [Authorize(Roles = ManageRoles)]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdatePatientDto update)
         {
             try
@@ -65,6 +86,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = ManageRoles)]
         public async Task<IActionResult> Delete(Guid id)
         {
             try
@@ -79,6 +101,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = ManageRoles)]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<PatientResponse>> Create([FromForm] CreatePatientRequestDto request)
         {
@@ -110,6 +133,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpGet("{id:guid}/photo")]
+        [Authorize(Roles = ManageRoles)]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetPhoto(Guid id)
         {
@@ -125,6 +149,7 @@ namespace HISRadiologyDepartmentAPI.Controllers
         }
 
         [HttpPut("{id:guid}/photo")]
+        [Authorize(Roles = ManageRoles)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdatePhoto(Guid id, [FromForm] UpdatePatientPhotoDto request)
         {
